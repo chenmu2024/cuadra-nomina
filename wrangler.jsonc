@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "cuadranomina",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "63d603e7-479c-4098-8a65-1fe0e0b5abcf",
       "migrations_dir": "migrations"
     }
   ],
