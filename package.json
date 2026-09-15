@@ -1,0 +1,55 @@
+{
+  "name": "cuadranomina",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "npm run generate:templates && npm run generate:assets",
+    "build": "astro build && node scripts/verify-build.mjs",
+    "check": "astro check && tsc -p tsconfig.worker.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate:templates": "node scripts/generate-templates.mjs",
+    "generate:assets": "node scripts/generate-social-assets.mjs",
+    "db:local:migrate": "wrangler d1 migrations apply cuadranomina --local",
+    "db:remote:migrate": "wrangler d1 migrations apply cuadranomina --remote",
+    "quality": "npm run check && npm test && npm run build",
+    "release:check": "node scripts/release-check.mjs",
+    "release:build": "npm run release:check && npm run build",
+    "preview": "astro preview",
+    "cf:dev": "npm run build && npm run db:local:migrate && wrangler dev --port 8799",
+    "deploy:dry-run": "npm run release:check && npm run quality && wrangler deploy --dry-run",
+    "deploy": "npm run release:check && npm run quality && npm run db:remote:migrate && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/react": "6.0.5",
+    "@astrojs/sitemap": "3.7.4",
+    "@waffo/pancake-ts": "^0.21.0",
+    "astro": "7.3.2",
+    "better-auth": "1.7.4",
+    "decimal.js": "10.6.0",
+    "exceljs": "4.4.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "web-vitals": "6.2.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@cloudflare/workers-types": "5.20260914.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "sharp": "0.35.4",
+    "typescript": "5.9.3",
+    "vitest": "5.0.0",
+    "wrangler": "4.131.1"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  }
+}

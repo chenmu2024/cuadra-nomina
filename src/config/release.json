@@ -1,0 +1,55 @@
+{
+  "site": {
+    "name": "Cuadra Nómina",
+    "url": "https://cuadranomina.com",
+    "domainOwnershipConfirmed": true
+  },
+  "audience": {
+    "scope": "global-spanish",
+    "defaultLocale": "es",
+    "countrySections": ["mx", "es", "co", "ar", "pe", "cl"],
+    "countryRulesAreIsolated": true
+  },
+  "legal": {
+    "responsibleName": "CuadraNomina",
+    "responsibleAddress": "República Popular China",
+    "privacyEmail": "contact@cuadranomina.com",
+    "supportEmail": "support@cuadranomina.com",
+    "reviewed": false
+  },
+  "professionalReview": {
+    "approved": false,
+    "reviewerName": "",
+    "credentials": "",
+    "reviewedAt": ""
+  },
+  "content": {
+    "globalSpanishReviewed": false,
+    "countryReviews": {
+      "mx": false,
+      "es": false,
+      "co": false,
+      "ar": false,
+      "pe": false,
+      "cl": false
+    }
+  },
+  "analytics": {
+    "enabled": false,
+    "provider": "cloudflare-zaraz",
+    "reviewed": false
+  },
+  "v1": {
+    "enabled": true,
+    "authProvider": "google",
+    "databaseProvider": "cloudflare-d1",
+    "billingProvider": "waffo-pancake",
+    "securityReviewed": false,
+    "paymentFlowTested": false,
+    "dataLifecycleTested": false
+  },
+  "ruleSet": {
+    "id": "MX-LFT-LSS-2026-09-DRAFT-1",
+    "status": "draft"
+  }
+}

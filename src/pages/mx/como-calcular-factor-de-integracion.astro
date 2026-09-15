@@ -1,0 +1,78 @@
+---
+import EditorialMeta from "../../components/EditorialMeta.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { RULE_SET } from "../../lib/rules";
+import { makeBreadcrumbSchema } from "../../lib/seo";
+
+const title = "Cómo calcular el factor de integración IMSS 2026 | Cuadra Nómina";
+const description = "Aprende cómo se calcula el factor de integración IMSS: fórmula, prestaciones, dos ejemplos y límites antes de estimar el SBC fijo.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "México", path: "/mx/" },
+  { name: "Cómo calcular el factor de integración", path: "/mx/como-calcular-factor-de-integracion/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/mx/como-calcular-factor-de-integracion/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-14" {schema}>
+  <header class="page-head">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Cómo calcular el factor</span></nav>
+      <p class="eyebrow">Guía paso a paso</p>
+      <h1>Cómo calcular el factor de integración IMSS</h1>
+      <p class="lede">Para el componente fijo cubierto por esta versión, suma al año los días de aguinaldo y la proporción de prima vacacional; después divide entre 365.</p>
+      <span class="updated">Guía 2026 · actualizada el 14 sep 2026</span>
+      <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/#calculadora">Calcular mi factor →</a></div>
+    </div>
+  </header>
+
+  <section class="section compact">
+    <div class="container prose">
+      <div class="notice draft"><p><strong>Alcance limitado.</strong> La guía explica prestaciones fijas conocidas. Salario variable o mixto, topes y situaciones especiales requieren revisión profesional.</p></div>
+
+      <h2>¿Qué es el factor de integración?</h2>
+      <p>Es una proporción que incorpora determinadas prestaciones fijas al salario diario para estimar el componente fijo del Salario Base de Cotización. No es por sí solo una determinación completa de cumplimiento ante el IMSS.</p>
+
+      <h2>¿Cómo se calcula el factor de integración?</h2>
+      <div class="formula">Factor = (365 + días de aguinaldo + (días de vacaciones × prima vacacional)) ÷ 365</div>
+      <ol class="legal-list">
+        <li>Identifica el año de servicio aplicable y los días de vacaciones correspondientes.</li>
+        <li>Confirma los días de aguinaldo y el porcentaje de prima vacacional realmente otorgados.</li>
+        <li>Multiplica vacaciones por la prima expresada como decimal: 25% se escribe como 0.25.</li>
+        <li>Suma el resultado y el aguinaldo a 365; divide el total entre 365.</li>
+      </ol>
+      <p>Si buscas cómo sacar el factor de integración rápidamente, puedes usar la <a href="/mx/factor-de-integracion-imss/#calculadora">calculadora con fórmula visible</a> y después revisar cada supuesto.</p>
+
+      <h2>¿Cómo se saca el factor de integración sin una tabla fija?</h2>
+      <p>Captura las prestaciones reales en la fórmula en lugar de copiar un valor genérico. Así puedes comprobar qué parte corresponde a vacaciones, prima y aguinaldo, y conservar el detalle para revisión.</p>
+
+      <h2>Ejemplo 1: primer año con prestaciones mínimas</h2>
+      <p>Con 12 días de vacaciones, 15 días de aguinaldo y prima de 25%, la prima equivale a 3 días. El cálculo es (365 + 15 + 3) ÷ 365 = 1.049315… y el factor mostrado a cuatro decimales es <strong>1.0493</strong>.</p>
+
+      <h2>Ejemplo 2: sexto año de servicio</h2>
+      <p>Con 22 días de vacaciones, 15 de aguinaldo y prima de 25%, la prima equivale a 5.5 días. El cálculo es (365 + 15 + 5.5) ÷ 365 = 1.056164… y el factor mostrado es <strong>1.0562</strong>.</p>
+
+      <h2>Del factor al SBC fijo estimado</h2>
+      <p>Multiplica el salario diario por el factor mostrado siguiendo la política de redondeo de tu proceso. Por ejemplo, $250 × 1.0493 produce un SBC fijo estimado de <strong>$262.33</strong>. La herramienta conserva también el factor exacto para que la diferencia sea visible.</p>
+
+      <h2>Contraejemplo: salario mixto o variable</h2>
+      <p>Si existen percepciones variables, esta fórmula no resuelve por sí sola el SBC. Cuadra Nómina marca esos registros como <strong>REQUIERE_REVISION</strong> y no presenta un resultado fijo como determinación final.</p>
+
+      <h2>Factor de integración 2024, 2025 y 2026</h2>
+      <p>El año de búsqueda suele indicar cuándo se necesita consultar la tabla, no un denominador distinto. Esta versión usa 365 incluso para una fecha de cálculo en año bisiesto. Las prestaciones aplicables, reformas y condiciones contractuales sí deben verificarse para el periodo concreto.</p>
+      <p>Para comparar rápidamente vacaciones y factores, consulta la <a href="/mx/tabla-factor-de-integracion/">tabla de factor de integración 2026</a>.</p>
+
+      <h2>Lo que esta guía no calcula</h2>
+      <p>No calcula vacaciones proporcionales, días de descanso dentro de un periodo vacacional, UMA, topes, ausencias, reingresos, prestaciones especiales ni percepciones variables. Esos temas no se incorporan mediante frases de búsqueda hasta contar con revisión profesional específica.</p>
+
+      <h2>Días proporcionales de vacaciones</h2>
+      <p>Esta versión no determina el monto proporcional por tiempo trabajado ni una liquidación. La consulta solo identifica la referencia anual por antigüedad; cualquier cálculo proporcional queda fuera del alcance actual.</p>
+
+      <h2>Antes de corregir una diferencia</h2>
+      <p>Comprueba antigüedad, prestaciones, tipo de salario y precisión con la <a href="/mx/errores-factor-integracion-imss/">lista de errores frecuentes</a>. Si la diferencia aparece al cambiar de año de servicio, consulta el <a href="/mx/sbc-modificacion-aniversario/">flujo de revisión por aniversario</a>.</p>
+
+      <h2>Fuentes y versión</h2>
+      <ul class="source-list">{RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}</ul>
+      <div class="notice info"><p>Regla usada en los ejemplos: <strong>{RULE_SET.id}</strong>. Estado: {RULE_SET.status === "approved" ? "revisado" : "revisión profesional pendiente"}.</p></div>
+      <EditorialMeta change="Se separó la intención educativa de la herramienta: definición, método, dos ejemplos, un contraejemplo y límites explícitos." />
+    </div>
+  </section>
+</BaseLayout>

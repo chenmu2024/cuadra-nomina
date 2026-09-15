@@ -1,0 +1,68 @@
+# Lista de salida a producción
+
+La aplicación técnica puede compilarse y probarse, pero la publicación pública requiere cerrar estos puntos sin inventar información.
+
+Los campos de decisión se registran en `src/config/release.json`. `npm run release:check` falla mientras exista cualquier pendiente; `npm run deploy` ejecuta esa comprobación antes de subir archivos.
+
+## Evidencia profesional y contenido
+
+Usar `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión sin inventar nombres, credenciales ni aprobaciones.
+
+- [ ] Revisión escrita de la fórmula, denominador 365, año de servicio, redondeo y aniversarios por un profesional en México.
+- [ ] Nombre y credenciales del revisor autorizados para publicación.
+- [ ] Casos dorados firmados o confirmados por escrito.
+- [ ] Revisión del contenido común en español neutro y revisión local específica para cada zona por país.
+- [ ] Retirar `DRAFT` únicamente mediante una nueva versión de regla y nuevas pruebas.
+- [ ] Confirmar que `/metodologia-editorial/` muestra al responsable y revisor reales y ya no contiene `noindex`.
+
+## Privacidad y operación
+
+- [x] Nombre del responsable y correos de contacto/privacidad y soporte.
+- [x] País de operación del responsable: República Popular China.
+- [ ] Confirmar en la revisión legal si debe publicarse la identidad de la persona física o una dirección postal completa según los mercados activados.
+- [ ] Aviso de privacidad revisado y proveedores reales documentados.
+- [ ] Revisión del panel de red que confirme que XLSX/CSV no sale del dispositivo.
+- [ ] Canal Beta con consentimiento, limitación de solicitudes y protección contra bots.
+- [ ] Política de conservación e incidentes para los datos de contacto.
+- [ ] Revisión de seguridad V1: sesión, CSRF, límites, aislamiento entre empresas y ausencia de datos sensibles en auditoría.
+- [ ] Prueba del ciclo de datos: guardar, exportar, eliminar datos del producto y cerrar cuenta.
+
+## Cuenta V1 y cobro
+
+- [ ] Crear D1 y sustituir su identificador en `wrangler.jsonc`.
+- [ ] Aplicar `0001_auth.sql` y `0002_v1_product.sql` en producción.
+- [ ] Configurar Google OAuth y el callback de producción.
+- [ ] Guardar los cinco secretos documentados en `docs/V1_OPERATIONS.md`.
+- [ ] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
+- [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor en modo de prueba.
+- [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
+- [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.
+
+## GitHub y Cloudflare
+
+- [x] Dominio `cuadranomina.com` adquirido; nameservers y registros MX en Cloudflare.
+- [ ] Configurar nombre y correo de Git; crear el primer commit en `main`.
+- [ ] Crear el repositorio privado o público en GitHub y añadir `origin`.
+- [ ] Conectar el repositorio en Cloudflare Workers Builds.
+- [ ] Build command: `npm run release:build`.
+- [ ] Deploy command: `npm run deploy`.
+- [ ] Confirmar el nombre del Worker en `wrangler.jsonc`.
+- [ ] Configurar dominio canónico y redirección única entre `www` y el dominio raíz.
+- [ ] Verificar HTTPS, 404, `_headers`, canonical con barra final, sitemap y descargas en producción.
+- [ ] Ejecutar `npm run deploy:dry-run` antes del primer despliegue real.
+
+## Google Search
+
+- [ ] Verificar el dominio en Search Console.
+- [ ] Enviar `https://cuadranomina.com/sitemap-index.xml`.
+- [ ] Inspeccionar las cinco páginas objetivo y confirmar el HTML renderizado.
+- [ ] Validar datos estructurados y Core Web Vitals.
+- [ ] No volver a declarar `SoftwareApplication` hasta disponer de una oferta real y reseñas auténticas que cumplan los requisitos de Google.
+- [ ] Registrar consultas reales y conversiones sin salarios, fechas, referencias ni nombres de archivo.
+
+## Analítica y rendimiento
+
+- [ ] Seguir `docs/ANALYTICS_AND_WEB_VITALS.md` y mantener `analytics.enabled: false` hasta completar la revisión.
+- [ ] Configurar en Zaraz únicamente los eventos y propiedades permitidos.
+- [ ] Confirmar en el panel de red que no se transmiten entradas de calculadora ni contenido de archivos.
+- [ ] Revisar LCP, INP y CLS por plantilla al percentil 75 cuando exista una muestra suficiente.

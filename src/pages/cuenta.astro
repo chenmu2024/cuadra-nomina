@@ -1,0 +1,24 @@
+---
+import AccountApp from "../components/AccountApp";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Cuenta y empresas | Cuadra Nómina"
+  description="Área privada para organizar empresas, historial y recordatorios de las herramientas disponibles en Cuadra Nómina."
+  canonicalPath="/cuenta/"
+  noindex={true}
+>
+  <section class="page-head compact">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Cuenta</span></nav>
+      <h1>Cuenta, historial y recordatorios</h1>
+      <p class="lede">Organiza revisiones por empresa sin subir archivos de nómina. Solo se guarda lo que confirmes expresamente.</p>
+    </div>
+  </section>
+  <section class="section compact">
+    <div class="container">
+      <AccountApp client:load />
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { COUNTRIES, COUNTRY_ALTERNATES } from "../data/countries";
+
+const title = "Cuadra Nómina | Compara nóminas en Excel y revisa por país";
+const description = "Compara archivos de nómina localmente y consulta recursos de México, España, Colombia, Argentina, Perú y Chile sin mezclar sus reglas.";
+---
+<BaseLayout {title} {description} canonicalPath="/" alternates={COUNTRY_ALTERNATES}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Herramientas de nómina en español</p>
+        <h1>Encuentra diferencias <span>sin mezclar países</span></h1>
+        <p class="lede">Compara dos archivos Excel o CSV directamente en tu navegador y consulta recursos laborales organizados por país. Tus documentos no se suben; las reglas locales nunca se presentan como universales.</p>
+        <div class="button-row">
+          <a class="button" href="/validar-nomina-excel/">Comparar dos nóminas →</a>
+          <a class="button secondary" href="#paises">Elegir país</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="Qué hace Cuadra Nómina">
+        <p class="eyebrow">Una segunda revisión</p>
+        <div class="metric"><strong>01</strong><span>Elige dos archivos y las columnas comparables</span></div>
+        <div class="metric"><strong>02</strong><span>Procesa los datos dentro de tu navegador</span></div>
+        <div class="metric"><strong>03</strong><span>Investiga solo las filas que cambiaron</span></div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="trust-strip">
+    <ul class="container trust-list">
+      <li>Archivos locales</li>
+      <li>Sin registro para comparar</li>
+      <li>Contenido separado por país</li>
+      <li>Fuentes oficiales enlazadas</li>
+    </ul>
+  </div>
+
+  <section class="section" id="paises">
+    <div class="container">
+      <p class="eyebrow">Cobertura desde el lanzamiento</p>
+      <h2>Elige el país de la nómina</h2>
+      <p class="lede">El español es común; la legislación, las autoridades y hasta el nombre del comprobante no lo son. Cada zona utiliza vocabulario y fuentes locales.</p>
+      <div class="country-grid">
+        {COUNTRIES.map((country) => (
+          <article class="card country-card">
+            <span class="country-code">{country.code.toLocaleUpperCase("es")}</span>
+            <h3><a href={`/${country.code}/`}>{country.name}</a></h3>
+            <p>{country.summary}</p>
+            <a class="card-link" href={`/${country.code}/`}>Ver recursos de {country.name} →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section compact">
+    <div class="container">
+      <div class="grid-3">
+        <article class="card"><span class="card-number">1</span><h3>Compara, no recalcula</h3><p>El comparador detecta altas, bajas y cambios de importe sin asumir impuestos, aportes o prestaciones.</p></article>
+        <article class="card"><span class="card-number">2</span><h3>Controla los datos</h3><p>Los archivos permanecen en memoria y desaparecen al limpiar la herramienta o cerrar la página.</p></article>
+        <article class="card"><span class="card-number">3</span><h3>Verifica localmente</h3><p>Cada país enlaza sus autoridades para comprobar el caso antes de declarar o corregir.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section compact">
+    <div class="container band">
+      <p class="eyebrow">México: herramientas especializadas</p>
+      <h2>Factor de Integración IMSS y vacaciones</h2>
+      <p>La calculadora y el validador legal existente ahora viven dentro de la zona de México, con su alcance explícito y sin proyectar esas reglas al resto del sitio.</p>
+      <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/">Abrir herramientas de México →</a></div>
+    </div>
+  </section>
+</BaseLayout>

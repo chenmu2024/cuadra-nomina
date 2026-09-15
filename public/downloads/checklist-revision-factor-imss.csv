@@ -1,0 +1,11 @@
+orden,elemento,pregunta,resultado,observaciones
+1,antiguedad,"¿Se confirmaron fecha de ingreso, fecha de cálculo y aniversario?",,
+2,vacaciones,"¿Se verificaron el mínimo vigente y la prestación contractual?",,
+3,aguinaldo,"¿Se usaron los días realmente otorgados?",,
+4,prima_vacacional,"¿Se usó el porcentaje realmente otorgado?",,
+5,tipo_salario,"¿El caso está clasificado como fijo, variable o mixto?",,
+6,precision,"¿Se conservaron el factor exacto y la política de redondeo?",,
+7,comparacion,"¿Se documentaron valores calculados, registrados y diferencias?",,
+8,privacidad,"¿El archivo excluye nombre, CURP, RFC, NSS y datos innecesarios?",,
+9,version,"¿Se registraron la versión de reglas y la fecha de revisión?",,
+10,revision_profesional,"¿Los casos fuera del alcance se separaron para revisión?",,

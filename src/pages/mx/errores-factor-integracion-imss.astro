@@ -1,0 +1,101 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EditorialMeta from "../../components/EditorialMeta.astro";
+import releaseConfig from "../../config/release.json";
+import { RULE_SET } from "../../lib/rules";
+import { makeBreadcrumbSchema } from "../../lib/seo";
+
+const contentApproved = Boolean(
+  releaseConfig.legal.reviewed
+  && releaseConfig.legal.responsibleName
+  && releaseConfig.legal.responsibleAddress
+  && releaseConfig.legal.privacyEmail
+  && releaseConfig.professionalReview.approved
+  && releaseConfig.professionalReview.reviewerName
+  && releaseConfig.professionalReview.credentials
+  && releaseConfig.professionalReview.reviewedAt
+  && releaseConfig.content.countryReviews.mx
+  && releaseConfig.ruleSet.status === "approved"
+  && !/DRAFT/i.test(releaseConfig.ruleSet.id),
+);
+const title = "Errores al calcular el Factor de Integración IMSS | Cuadra Nómina";
+const description = "Revisa los errores frecuentes del Factor de Integración IMSS: antigüedad, vacaciones, prestaciones, redondeo, salarios variables y archivos Excel.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "México", path: "/mx/" },
+  { name: "Errores del Factor de Integración", path: "/mx/errores-factor-integracion-imss/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/mx/errores-factor-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" noindex={!contentApproved} modifiedTime="2026-09-14" {schema}>
+  <header class="page-head">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Errores frecuentes</span></nav>
+      <p class="eyebrow">Lista de revisión</p>
+      <h1>Errores frecuentes al calcular el Factor de Integración IMSS</h1>
+      <p class="lede">Una diferencia suele comenzar en la antigüedad, las prestaciones usadas o el momento del redondeo. Esta guía ayuda a localizar el dato que debe revisarse, no a sustituir una determinación profesional.</p>
+      <span class="updated">Versión documental: 14 sep 2026</span>
+    </div>
+  </header>
+
+  <section class="section compact">
+    <div class="container prose">
+      {!contentApproved && <div class="notice draft"><p><strong>Contenido previo al lanzamiento.</strong> La estructura y los casos están listos, pero esta página permanece fuera del índice hasta completar la revisión profesional y lingüística.</p></div>}
+
+      <h2>Comprobación rápida antes de buscar una diferencia</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dato</th><th>Qué comprobar</th><th>Señal de alerta</th></tr></thead>
+          <tbody>
+            <tr><td>Antigüedad</td><td>Fecha de ingreso, fecha de cálculo y aniversario</td><td>Usar años completos como si fueran el año de servicio aplicable</td></tr>
+            <tr><td>Vacaciones</td><td>Mínimo vigente y prestación contractual</td><td>Copiar una tabla anterior a la reforma o ignorar una prestación superior</td></tr>
+            <tr><td>Aguinaldo y prima</td><td>Días y porcentaje realmente otorgados</td><td>Aplicar siempre 15 días y 25% sin revisar el contrato</td></tr>
+            <tr><td>Tipo de salario</td><td>Fijo, variable o mixto</td><td>Presentar una fórmula fija como resultado completo</td></tr>
+            <tr><td>Precisión</td><td>Factor exacto, factor mostrado y política de redondeo</td><td>Redondear componentes intermedios sin documentarlo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="button-row">
+        <a class="button" href="/downloads/checklist-revision-factor-imss.csv" download>Descargar checklist CSV</a>
+        <a class="button secondary" href="/mx/factor-de-integracion-imss/#calculadora">Revisar un caso</a>
+      </div>
+
+      <h2>1. Confundir años completos con año de servicio aplicable</h2>
+      <p>Antes del primer aniversario hay cero años completos, pero la prestación que se está formando corresponde al primer año de servicio. Después de cada aniversario cambia el tramo aplicable. Guarda las dos fechas y deja visible cualquier corrección manual.</p>
+
+      <h2>2. Reutilizar una tabla anterior a la reforma de vacaciones</h2>
+      <p>La tabla debe corresponder a la norma vigente en la fecha revisada. La reforma publicada el 27 de diciembre de 2022 cambió los mínimos desde el 1 de enero de 2023. Una hoja antigua puede conservar fórmulas correctas y, aun así, producir resultados equivocados por usar días desactualizados.</p>
+
+      <h2>3. Copiar un factor estándar sin revisar prestaciones superiores</h2>
+      <p>Un factor de referencia supone determinados días de vacaciones, aguinaldo y prima. Si el contrato individual o colectivo concede una prestación mayor, vuelve a calcular con esos valores. La <a href="/mx/tabla-factor-de-integracion/">tabla de referencia</a> no es un valor universal.</p>
+
+      <h2>4. Cambiar 365 por 366 en un año bisiesto</h2>
+      <p>La versión actual mantiene 365 como denominador explícito, incluso cuando la fecha de cálculo cae en 2024. Este criterio sigue marcado como parte de la versión de reglas y debe quedar incluido en la aprobación profesional.</p>
+
+      <h2>5. Redondear demasiado pronto</h2>
+      <p>Conserva el factor exacto, define cuántos decimales muestras y documenta con qué valor se estima el SBC fijo. Cuadra Nómina muestra cuatro decimales y calcula el importe visible con ese factor mostrado; otra política puede producir diferencias de centavos.</p>
+
+      <h2>6. Tratar salario variable o mixto como si fuera fijo</h2>
+      <p>La fórmula de prestaciones fijas no resuelve por sí sola los componentes variables. El validador separa esos registros como <strong>REQUIERE_REVISION</strong> y no emite un SBC fijo como conclusión completa.</p>
+
+      <h2>7. Comparar valores sin guardar la causa de la diferencia</h2>
+      <p>Una revisión útil conserva la fila, la versión de reglas, los valores calculado y registrado, la diferencia y una explicación. Corregir únicamente la celda final dificulta comprobar después qué supuesto cambió.</p>
+
+      <h2>8. Incluir datos personales innecesarios en el archivo</h2>
+      <p>Para revisar matemáticamente no hacen falta nombre, CURP, RFC, NSS ni datos bancarios. Usa una referencia anónima y elimina columnas ajenas a la plantilla antes de procesar o compartir cualquier evidencia.</p>
+
+      <h2>Dos casos de diagnóstico</h2>
+      <h3>Caso ficticio A: el factor no cambió tras el aniversario</h3>
+      <p>La hoja conserva 12 días cuando el segundo año aplicable requiere revisar la referencia de 14. Con prestaciones mínimas configuradas, el factor mostrado pasa de 1.0493 a 1.0507. El primer paso es confirmar la fecha y la prestación real, no sustituir directamente el resultado.</p>
+      <h3>Caso ficticio B: el factor coincide, pero el salario es mixto</h3>
+      <p>La parte fija puede coincidir matemáticamente y aun así no representar el SBC completo. El resultado debe separarse para revisión de los elementos variables y del periodo correspondiente.</p>
+
+      <h2>Fuentes y alcance</h2>
+      <ul class="source-list">
+        {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
+        <li><a href="https://www.imss.gob.mx/node/1407" rel="external noreferrer"><span>IMSS: aviso de movimientos afiliatorios</span><span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <p>Esta lista cubre la revisión matemática configurada. No determina topes, UMA, ausencias, reingresos, conceptos especiales, pagos ni la procedencia de un movimiento ante el Instituto.</p>
+      <EditorialMeta change="Se añadió una lista descargable, ocho errores frecuentes y dos casos ficticios de diagnóstico vinculados a la herramienta." />
+    </div>
+  </section>
+</BaseLayout>

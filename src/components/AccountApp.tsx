@@ -1,0 +1,384 @@
+import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
+import { authClient } from "../lib/auth-client";
+import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
+
+interface Company {
+  organizationId: string;
+  name: string;
+  slug: string;
+  role: string;
+}
+
+interface BootstrapData {
+  session: { user: { id: string; name: string; email: string } } | null;
+  companies?: Company[];
+  plan?: PlanCode;
+  limits?: (typeof PLAN_LIMITS)[PlanCode];
+  usage?: { savedRuns: number; reminders: number };
+  authAvailable: boolean;
+  billingAvailable: boolean;
+}
+
+interface Run {
+  id: string;
+  employeeRef: string | null;
+  serviceYear: number;
+  salaryType: string;
+  displayedFactor: string;
+  estimatedFixedSbc: string | null;
+  resultStatus: string;
+  ruleSetId: string;
+  calculatedAt: string;
+}
+
+interface Reminder {
+  id: string;
+  employeeRef: string;
+  dueDate: string;
+  status: string;
+  ruleSetId: string;
+}
+
+async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    ...options,
+    headers: options?.body
+      ? { "content-type": "application/json", ...options.headers }
+      : options?.headers,
+  });
+  const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (!response.ok) {
+    const message = typeof payload.message === "string" ? payload.message : String(payload.error || "No se pudo completar la solicitud.");
+    throw new Error(message);
+  }
+  return payload as T;
+}
+
+function slugify(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+}
+
+export default function AccountApp() {
+  const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
+  const [activeCompanyId, setActiveCompanyId] = useState("");
+  const [runs, setRuns] = useState<Run[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const refreshBootstrap = useCallback(async () => {
+    const data = await api<BootstrapData>("/api/v1/bootstrap");
+    setBootstrap(data);
+    setActiveCompanyId((current) => current || data.companies?.[0]?.organizationId || "");
+  }, []);
+
+  const refreshCompanyData = useCallback(async (organizationId: string) => {
+    if (!organizationId) {
+      setRuns([]);
+      setReminders([]);
+      return;
+    }
+    const query = encodeURIComponent(organizationId);
+    const [runData, reminderData] = await Promise.all([
+      api<{ runs: Run[] }>(`/api/v1/runs?organizationId=${query}`),
+      api<{ reminders: Reminder[] }>(`/api/v1/reminders?organizationId=${query}`),
+    ]);
+    setRuns(runData.runs);
+    setReminders(reminderData.reminders);
+  }, []);
+
+  useEffect(() => {
+    refreshBootstrap().catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo abrir la cuenta."));
+  }, [refreshBootstrap]);
+
+  useEffect(() => {
+    if (!bootstrap?.session) return;
+    refreshCompanyData(activeCompanyId).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
+  }, [activeCompanyId, bootstrap?.session, refreshCompanyData]);
+
+  const activeCompany = useMemo(
+    () => bootstrap?.companies?.find((company) => company.organizationId === activeCompanyId),
+    [activeCompanyId, bootstrap?.companies],
+  );
+
+  async function signIn() {
+    setMessage("");
+    await authClient.signIn.social({ provider: "google", callbackURL: "/cuenta/" });
+  }
+
+  async function signOut() {
+    await authClient.signOut();
+    setRuns([]);
+    setReminders([]);
+    await refreshBootstrap();
+  }
+
+  async function createCompany(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("companyName") || "").trim();
+    if (!name) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await authClient.organization.create({ name, slug: `${slugify(name)}-${Date.now().toString(36)}` });
+      if (result.error) throw new Error(result.error.message || "No se pudo crear la empresa.");
+      event.currentTarget.reset();
+      await refreshBootstrap();
+      setMessage("Empresa creada.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo crear la empresa.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveCalculation(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
+    event.preventDefault();
+    if (!activeCompanyId) return;
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    setBusy(true);
+    setMessage("");
+    try {
+      await api("/api/v1/runs", {
+        method: "POST",
+        body: JSON.stringify({
+          organizationId: activeCompanyId,
+          employeeRef: String(form.get("employeeRef") || ""),
+          serviceYear: Number(form.get("serviceYear")),
+          salaryType: String(form.get("salaryType")),
+          dailySalary: String(form.get("dailySalary")),
+          aguinaldoDays: String(form.get("aguinaldoDays")),
+          vacationPremiumPct: String(form.get("vacationPremiumPct")),
+          contractualVacationDays: form.get("vacationDays") ? Number(form.get("vacationDays")) : null,
+        }),
+      });
+      formElement.reset();
+      await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
+      setMessage("Cálculo guardado con una nueva ejecución de la regla vigente.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo guardar el cálculo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function addReminder(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
+    event.preventDefault();
+    if (!activeCompanyId) return;
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    setBusy(true);
+    setMessage("");
+    try {
+      await api("/api/v1/reminders", {
+        method: "POST",
+        body: JSON.stringify({
+          organizationId: activeCompanyId,
+          employeeRef: String(form.get("reminderRef")),
+          dueDate: String(form.get("dueDate")),
+        }),
+      });
+      formElement.reset();
+      await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
+      setMessage("Recordatorio creado.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo crear el recordatorio.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function completeReminder(id: string) {
+    setBusy(true);
+    try {
+      await api(`/api/v1/reminders/${id}/complete`, {
+        method: "PATCH",
+        body: JSON.stringify({ organizationId: activeCompanyId }),
+      });
+      await refreshCompanyData(activeCompanyId);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function upgrade(plan: "profesional" | "despacho") {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await api<{ checkoutUrl: string }>("/api/v1/billing/checkout", {
+        method: "POST",
+        body: JSON.stringify({ plan }),
+      });
+      window.location.assign(result.checkoutUrl);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo abrir el pago.");
+      setBusy(false);
+    }
+  }
+
+  async function deleteProductData() {
+    if (!window.confirm("¿Eliminar todos los cálculos y recordatorios creados por tu cuenta? Esta acción no se puede deshacer.")) return;
+    setBusy(true);
+    try {
+      await api("/api/v1/my-product-data", { method: "DELETE", body: "{}" });
+      await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
+      setMessage("Tus cálculos y recordatorios fueron eliminados.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm("¿Eliminar definitivamente tu cuenta? Debes cancelar antes cualquier suscripción y resolver empresas compartidas. Esta acción no se puede deshacer.")) return;
+    setBusy(true);
+    try {
+      const result = await authClient.deleteUser({ callbackURL: "/" });
+      if (result.error) throw new Error(result.error.message || "No se pudo eliminar la cuenta.");
+      window.location.assign("/");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo eliminar la cuenta.");
+      setBusy(false);
+    }
+  }
+
+  if (!bootstrap) {
+    return <div className="account-state" role="status">Cargando cuenta…</div>;
+  }
+
+  if (!bootstrap.session) {
+    return (
+      <section className="account-login" aria-labelledby="account-login-title">
+        <p className="eyebrow">Cuenta V1</p>
+        <h2 id="account-login-title">Historial y recordatorios sin subir tu Excel</h2>
+        <p>El acceso usa Google. Solo se guardan los cálculos que elijas registrar expresamente; el validador Excel sigue funcionando de forma local.</p>
+        <button className="button" type="button" disabled={!bootstrap.authAvailable} onClick={signIn}>
+          Continuar con Google
+        </button>
+        {!bootstrap.authAvailable && <p className="notice">El acceso se habilitará al configurar las credenciales de producción.</p>}
+        {message && <p className="error" role="alert">{message}</p>}
+      </section>
+    );
+  }
+
+  const plan = bootstrap.plan || "gratis";
+  const limits = bootstrap.limits || PLAN_LIMITS[plan];
+
+  return (
+    <div className="account-app">
+      <div className="account-toolbar">
+        <div>
+          <p className="eyebrow">Área privada</p>
+          <h2>{bootstrap.session.user.name}</h2>
+          <p>{bootstrap.session.user.email} · Plan {limits.label}</p>
+        </div>
+        <button className="button secondary small" type="button" onClick={signOut}>Cerrar sesión</button>
+      </div>
+
+      {message && <p className="notice info" role="status">{message}</p>}
+
+      <section className="account-card">
+        <div className="account-card-head">
+          <div><h3>Empresas</h3><p>{bootstrap.companies?.length || 0} de {limits.companyLimit}</p></div>
+          <form className="inline-form" onSubmit={createCompany}>
+            <label className="sr-only" htmlFor="company-name">Nombre de la empresa</label>
+            <input id="company-name" name="companyName" maxLength={80} placeholder="Nueva empresa" required />
+            <button className="button small" disabled={busy} type="submit">Agregar</button>
+          </form>
+        </div>
+        {(bootstrap.companies?.length || 0) > 0 ? (
+          <label className="field account-company-select">
+            <span>Empresa activa</span>
+            <select value={activeCompanyId} onChange={(event) => setActiveCompanyId(event.target.value)}>
+              {bootstrap.companies?.map((company) => <option key={company.organizationId} value={company.organizationId}>{company.name}</option>)}
+            </select>
+          </label>
+        ) : <p>Crea una empresa para organizar tus revisiones.</p>}
+      </section>
+
+      {activeCompany && (
+        <div className="account-columns">
+          <section className="account-card">
+            <h3>Guardar cálculo</h3>
+            <p>Los datos se vuelven a calcular en el servidor; nunca se acepta un factor enviado por el navegador.</p>
+            <form className="form-grid" onSubmit={saveCalculation}>
+              <label className="field"><span>Referencia anónima</span><input name="employeeRef" maxLength={80} placeholder="EMP-001" /></label>
+              <label className="field"><span>Año de servicio</span><input name="serviceYear" type="number" min="1" max="100" defaultValue="1" required /></label>
+              <label className="field"><span>Tipo de salario</span><select name="salaryType" defaultValue="fijo"><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
+              <label className="field"><span>Salario diario</span><input name="dailySalary" inputMode="decimal" defaultValue="250.00" required /></label>
+              <label className="field"><span>Aguinaldo</span><input name="aguinaldoDays" inputMode="decimal" defaultValue="15" required /></label>
+              <label className="field"><span>Prima vacacional (%)</span><input name="vacationPremiumPct" inputMode="decimal" defaultValue="25" required /></label>
+              <label className="field"><span>Vacaciones contractuales</span><input name="vacationDays" type="number" min="0" max="365" placeholder="Usar mínimo" /></label>
+              <button className="button" disabled={busy || limits.savedRunLimit === 0} type="submit">Guardar cálculo</button>
+            </form>
+            {limits.savedRunLimit === 0 && <p className="account-lock">El historial en la nube requiere Profesional o Despacho.</p>}
+          </section>
+
+          <section className="account-card">
+            <h3>Recordatorio de aniversario</h3>
+            <p>Usa solo una referencia interna anónima.</p>
+            <form className="form-grid" onSubmit={addReminder}>
+              <label className="field"><span>Referencia</span><input name="reminderRef" maxLength={80} placeholder="EMP-001" required /></label>
+              <label className="field"><span>Fecha</span><input name="dueDate" type="date" required /></label>
+              <button className="button" disabled={busy || limits.reminderLimit === 0} type="submit">Crear recordatorio</button>
+            </form>
+            {limits.reminderLimit === 0 && <p className="account-lock">Los recordatorios requieren un plan de pago.</p>}
+            <div className="account-list">
+              {reminders.map((reminder) => (
+                <div className="account-list-row" key={reminder.id}>
+                  <div><strong>{reminder.employeeRef}</strong><span>{reminder.dueDate} · {reminder.status}</span></div>
+                  {reminder.status === "pending" && <button type="button" disabled={busy} onClick={() => completeReminder(reminder.id)}>Completar</button>}
+                </div>
+              ))}
+              {reminders.length === 0 && <p>No hay recordatorios.</p>}
+            </div>
+          </section>
+        </div>
+      )}
+
+      <section className="account-card">
+        <div className="account-card-head">
+          <div><h3>Historial</h3><p>{bootstrap.usage?.savedRuns || 0} de {limits.savedRunLimit} guardados</p></div>
+          {activeCompanyId && <a className="button secondary small" href={`/api/v1/export?organizationId=${encodeURIComponent(activeCompanyId)}`}>Exportar CSV</a>}
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Referencia</th><th>Año</th><th>Factor</th><th>SBC fijo</th><th>Estado</th><th>Regla</th></tr></thead>
+            <tbody>
+              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.serviceYear}</td><td>{run.displayedFactor}</td><td>{run.estimatedFixedSbc || "—"}</td><td>{run.resultStatus}</td><td>{run.ruleSetId}</td></tr>)}
+              {runs.length === 0 && <tr><td colSpan={6}>No hay cálculos guardados para esta empresa.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="account-card">
+        <h3>Planes</h3>
+        <div className="plan-grid">
+          {(["profesional", "despacho"] as const).map((code) => {
+            const option = PLAN_LIMITS[code];
+            return <article key={code}><strong>{option.label}</strong><span>El precio, la moneda y los impuestos se muestran antes de pagar.</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy || plan === code} onClick={() => upgrade(code)}>{plan === code ? "Plan actual" : "Elegir plan"}</button></article>;
+          })}
+        </div>
+        {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al conectar Waffo Pancake. La moneda, los impuestos y el total definitivo se mostrarán antes de pagar.</p>}
+        {bootstrap.billingAvailable && plan !== "gratis" && <a className="button secondary small" href="https://pancake.waffo.ai/consumer/portal/login" target="_blank" rel="noopener noreferrer">Administrar facturación</a>}
+      </section>
+
+      <section className="account-card danger-zone">
+        <h3>Privacidad y control</h3>
+        <p>Puedes eliminar los cálculos y recordatorios creados por tu cuenta. Las empresas compartidas y los datos creados por otros miembros no se eliminan.</p>
+        <button type="button" disabled={busy} onClick={deleteProductData}>Eliminar mis datos del producto</button>
+        <p>Para cerrar toda la cuenta, primero cancela cualquier suscripción y transfiere las empresas que tengan otros miembros.</p>
+        <button type="button" disabled={busy} onClick={deleteAccount}>Eliminar mi cuenta</button>
+      </section>
+    </div>
+  );
+}

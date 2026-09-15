@@ -1,0 +1,96 @@
+---
+import ExcelValidator from "../../components/ExcelValidator";
+import EditorialMeta from "../../components/EditorialMeta.astro";
+import FactorCalculator from "../../components/FactorCalculator.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { RULE_SET } from "../../lib/rules";
+import { makeBreadcrumbSchema } from "../../lib/seo";
+
+const title = "Calculadora de Factor de Integración IMSS 2026 | Cuadra Nómina";
+const description = "Calcula el Factor de Integración IMSS y revisa un Excel localmente. Fórmula visible, SBC fijo estimado, diferencias y límites explicados.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "México", path: "/mx/" },
+  { name: "Factor de Integración IMSS", path: "/mx/factor-de-integracion-imss/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-14" {schema}>
+  <header class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Factor de Integración IMSS</span></nav>
+      <p class="eyebrow">Calculadora + revisión por lote</p>
+      <h1>Calculadora y validador de Factor de Integración IMSS</h1>
+      <p class="lede">El factor de integración IMSS 2026 incorpora al salario diario ciertas prestaciones fijas para estimar el componente fijo del SBC. Calcula un caso y revisa la operación antes de presentar movimientos.</p>
+      <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el 14 sep 2026</span>
+    </div>
+  </header>
+
+  <section class="section compact" id="calculadora">
+    <div class="container">
+      {RULE_SET.status !== "approved" && <div class="notice draft"><p><strong>Revisión profesional pendiente.</strong> La fórmula y los casos de prueba están versionados, pero esta versión todavía no debe usarse como determinación final ante la autoridad.</p></div>}
+      <FactorCalculator />
+    </div>
+  </section>
+
+  <section class="section" id="validador">
+    <div class="container">
+      <p class="eyebrow">Revisión por lote</p>
+      <h2>Encuentra diferencias en tu Excel</h2>
+      <p class="lede">El archivo se abre y calcula localmente. Cada error queda asociado a su fila y los salarios variables o mixtos se separan para revisión profesional.</p>
+      <div style="margin-top: 2rem"><ExcelValidator client:visible /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <p class="eyebrow">Método transparente</p>
+      <h2>Cálculo de factor de integración: ¿cómo se obtiene?</h2>
+      <p>Para el alcance fijo de esta versión, primero se convierten los días de vacaciones y el porcentaje de prima vacacional en días de prima. Después se suman esos días y el aguinaldo a un año de 365 días.</p>
+      <div class="formula">Factor = (365 + días de aguinaldo + (días de vacaciones × prima vacacional)) ÷ 365</div>
+      <h3>Ejemplo completo</h3>
+      <p>En el primer año de servicio, con 12 días de vacaciones, 15 días de aguinaldo y 25% de prima: los días de prima son 3. El factor exacto es (365 + 15 + 3) ÷ 365 = 1.049315… y el factor mostrado es <strong>1.0493</strong>. Para un salario diario de $250, el SBC fijo estimado, usando el factor mostrado, es <strong>$262.33</strong>.</p>
+      <p>La <a href="/mx/como-calcular-factor-de-integracion/">guía para calcular el factor de integración</a> desarrolla un segundo ejemplo y un contraejemplo de salario mixto sin duplicar la herramienta.</p>
+      <h3>Qué sí y qué no calcula</h3>
+      <p>Los factores de integración de salario relacionan prestaciones y salario diario, pero no todos los componentes pueden resolverse con una sola fórmula. Esta herramienta calcula prestaciones fijas conocidas y compara matemáticamente los valores registrados. No resuelve percepciones variables, salario mixto, topes, UMA, ausencias, reingresos, prestaciones especiales ni la legalidad de condiciones contractuales.</p>
+      <p><a href="/mx/factor-de-integracion-imss/#calculadora">Calcular factor de integración con prestaciones propias</a>.</p>
+      <p>Si el resultado no coincide con tu hoja, revisa los <a href="/mx/errores-factor-integracion-imss/">errores frecuentes del Factor de Integración IMSS</a> antes de cambiar el valor registrado.</p>
+
+      <h2>Factor de integración 2024, 2025 y 2026</h2>
+      <p>El URL se mantiene sin año para concentrar una sola intención de búsqueda. Las referencias 2024, 2025 y 2026 no implican que el denominador cambie con el calendario: esta regla usa 365 incluso en año bisiesto. Lo que sí debe confirmarse es la prestación aplicable, la antigüedad y cualquier reforma o criterio vigente en la fecha del cálculo.</p>
+      <p>Para consultar los factores de integración y los días mínimos por antigüedad, usa la <a href="/mx/tabla-factor-de-integracion/">tabla de referencia actual</a>.</p>
+      <p>Cuando la prestación cambia por antigüedad, sigue el <a href="/mx/sbc-modificacion-aniversario/">flujo de revisión del SBC por aniversario</a>.</p>
+      <div class="faq">
+        <details><summary>Factor de integración IMSS 2024</summary><p>La consulta debe usar las prestaciones y reglas aplicables al caso de 2024. Que haya sido año bisiesto no hace que esta fórmula cambie automáticamente a un denominador de 366.</p></details>
+        <details><summary>Factor de integración 2025 IMSS</summary><p>La consulta de factor de integración IMSS 2025 se mantiene en esta URL permanente. Los factores de integración IMSS 2025 deben verificarse con la antigüedad y cualquier prestación superior antes de reutilizar un valor de tabla.</p></details>
+        <details><summary>Factor de integración 2026 IMSS</summary><p>Los factores de integración IMSS 2026 mostrados aquí corresponden a la versión documental visible en la página y a las prestaciones capturadas.</p></details>
+      </div>
+
+      <h2>Fuentes y versión de la regla</h2>
+      <p>Los valores se mantienen separados del diseño de la página. Cualquier cambio crea una versión nueva y amplía las pruebas de regresión.</p>
+      <ul class="source-list">
+        {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
+      </ul>
+      <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha documental: {RULE_SET.reviewedAt}. Responsable de revisión: {RULE_SET.reviewedBy}.</p></div>
+
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq">
+        <details><summary>¿Por qué se usa 365 incluso en un año bisiesto?</summary><p>Esta versión mantiene el denominador de 365 como regla explícita y no lo cambia según la fecha. {RULE_SET.status === "approved" ? "El criterio corresponde a la revisión profesional indicada en la sección de versión." : "El criterio final de implementación está pendiente de validación escrita por un profesional en México."}</p></details>
+        <details><summary>¿El resultado significa que mi cálculo cumple con el IMSS?</summary><p>No. Indica una coincidencia o diferencia matemática dentro del alcance configurado. La determinación final puede depender de conceptos y límites que esta versión no procesa.</p></details>
+        <details><summary>¿Se sube mi archivo a un servidor?</summary><p>No. El módulo usa la lectura de archivos del navegador y mantiene los resultados en memoria. Al recargar o usar “Limpiar datos locales”, el lote desaparece.</p></details>
+        <details><summary>¿Puedo usar prestaciones superiores al mínimo?</summary><p>Sí. En el cálculo individual puedes capturar los días contractuales. La tabla muestra mínimos de referencia, no un valor universal para todos los empleados.</p></details>
+      </div>
+      <div id="version-y-revision">
+        <EditorialMeta change="Se publicó la primera versión funcional del cálculo individual, la revisión local de XLSX/CSV, sus límites y fuentes documentales." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section compact">
+    <div class="container band">
+      <p class="eyebrow">Beta para despachos</p>
+      <h2>Prepara una prueba con datos anónimos</h2>
+      <p>La solicitud de acceso se habilitará cuando estén definidos el responsable de datos, el aviso de privacidad y un canal con protección contra abuso. Mientras tanto, puedes probar toda la revisión local sin registro.</p>
+      <div class="button-row"><a class="button" href="/mx/plantilla-factor-integracion-imss-excel/">Obtener plantilla →</a></div>
+    </div>
+  </section>
+</BaseLayout>

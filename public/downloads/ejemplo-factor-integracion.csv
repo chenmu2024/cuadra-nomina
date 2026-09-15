@@ -1,0 +1,6 @@
+﻿"empleado_ref","fecha_ingreso","fecha_calculo","tipo_salario","salario_diario","dias_aguinaldo","prima_vacacional_pct","dias_vacaciones_contractuales","factor_registrado","sbc_registrado"
+"EMP-001","2025-01-10","2026-09-13","fijo","250.00","15","25","","1.0507","262.68"
+"EMP-002","2026-02-01","2026-09-13","fijo","410.50","15","25","12","1.0493","430.74"
+"EMP-003","2021-07-20","2026-09-13","fijo","300.00","20","30","22","1.0729","321.87"
+"EMP-004","2024-03-15","2026-09-13","mixto","520.00","15","25","","",""
+"EMP-005","2015-11-30","2026-09-13","variable","680.00","15","25","","",""

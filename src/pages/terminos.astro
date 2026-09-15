@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import releaseConfig from "../config/release.json";
+import { RULE_SET } from "../lib/rules";
+const legal = releaseConfig.legal;
+const legalReady = legal.reviewed && legal.responsibleName && legal.responsibleAddress && legal.privacyEmail;
+const title = "Términos de uso | Cuadra Nómina";
+const description = legalReady ? "Términos de uso de la herramienta Cuadra Nómina." : "Borrador de términos para la herramienta de revisión Cuadra Nómina.";
+---
+<BaseLayout {title} {description} canonicalPath="/terminos/" noindex>
+  <header class="page-head"><div class="container narrow"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Términos</span></nav><p class="eyebrow">{legalReady ? "Condiciones del servicio" : "Documento previo al lanzamiento"}</p><h1>Términos de uso</h1><p class="lede">Alcance operativo y límites de la herramienta.</p></div></header>
+  <section class="section compact"><div class="container prose">
+    {!legalReady && <div class="notice draft"><p><strong>Borrador no indexable.</strong> Requiere revisión legal antes de la publicación.</p></div>}
+    <h2>Responsable del servicio</h2><p>{legalReady ? <><strong>{legal.responsibleName}</strong>, con domicilio en {legal.responsibleAddress}. Contacto: <a href={`mailto:${legal.supportEmail}`}>{legal.supportEmail}</a>.</> : <><strong>{legal.responsibleName}</strong> es el nombre proporcionado para el responsable del sitio, operado desde {legal.responsibleAddress}. Soporte: <a href={`mailto:${legal.supportEmail}`}>{legal.supportEmail}</a>. La revisión jurídica sigue pendiente.</>}</p>
+    <h2>Finalidad</h2><p>Cuadra Nómina es una herramienta informativa de revisión matemática. No sustituye una determinación de un contador, especialista laboral, asesor jurídico o autoridad.</p>
+    <h2>Alcance actual</h2><p>El comparador universal señala diferencias entre dos archivos, pero no decide cuál es correcto ni calcula obligaciones. Las herramientas de México procesan únicamente el componente fijo y las prestaciones indicadas; no resuelven salarios variables o mixtos, topes, UMA, declaraciones, pagos ni movimientos ante autoridades.</p>
+    <h2>Cuenta V1</h2><p>La cuenta permite organizar empresas, guardar cálculos individuales, exportar historial y programar recordatorios. El archivo Excel completo no se almacena. Cada persona debe utilizar referencias internas anónimas y controlar quién tiene acceso a sus empresas.</p>
+    <h2>Responsabilidad del usuario</h2><p>Debes seleccionar el país y periodo correctos, revisar los datos de entrada, confirmar las normas y prestaciones aplicables, evitar información personal innecesaria y obtener criterio profesional antes de utilizar un resultado en una decisión o trámite.</p>
+    <h2>Planes y pagos</h2><p>Los planes iniciales limitan el número de empresas, cálculos guardados y recordatorios. Waffo Pancake actuará como plataforma de cobro y Merchant of Record; la moneda, los impuestos, la renovación, la cancelación, la facturación y los reembolsos se mostrarán antes de pagar y deberán coincidir con estos términos. Mientras Pancake no esté configurado, no se cobra ni se activa una suscripción.</p>
+    <h2>Versión de reglas</h2><p>Las reglas están identificadas como <code>{RULE_SET.id}</code> y su estado es <strong>{RULE_SET.status === "approved" ? "revisado" : "preliminar"}</strong>. Los registros conservan la versión usada; una actualización no convierte automáticamente un cálculo histórico en una determinación profesional.</p>
+    <h2>Propiedad y descargas</h2><p>Puedes utilizar las plantillas para evaluar el producto y revisar datos propios. Los ejemplos incluidos son ficticios.</p>
+    <p><strong>Última actualización:</strong> 15 de septiembre de 2026.</p>
+  </div></section>
+</BaseLayout>

@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cuadranomina",
+  "compatibility_date": "2026-09-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cuadranomina",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "https://cuadranomina.com",
+    "WAFFO_STORE_ID": "REPLACE_WITH_WAFFO_STORE_ID",
+    "WAFFO_PRODUCT_PROFESIONAL": "REPLACE_WITH_WAFFO_PRODUCT_ID",
+    "WAFFO_PRODUCT_DESPACHO": "REPLACE_WITH_WAFFO_PRODUCT_ID",
+    "WAFFO_ENVIRONMENT": "test",
+    "WAFFO_CURRENCY": "USD"
+  }
+}

@@ -1,0 +1,203 @@
+<div class="tool-shell" data-factor-calculator>
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Calcula un empleado</h2>
+    <p>Usa prestaciones conocidas. El año de servicio se infiere y puedes confirmarlo.</p>
+    <form novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="fecha-ingreso">Fecha de ingreso</label>
+          <input id="fecha-ingreso" name="startDate" type="date" value="2025-01-01" required />
+        </div>
+        <div class="field">
+          <label for="fecha-calculo">Fecha de cálculo</label>
+          <input id="fecha-calculo" name="calculationDate" type="date" required />
+        </div>
+        <div class="field">
+          <label for="anio-servicio">Año de servicio aplicable</label>
+          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="35" step="1" value="2" required />
+          <small>Confirma este dato si existe una situación especial.</small>
+        </div>
+        <div class="field">
+          <label for="tipo-salario">Tipo de salario</label>
+          <select id="tipo-salario" name="salaryType">
+            <option value="fijo" selected>Fijo</option>
+            <option value="variable">Variable</option>
+            <option value="mixto">Mixto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="salario-diario">Salario diario (MXN)</label>
+          <input id="salario-diario" name="dailySalary" inputmode="decimal" value="250.00" required />
+        </div>
+        <div class="field">
+          <label for="aguinaldo">Días de aguinaldo</label>
+          <input id="aguinaldo" name="aguinaldoDays" inputmode="decimal" value="15" required />
+        </div>
+        <div class="field">
+          <label for="prima">Prima vacacional (%)</label>
+          <input id="prima" name="premiumPct" inputmode="decimal" value="25" required />
+        </div>
+        <div class="field">
+          <label for="vacaciones">Vacaciones contractuales</label>
+          <input id="vacaciones" name="vacationDays" type="number" min="0" max="365" step="1" placeholder="Usar mínimo configurado" />
+        </div>
+      </div>
+      <div class="button-row"><button class="button" type="submit">Calcular factor</button></div>
+      <p class="error" role="alert" data-error hidden></p>
+    </form>
+  </section>
+
+  <section class="panel result-panel" aria-live="polite" aria-label="Resultado del cálculo">
+    <div class="result-empty" data-empty>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h3M8 15h3m3-4h2m-2 4h2"></path></svg>
+        <h3>Tu cálculo aparecerá aquí</h3>
+        <p>Mostraremos la fórmula, la precisión y los límites del resultado.</p>
+      </div>
+    </div>
+    <div data-output hidden>
+      <p class="result-label" data-result-label></p>
+      <div class="result-number" data-displayed-factor></div>
+      <p>Factor mostrado a 4 decimales</p>
+      <div class="result-grid">
+        <div class="result-item"><span>Vacaciones mínimas</span><strong data-statutory-days></strong></div>
+        <div class="result-item"><span>Vacaciones usadas</span><strong data-vacation-days></strong></div>
+        <div class="result-item"><span>Factor exacto</span><strong data-exact-factor></strong></div>
+        <div class="result-item"><span>SBC fijo estimado</span><strong data-sbc></strong></div>
+      </div>
+      <div class="formula" data-formula></div>
+      <p><small data-rule></small></p>
+      <div data-warnings></div>
+      <div class="notice info"><p>Solo estima el componente fijo indicado. No contempla topes, percepciones variables ni situaciones especiales.</p></div>
+      <div class="button-row"><button class="button small" type="button" data-copy>Copiar cálculo</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { trackEvent } from "../lib/analytics";
+  import { inferServiceYear, toLocalIsoDate } from "../lib/dates";
+  import { calculateFixedFactor, type FactorResult } from "../lib/factor";
+  import type { SalaryType } from "../lib/rules";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-factor-calculator]")) {
+    if (root.dataset.enhanced === "true") continue;
+    root.dataset.enhanced = "true";
+
+    const form = root.querySelector<HTMLFormElement>("form");
+    const field = (name: string) => root.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
+    const startDate = field("startDate") as HTMLInputElement | null;
+    const calculationDate = field("calculationDate") as HTMLInputElement | null;
+    const serviceYear = field("serviceYear") as HTMLInputElement | null;
+    const salaryType = field("salaryType") as HTMLSelectElement | null;
+    const dailySalary = field("dailySalary") as HTMLInputElement | null;
+    const aguinaldoDays = field("aguinaldoDays") as HTMLInputElement | null;
+    const premiumPct = field("premiumPct") as HTMLInputElement | null;
+    const vacationDays = field("vacationDays") as HTMLInputElement | null;
+    const error = root.querySelector<HTMLElement>("[data-error]");
+    const empty = root.querySelector<HTMLElement>("[data-empty]");
+    const output = root.querySelector<HTMLElement>("[data-output]");
+    const copyButton = root.querySelector<HTMLButtonElement>("[data-copy]");
+
+    if (!form || !startDate || !calculationDate || !serviceYear || !salaryType || !dailySalary || !aguinaldoDays || !premiumPct || !vacationDays || !error || !empty || !output || !copyButton) continue;
+
+    let lastResult: FactorResult | null = null;
+    let started = false;
+    const markStarted = () => {
+      if (started) return;
+      started = true;
+      trackEvent("calculator_started");
+    };
+    const setText = (selector: string, value: string) => {
+      const element = root.querySelector<HTMLElement>(selector);
+      if (element) element.textContent = value;
+    };
+    const updateServiceYear = () => {
+      try {
+        serviceYear.value = String(inferServiceYear(startDate.value, calculationDate.value));
+        error.hidden = true;
+        error.textContent = "";
+      } catch {
+        // El mensaje completo se presenta al enviar el formulario.
+      }
+    };
+    const renderResult = (result: FactorResult) => {
+      setText("[data-result-label]", result.status === "CALCULADO" ? "Resultado para revisión" : "Requiere revisión profesional");
+      setText("[data-displayed-factor]", result.displayedFactor);
+      setText("[data-statutory-days]", `${result.statutoryVacationDays} días`);
+      setText("[data-vacation-days]", `${result.vacationDaysUsed} días`);
+      setText("[data-exact-factor]", result.exactFactor);
+      setText("[data-sbc]", result.estimatedFixedSbc ? `$${result.estimatedFixedSbc}` : "—");
+      setText("[data-formula]", result.formula);
+      setText("[data-rule]", `El SBC se calcula con el factor mostrado a 4 decimales. Regla: ${result.ruleVersion}.`);
+      const warnings = root.querySelector<HTMLElement>("[data-warnings]");
+      if (warnings) {
+        warnings.replaceChildren(...result.warnings.map((warning) => {
+          const notice = document.createElement("div");
+          notice.className = "notice";
+          const paragraph = document.createElement("p");
+          paragraph.textContent = warning;
+          notice.append(paragraph);
+          return notice;
+        }));
+      }
+      error.hidden = true;
+      error.textContent = "";
+      empty.hidden = true;
+      output.hidden = false;
+      copyButton.textContent = "Copiar cálculo";
+    };
+
+    calculationDate.value = toLocalIsoDate();
+    updateServiceYear();
+    form.addEventListener("input", markStarted, { once: true });
+    startDate.addEventListener("change", updateServiceYear);
+    calculationDate.addEventListener("change", updateServiceYear);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      markStarted();
+      try {
+        inferServiceYear(startDate.value, calculationDate.value);
+        lastResult = calculateFixedFactor({
+          serviceYear: Number(serviceYear.value),
+          salaryType: salaryType.value as SalaryType,
+          dailySalary: dailySalary.value,
+          aguinaldoDays: aguinaldoDays.value,
+          vacationPremiumPct: premiumPct.value,
+          contractualVacationDays: vacationDays.value === "" ? undefined : Number(vacationDays.value),
+        });
+        renderResult(lastResult);
+        trackEvent("calculator_completed", { result_bucket: lastResult.status === "CALCULADO" ? "calculated" : "requires_review" });
+      } catch (caught) {
+        lastResult = null;
+        error.textContent = caught instanceof Error ? caught.message : "No se pudo completar el cálculo.";
+        error.hidden = false;
+        empty.hidden = false;
+        output.hidden = true;
+      }
+    });
+    copyButton.addEventListener("click", async () => {
+      if (!lastResult) return;
+      const text = [
+        "Detalle de cálculo — Cuadra Nómina",
+        `Año de servicio aplicable: ${serviceYear.value}`,
+        `Salario diario: $${dailySalary.value}`,
+        `Vacaciones mínimas/usadas: ${lastResult.statutoryVacationDays}/${lastResult.vacationDaysUsed}`,
+        `Aguinaldo: ${lastResult.aguinaldoDays} días`,
+        `Prima vacacional: ${lastResult.vacationPremiumPct}%`,
+        `Fórmula: ${lastResult.formula}`,
+        `Factor exacto: ${lastResult.exactFactor}`,
+        `Factor mostrado: ${lastResult.displayedFactor}`,
+        `SBC fijo estimado: ${lastResult.estimatedFixedSbc ? `$${lastResult.estimatedFixedSbc}` : "Requiere revisión"}`,
+        `Versión: ${lastResult.ruleVersion}`,
+        "Resultado orientativo para revisión; no sustituye el criterio profesional.",
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = "Detalle copiado";
+      } catch {
+        copyButton.textContent = "No se pudo copiar";
+      }
+    });
+  }
+</script>

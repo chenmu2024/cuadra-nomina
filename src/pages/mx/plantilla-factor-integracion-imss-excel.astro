@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EditorialMeta from "../../components/EditorialMeta.astro";
+import { RULE_SET } from "../../lib/rules";
+import { makeBreadcrumbSchema } from "../../lib/seo";
+const title = "Plantilla Excel de Factor de Integración IMSS | Cuadra Nómina";
+const description = "Descarga gratis una plantilla Excel anónima para revisar el Factor de Integración y el SBC fijo localmente en tu navegador.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "México", path: "/mx/" },
+  { name: "Plantilla Excel", path: "/mx/plantilla-factor-integracion-imss-excel/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/mx/plantilla-factor-integracion-imss-excel/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-14" {schema}>
+  <header class="page-head">
+    <div class="container hero-grid">
+      <div>
+        <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Plantilla Excel</span></nav>
+        <p class="eyebrow">Descarga directa · sin registro</p>
+        <h1>Plantilla Excel para revisar el Factor de Integración</h1>
+        <p class="lede">Prepara hasta 500 referencias anónimas, valida la estructura y encuentra diferencias en tu navegador.</p>
+        <div class="button-row"><a class="button" href="/downloads/plantilla-factor-integracion.xlsx" download>Descargar Excel →</a><a class="button secondary" href="/downloads/ejemplo-factor-integracion.xlsx" download>Ver ejemplo Excel</a><a class="button secondary" href="/downloads/ejemplo-factor-integracion.csv" download>Ejemplo CSV</a></div>
+      </div>
+      <aside class="hero-card">
+        <p class="eyebrow">Incluye</p>
+        <div class="metric"><strong>10</strong><span>columnas documentadas</span></div>
+        <div class="metric"><strong>5</strong><span>filas ficticias de ejemplo</span></div>
+        <div class="metric"><strong>0</strong><span>datos personales necesarios</span></div>
+      </aside>
+    </div>
+  </header>
+  <section class="section compact">
+    <div class="container">
+      <div class="notice info"><p><strong>Privacidad por diseño:</strong> usa empleado_ref como identificador anónimo. No incluyas nombres, CURP, RFC, NSS ni columnas innecesarias.</p></div>
+      <div class="grid-3">
+        <article class="card"><span class="card-number">1</span><h3>Descarga</h3><p>El libro incluye “Captura” vacía, cinco ejemplos, campos y notas de privacidad. Para probar sin editar, usa “Ver ejemplo Excel”.</p></article>
+        <article class="card"><span class="card-number">2</span><h3>Completa</h3><p>Pega solo valores. Las fórmulas de celdas se rechazan para evitar resultados ambiguos.</p></article>
+        <article class="card"><span class="card-number">3</span><h3>Valida</h3><p>Abre el validador y procesa el archivo localmente, fila por fila.</p></article>
+      </div>
+      <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/#validador">Abrir validador</a></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container prose">
+      <h2>Campos de la plantilla</h2>
+      <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Obligatorio</th><th>Uso</th></tr></thead><tbody>
+        <tr><td>empleado_ref</td><td>Sí</td><td>Referencia anónima creada por ti</td></tr>
+        <tr><td>fecha_ingreso</td><td>Sí</td><td>Fecha ISO AAAA-MM-DD</td></tr>
+        <tr><td>fecha_calculo</td><td>No</td><td>Si está vacía, usa la fecha del validador</td></tr>
+        <tr><td>tipo_salario</td><td>Sí</td><td>fijo, variable o mixto</td></tr>
+        <tr><td>salario_diario</td><td>Sí</td><td>Importe decimal</td></tr>
+        <tr><td>dias_aguinaldo</td><td>No</td><td>Valor predeterminado: 15</td></tr>
+        <tr><td>prima_vacacional_pct</td><td>No</td><td>25 significa 25%</td></tr>
+        <tr><td>dias_vacaciones_contractuales</td><td>No</td><td>Vacío usa el mínimo configurado</td></tr>
+        <tr><td>factor_registrado</td><td>No</td><td>Valor a comparar</td></tr>
+        <tr><td>sbc_registrado</td><td>No</td><td>Valor a comparar</td></tr>
+      </tbody></table></div>
+      <h2>Versión y límites</h2>
+      <p>La descarga se genera desde la misma configuración usada por la tabla y el cálculo: <code>{RULE_SET.id}</code>. {RULE_SET.status === "approved" ? `Revisión profesional: ${RULE_SET.reviewedBy}.` : "La revisión profesional sigue pendiente."} El archivo admite un máximo de 2 MB y 500 filas; salario variable o mixto se marca para revisión.</p>
+      <h2>Qué muestran los ejemplos</h2>
+      <p>EMP-001 y EMP-002 enseñan valores fijos con factor registrado; EMP-003 usa prestaciones superiores; EMP-004 y EMP-005 muestran cómo salario mixto o variable se separa para revisión. Todos son datos ficticios.</p>
+      <EditorialMeta change="Se añadieron un libro vacío, un libro listo para validar, un ejemplo CSV, instrucciones de campos y notas de privacidad." />
+    </div>
+  </section>
+</BaseLayout>

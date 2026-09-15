@@ -1,0 +1,408 @@
+import { toCsv } from "../lib/csv";
+import { parseIsoDate } from "../lib/dates";
+import { calculateFixedFactor } from "../lib/factor";
+import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
+import { RULE_SET, type SalaryType } from "../lib/rules";
+import { createAuth, isAuthConfigured } from "./auth";
+import {
+  BillingConflictError,
+  createCheckout,
+  getUserPlan,
+  isBillingConfigured,
+} from "./billing";
+import type { Env } from "./types";
+
+const JSON_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+};
+
+class ApiError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+interface MembershipRow {
+  organizationId: string;
+  name: string;
+  slug: string;
+  role: string;
+}
+
+interface CalculationRunRow {
+  id: string;
+  organizationId: string;
+  employeeRef: string | null;
+  serviceYear: number;
+  salaryType: SalaryType;
+  dailySalary: string;
+  aguinaldoDays: string;
+  vacationPremiumPct: string;
+  vacationDays: number;
+  displayedFactor: string;
+  estimatedFixedSbc: string | null;
+  resultStatus: string;
+  ruleSetId: string;
+  calculatedAt: string;
+  createdAt: string;
+}
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+}
+
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  return Boolean(origin && origin === new URL(request.url).origin);
+}
+
+async function readJson(request: Request): Promise<Record<string, unknown>> {
+  const length = Number(request.headers.get("content-length") || "0");
+  if (length > 32_768) throw new ApiError(413, "La solicitud supera el límite permitido.");
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    throw new ApiError(415, "Se requiere contenido JSON.");
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    throw new ApiError(400, "El cuerpo JSON no se puede leer.");
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new ApiError(400, "El cuerpo de la solicitud no es válido.");
+  }
+  return body as Record<string, unknown>;
+}
+
+function readText(value: unknown, label: string, maxLength: number, required = true): string {
+  if (typeof value !== "string") {
+    if (!required && value == null) return "";
+    throw new ApiError(400, `${label} no es válido.`);
+  }
+  const normalized = value.trim();
+  if (required && !normalized) throw new ApiError(400, `${label} es obligatorio.`);
+  if (normalized.length > maxLength) throw new ApiError(400, `${label} supera el límite permitido.`);
+  return normalized;
+}
+
+function readInteger(value: unknown, label: string, minimum: number, maximum: number): number {
+  if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) {
+    throw new ApiError(400, `${label} debe estar entre ${minimum} y ${maximum}.`);
+  }
+  return Number(value);
+}
+
+function readDate(value: unknown, label: string): string {
+  const date = readText(value, label, 10);
+  try {
+    parseIsoDate(date);
+  } catch {
+    throw new ApiError(400, `${label} debe usar el formato AAAA-MM-DD.`);
+  }
+  return date;
+}
+
+async function requireMembership(env: Env, userId: string, organizationId: string) {
+  const member = await env.DB.prepare(
+    "SELECT role FROM member WHERE userId = ? AND organizationId = ? LIMIT 1",
+  ).bind(userId, organizationId).first<{ role: string }>();
+  if (!member) throw new ApiError(403, "No tienes acceso a esta empresa.");
+  return member;
+}
+
+function auditStatement(
+  env: Env,
+  userId: string,
+  organizationId: string | null,
+  action: string,
+  targetType: string,
+  targetId: string | null,
+) {
+  return env.DB.prepare(
+    `INSERT INTO auditEvent
+      (id, organizationId, userId, action, targetType, targetId, createdAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(crypto.randomUUID(), organizationId, userId, action, targetType, targetId, new Date().toISOString());
+}
+
+async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof createAuth>) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) {
+    return json({
+      session: null,
+      authAvailable: isAuthConfigured(env),
+      billingAvailable: isBillingConfigured(env),
+    });
+  }
+
+  const [memberships, plan, usage] = await Promise.all([
+    env.DB.prepare(
+      `SELECT m.organizationId, o.name, o.slug, m.role
+       FROM member m JOIN organization o ON o.id = m.organizationId
+       WHERE m.userId = ? ORDER BY o.createdAt ASC`,
+    ).bind(session.user.id).all<MembershipRow>(),
+    getUserPlan(env, session.user.id),
+    env.DB.prepare(
+      `SELECT
+        (SELECT COUNT(*) FROM calculationRun WHERE createdBy = ?) AS savedRuns,
+        (SELECT COUNT(*) FROM anniversaryReminder WHERE createdBy = ?) AS reminders`,
+    ).bind(session.user.id, session.user.id).first<{ savedRuns: number; reminders: number }>(),
+  ]);
+
+  return json({
+    session: { user: { id: session.user.id, name: session.user.name, email: session.user.email } },
+    companies: memberships.results,
+    plan,
+    limits: PLAN_LIMITS[plan],
+    usage: {
+      savedRuns: Number(usage?.savedRuns || 0),
+      reminders: Number(usage?.reminders || 0),
+    },
+    authAvailable: isAuthConfigured(env),
+    billingAvailable: isBillingConfigured(env),
+  });
+}
+
+async function listRuns(request: Request, env: Env, userId: string) {
+  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const runs = await env.DB.prepare(
+    `SELECT id, organizationId, employeeRef, serviceYear, salaryType, dailySalary,
+      aguinaldoDays, vacationPremiumPct, vacationDays, displayedFactor,
+      estimatedFixedSbc, resultStatus, ruleSetId, calculatedAt, createdAt
+     FROM calculationRun WHERE organizationId = ?
+     ORDER BY createdAt DESC LIMIT 100`,
+  ).bind(organizationId).all<CalculationRunRow>();
+  return json({ runs: runs.results });
+}
+
+async function saveRun(request: Request, env: Env, userId: string) {
+  const body = await readJson(request);
+  const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+
+  const plan = await getUserPlan(env, userId);
+  const limits = PLAN_LIMITS[plan];
+  if (limits.savedRunLimit === 0) return json({ error: "paid_plan_required" }, 402);
+  const usage = await env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM calculationRun WHERE createdBy = ?",
+  ).bind(userId).first<{ count: number }>();
+  if (Number(usage?.count || 0) >= limits.savedRunLimit) {
+    return json({ error: "saved_run_limit_reached", limit: limits.savedRunLimit }, 409);
+  }
+
+  const salaryType = readText(body.salaryType, "El tipo de salario", 16) as SalaryType;
+  if (!(["fijo", "variable", "mixto"] as const).includes(salaryType)) {
+    throw new ApiError(400, "El tipo de salario no está permitido.");
+  }
+  const serviceYear = readInteger(body.serviceYear, "El año de servicio", 1, 100);
+  const contractualVacationDays = body.contractualVacationDays == null
+    ? undefined
+    : readInteger(body.contractualVacationDays, "Los días de vacaciones", 0, 365);
+  let result;
+  try {
+    result = calculateFixedFactor({
+      serviceYear,
+      salaryType,
+      dailySalary: readText(body.dailySalary, "El salario diario", 32),
+      aguinaldoDays: readText(body.aguinaldoDays, "Los días de aguinaldo", 32),
+      vacationPremiumPct: readText(body.vacationPremiumPct, "La prima vacacional", 32),
+      contractualVacationDays,
+    });
+  } catch (error) {
+    throw new ApiError(400, error instanceof Error ? error.message : "No se pudo calcular el factor.");
+  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const employeeRef = readText(body.employeeRef, "La referencia", 80, false) || null;
+
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO calculationRun
+        (id, organizationId, createdBy, employeeRef, serviceYear, salaryType, dailySalary,
+         aguinaldoDays, vacationPremiumPct, vacationDays, displayedFactor, estimatedFixedSbc,
+         resultStatus, ruleSetId, calculatedAt, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      id, organizationId, userId, employeeRef, serviceYear, salaryType,
+      readText(body.dailySalary, "El salario diario", 32), result.aguinaldoDays,
+      result.vacationPremiumPct, result.vacationDaysUsed, result.displayedFactor,
+      result.estimatedFixedSbc, result.status, result.ruleVersion, now, now,
+    ),
+    auditStatement(env, userId, organizationId, "calculation.saved", "calculationRun", id),
+  ]);
+  return json({ id, result }, 201);
+}
+
+async function deleteRun(request: Request, env: Env, userId: string, id: string) {
+  const body = await readJson(request);
+  const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM calculationRun WHERE id = ? AND organizationId = ?").bind(id, organizationId),
+    auditStatement(env, userId, organizationId, "calculation.deleted", "calculationRun", id),
+  ]);
+  return json({ success: true });
+}
+
+async function listReminders(request: Request, env: Env, userId: string) {
+  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const reminders = await env.DB.prepare(
+    `SELECT id, employeeRef, dueDate, status, ruleSetId, createdAt, updatedAt
+     FROM anniversaryReminder WHERE organizationId = ?
+     ORDER BY status ASC, dueDate ASC LIMIT 200`,
+  ).bind(organizationId).all();
+  return json({ reminders: reminders.results });
+}
+
+async function saveReminder(request: Request, env: Env, userId: string) {
+  const body = await readJson(request);
+  const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const plan = await getUserPlan(env, userId);
+  const limits = PLAN_LIMITS[plan];
+  if (limits.reminderLimit === 0) return json({ error: "paid_plan_required" }, 402);
+  const usage = await env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM anniversaryReminder WHERE createdBy = ?",
+  ).bind(userId).first<{ count: number }>();
+  if (Number(usage?.count || 0) >= limits.reminderLimit) {
+    return json({ error: "reminder_limit_reached", limit: limits.reminderLimit }, 409);
+  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO anniversaryReminder
+        (id, organizationId, createdBy, employeeRef, dueDate, status, ruleSetId, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+    ).bind(
+      id, organizationId, userId,
+      readText(body.employeeRef, "La referencia", 80),
+      readDate(body.dueDate, "La fecha de aniversario"),
+      RULE_SET.id, now, now,
+    ),
+    auditStatement(env, userId, organizationId, "reminder.created", "anniversaryReminder", id),
+  ]);
+  return json({ id }, 201);
+}
+
+async function completeReminder(request: Request, env: Env, userId: string, id: string) {
+  const body = await readJson(request);
+  const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  await env.DB.batch([
+    env.DB.prepare(
+      "UPDATE anniversaryReminder SET status = 'completed', updatedAt = ? WHERE id = ? AND organizationId = ?",
+    ).bind(new Date().toISOString(), id, organizationId),
+    auditStatement(env, userId, organizationId, "reminder.completed", "anniversaryReminder", id),
+  ]);
+  return json({ success: true });
+}
+
+async function exportRuns(request: Request, env: Env, userId: string) {
+  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const result = await env.DB.prepare(
+    `SELECT employeeRef, serviceYear, salaryType, dailySalary, aguinaldoDays,
+      vacationPremiumPct, vacationDays, displayedFactor, estimatedFixedSbc,
+      resultStatus, ruleSetId, calculatedAt
+     FROM calculationRun WHERE organizationId = ? ORDER BY createdAt DESC`,
+  ).bind(organizationId).all<Omit<CalculationRunRow, "id" | "organizationId" | "createdAt">>();
+  const rows = [
+    ["empleado_ref", "anio_servicio", "tipo_salario", "salario_diario", "dias_aguinaldo", "prima_vacacional_pct", "dias_vacaciones", "factor", "sbc_fijo", "estado", "regla", "fecha_calculo"],
+    ...result.results.map((row) => [
+      row.employeeRef, row.serviceYear, row.salaryType, row.dailySalary, row.aguinaldoDays,
+      row.vacationPremiumPct, row.vacationDays, row.displayedFactor, row.estimatedFixedSbc,
+      row.resultStatus, row.ruleSetId, row.calculatedAt,
+    ]),
+  ];
+  await auditStatement(env, userId, organizationId, "calculations.exported", "organization", organizationId).run();
+  return new Response(`\uFEFF${toCsv(rows)}`, {
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": "attachment; filename=historial-factor-imss.csv",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+async function deleteMyProductData(env: Env, userId: string) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM calculationRun WHERE createdBy = ?").bind(userId),
+    env.DB.prepare("DELETE FROM anniversaryReminder WHERE createdBy = ?").bind(userId),
+    env.DB.prepare("DELETE FROM auditEvent WHERE userId = ?").bind(userId),
+  ]);
+  return json({ success: true });
+}
+
+async function startCheckout(request: Request, env: Env, user: { id: string; email: string }) {
+  if (!isBillingConfigured(env)) throw new ApiError(503, "Pancake todavía no está configurado.");
+  const body = await readJson(request);
+  const plan = readText(body.plan, "El plan", 20);
+  if (plan !== "profesional" && plan !== "despacho") {
+    throw new ApiError(400, "El plan no está permitido.");
+  }
+  try {
+    const checkoutUrl = await createCheckout(env, new URL(request.url).origin, user, plan);
+    return json({ checkoutUrl });
+  } catch (error) {
+    if (error instanceof BillingConflictError) throw new ApiError(409, error.message);
+    throw error;
+  }
+}
+
+export async function handleV1Api(request: Request, env: Env): Promise<Response> {
+  try {
+    const url = new URL(request.url);
+    const auth = createAuth(env, url.origin);
+    if (url.pathname === "/api/v1/bootstrap" && request.method === "GET") {
+      return await bootstrap(request, env, auth);
+    }
+
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (!session) return json({ error: "unauthorized" }, 401);
+    if (request.method !== "GET" && !sameOrigin(request)) {
+      return json({ error: "invalid_origin" }, 403);
+    }
+
+    if (url.pathname === "/api/v1/billing/checkout" && request.method === "POST") {
+      return await startCheckout(request, env, session.user);
+    }
+
+    if (url.pathname === "/api/v1/runs" && request.method === "GET") {
+      return await listRuns(request, env, session.user.id);
+    }
+    if (url.pathname === "/api/v1/runs" && request.method === "POST") {
+      return await saveRun(request, env, session.user.id);
+    }
+    const runMatch = url.pathname.match(/^\/api\/v1\/runs\/([a-f0-9-]+)$/i);
+    if (runMatch && request.method === "DELETE") {
+      return await deleteRun(request, env, session.user.id, runMatch[1]);
+    }
+    if (url.pathname === "/api/v1/reminders" && request.method === "GET") {
+      return await listReminders(request, env, session.user.id);
+    }
+    if (url.pathname === "/api/v1/reminders" && request.method === "POST") {
+      return await saveReminder(request, env, session.user.id);
+    }
+    const reminderMatch = url.pathname.match(/^\/api\/v1\/reminders\/([a-f0-9-]+)\/complete$/i);
+    if (reminderMatch && request.method === "PATCH") {
+      return await completeReminder(request, env, session.user.id, reminderMatch[1]);
+    }
+    if (url.pathname === "/api/v1/export" && request.method === "GET") {
+      return await exportRuns(request, env, session.user.id);
+    }
+    if (url.pathname === "/api/v1/my-product-data" && request.method === "DELETE") {
+      return await deleteMyProductData(env, session.user.id);
+    }
+    return json({ error: "not_found" }, 404);
+  } catch (error) {
+    if (error instanceof ApiError) return json({ error: "request_rejected", message: error.message }, error.status);
+    console.error("V1 API error", error);
+    return json({ error: "internal_error", message: "No se pudo completar la solicitud." }, 500);
+  }
+}

@@ -1,0 +1,12 @@
+# Copia este archivo como .dev.vars para desarrollo local. Nunca lo subas a Git.
+BETTER_AUTH_SECRET="genera-un-secreto-aleatorio-de-al-menos-32-caracteres"
+BETTER_AUTH_URL="http://127.0.0.1:8799"
+GOOGLE_CLIENT_ID="cliente-oauth-local.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="secreto-oauth-local"
+WAFFO_MERCHANT_ID="MER_..."
+WAFFO_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+WAFFO_STORE_ID="STO_..."
+WAFFO_PRODUCT_PROFESIONAL="PROD_..."
+WAFFO_PRODUCT_DESPACHO="PROD_..."
+WAFFO_ENVIRONMENT="test"
+WAFFO_CURRENCY="USD"

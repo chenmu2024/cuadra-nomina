@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EditorialMeta from "../../components/EditorialMeta.astro";
+import releaseConfig from "../../config/release.json";
+import { makeBreadcrumbSchema } from "../../lib/seo";
+
+const contentApproved = Boolean(
+  releaseConfig.legal.reviewed
+  && releaseConfig.legal.responsibleName
+  && releaseConfig.legal.responsibleAddress
+  && releaseConfig.legal.privacyEmail
+  && releaseConfig.professionalReview.approved
+  && releaseConfig.professionalReview.reviewerName
+  && releaseConfig.professionalReview.credentials
+  && releaseConfig.professionalReview.reviewedAt
+  && releaseConfig.content.countryReviews.mx
+  && releaseConfig.ruleSet.status === "approved"
+  && !/DRAFT/i.test(releaseConfig.ruleSet.id),
+);
+const title = "SBC y modificación por aniversario laboral | Cuadra Nómina";
+const description = "Organiza la revisión del SBC cuando cambia la antigüedad: prestaciones, nuevo factor, fecha efectiva, evidencia y posible aviso de modificación ante el IMSS.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "México", path: "/mx/" },
+  { name: "SBC por aniversario", path: "/mx/sbc-modificacion-aniversario/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/mx/sbc-modificacion-aniversario/" htmlLang="es-MX" ogLocale="es_MX" noindex={!contentApproved} modifiedTime="2026-09-14" {schema}>
+  <header class="page-head">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>SBC por aniversario</span></nav>
+      <p class="eyebrow">Flujo de revisión</p>
+      <h1>Revisión del SBC y del factor por aniversario laboral</h1>
+      <p class="lede">Cuando la antigüedad modifica una prestación fija, conviene recalcular, comparar y documentar el efecto antes de decidir si corresponde presentar un aviso ante el IMSS.</p>
+      <span class="updated">Versión documental: 14 sep 2026</span>
+    </div>
+  </header>
+
+  <section class="section compact">
+    <div class="container prose">
+      {!contentApproved && <div class="notice draft"><p><strong>Revisión profesional pendiente.</strong> Esta página describe un flujo preventivo y permanece fuera del índice. No sustituye la evaluación del caso ni presenta movimientos ante el IMSS.</p></div>}
+
+      <h2>Respuesta breve</h2>
+      <p>Un aniversario puede cambiar los días de vacaciones usados en el factor y, con ello, el componente fijo estimado del SBC. Primero confirma que la prestación efectivamente cambia, después calcula la diferencia y finalmente revisa la fecha y obligación aplicables con un profesional.</p>
+
+      <h2>Flujo de cinco pasos</h2>
+      <ol class="legal-list">
+        <li><strong>Detecta el aniversario:</strong> conserva fecha de ingreso, fecha efectiva y año de servicio aplicable.</li>
+        <li><strong>Confirma prestaciones:</strong> compara el mínimo vigente con contrato, convenio o política superior.</li>
+        <li><strong>Recalcula:</strong> conserva factor exacto, factor mostrado, SBC anterior y SBC estimado nuevo.</li>
+        <li><strong>Clasifica el salario:</strong> separa los casos variables o mixtos que requieren otra revisión.</li>
+        <li><strong>Documenta y decide:</strong> registra la versión de reglas, la fuente y la validación profesional antes de cualquier movimiento.</li>
+      </ol>
+
+      <h2>Ejemplo matemático: paso del primer al segundo año</h2>
+      <p>Con salario diario de MXN 250, aguinaldo de 15 días y prima vacacional de 25%, la referencia configurada pasa de 12 a 14 días de vacaciones. El factor mostrado cambia de <strong>1.0493</strong> a <strong>1.0507</strong>, y el SBC fijo estimado cambia de <strong>MXN 262.33</strong> a <strong>MXN 262.68</strong>.</p>
+      <p>El ejemplo solo muestra el efecto matemático de esos datos. La prestación, fecha efectiva, conceptos integrables y obligación de aviso deben confirmarse para el caso real.</p>
+
+      <h2>Fecha y posible aviso de modificación</h2>
+      <p>El artículo 34 de la Ley del Seguro Social distingue salarios fijos, variables y mixtos. Para modificaciones de elementos fijos establece, con carácter general, un plazo máximo de cinco días hábiles contado conforme al supuesto legal. No uses esta frase como calendario automático: confirma el tipo de salario, el origen del cambio y la fecha efectiva antes de presentar información.</p>
+
+      <h2>Evidencia mínima de la revisión</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Qué conservar</th></tr></thead>
+          <tbody>
+            <tr><td>Origen</td><td>Fecha de ingreso y documento que acredita la prestación</td></tr>
+            <tr><td>Cálculo</td><td>Valores anterior y nuevo, fórmula, precisión y diferencias</td></tr>
+            <tr><td>Clasificación</td><td>Tipo de salario y conceptos fuera del alcance fijo</td></tr>
+            <tr><td>Control</td><td>Versión de reglas, persona revisora y fecha de aprobación</td></tr>
+            <tr><td>Movimiento</td><td>Acuse o evidencia del proceso utilizado, cuando corresponda</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Qué no hace Cuadra Nómina</h2>
+      <p>No envía avisos, no se conecta con IDSE o SUA, no determina automáticamente la procedencia del movimiento y no calcula por sí solo salarios variables o mixtos. Usa la <a href="/mx/factor-de-integracion-imss/">calculadora y el validador</a> como segunda revisión dentro de un proceso controlado.</p>
+      <p>Para revisar fallos antes de preparar evidencia, consulta la <a href="/mx/errores-factor-integracion-imss/">lista de errores frecuentes del factor</a>.</p>
+
+      <h2>Fuentes oficiales</h2>
+      <ul class="source-list">
+        <li><a href="https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf" rel="external noreferrer"><span>Ley del Seguro Social, artículos 30, 34 y 35</span><span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf" rel="external noreferrer"><span>Ley Federal del Trabajo, artículos 76, 80 y 87</span><span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.imss.gob.mx/node/1407" rel="external noreferrer"><span>IMSS: aviso de movimientos afiliatorios</span><span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <EditorialMeta change="Se añadió un flujo de revisión por aniversario, un ejemplo comparativo, evidencia mínima y límites del posible aviso." />
+    </div>
+  </section>
+</BaseLayout>

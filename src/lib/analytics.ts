@@ -1,0 +1,78 @@
+import releaseConfig from "../config/release.json";
+
+export type AnalyticsEventName =
+  | "calculator_started"
+  | "calculator_completed"
+  | "excel_template_downloaded"
+  | "excel_validation_started"
+  | "excel_validation_completed"
+  | "export_clicked"
+  | "source_link_clicked"
+  | "web_vital";
+
+type SafeAnalyticsProperties = Partial<{
+  format: "csv" | "xlsx";
+  result_bucket: "calculated" | "requires_review" | "all_match" | "has_differences" | "has_errors";
+  metric: "CLS" | "INP" | "LCP";
+  metric_id: string;
+  metric_value: number;
+  rating: "good" | "needs-improvement" | "poor";
+}>;
+
+declare global {
+  interface Window {
+    zaraz?: {
+      track: (eventName: string, properties?: Record<string, string | number>) => Promise<unknown> | unknown;
+    };
+  }
+}
+
+const enabled = releaseConfig.analytics.enabled && releaseConfig.analytics.provider === "cloudflare-zaraz";
+const allowedKeys = new Set(["format", "result_bucket", "metric", "metric_id", "metric_value", "rating"]);
+
+export function trackEvent(name: AnalyticsEventName, properties: SafeAnalyticsProperties = {}): void {
+  if (!enabled || typeof window === "undefined" || !window.zaraz?.track) return;
+
+  const safeProperties = Object.fromEntries(
+    Object.entries(properties).filter(([key, value]) => allowedKeys.has(key) && (typeof value === "string" || typeof value === "number")),
+  );
+
+  try {
+    const pending = window.zaraz.track(name, safeProperties);
+    if (pending instanceof Promise) pending.catch(() => undefined);
+  } catch {
+    // La analítica nunca debe interrumpir una herramienta ni una navegación.
+  }
+}
+
+export function initAnalytics(): void {
+  if (!enabled || typeof window === "undefined") return;
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a[href]");
+    if (!link) return;
+    if (link.pathname === "/downloads/plantilla-factor-integracion.xlsx") {
+      trackEvent("excel_template_downloaded");
+    } else if (link.rel.split(/\s+/).includes("external")) {
+      trackEvent("source_link_clicked");
+    }
+  });
+
+  window.setTimeout(() => {
+    void import("web-vitals").then(({ onCLS, onINP, onLCP }) => {
+      const report = ({ id, name, rating, value }: { id: string; name: "CLS" | "INP" | "LCP"; rating: "good" | "needs-improvement" | "poor"; value: number }) => {
+        trackEvent("web_vital", {
+          metric: name,
+          metric_id: id,
+          metric_value: name === "CLS" ? Math.round(value * 1000) : Math.round(value),
+          rating,
+        });
+      };
+      onCLS(report);
+      onINP(report);
+      onLCP(report);
+    }).catch(() => undefined);
+  }, 0);
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["@cloudflare/workers-types"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true
+  },
+  "include": [
+    "src/worker/**/*.ts",
+    "src/lib/csv.ts",
+    "src/lib/dates.ts",
+    "src/lib/factor.ts",
+    "src/lib/plans.ts",
+    "src/lib/rules.ts"
+  ],
+  "exclude": ["dist", "node_modules"]
+}

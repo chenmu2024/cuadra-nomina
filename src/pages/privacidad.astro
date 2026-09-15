@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import releaseConfig from "../config/release.json";
+const legal = releaseConfig.legal;
+const legalReady = legal.reviewed && legal.responsibleName && legal.responsibleAddress && legal.privacyEmail;
+const analyticsEnabled = releaseConfig.analytics.enabled;
+const title = "Privacidad | Cuadra Nómina";
+const description = legalReady ? "Aviso de privacidad de Cuadra Nómina." : "Borrador de información de privacidad para Cuadra Nómina.";
+---
+<BaseLayout {title} {description} canonicalPath="/privacidad/" noindex>
+  <header class="page-head"><div class="container narrow"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Privacidad</span></nav><p class="eyebrow">{legalReady ? "Información de privacidad" : "Documento previo al lanzamiento"}</p><h1>Aviso de privacidad</h1><p class="lede">Cómo se tratan los archivos locales y los datos técnicos necesarios para servir este sitio.</p></div></header>
+  <section class="section compact"><div class="container prose">
+    {!legalReady && <div class="notice draft"><p><strong>Borrador no indexable.</strong> La revisión legal internacional debe completarse antes del lanzamiento público.</p></div>}
+    <h2>Responsable</h2>
+    {legalReady ? <p><strong>{legal.responsibleName}</strong>, con domicilio en {legal.responsibleAddress}, es responsable del tratamiento descrito en este aviso. Contacto de privacidad: <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>.</p> : <p><strong>{legal.responsibleName}</strong> es el nombre proporcionado para el responsable del sitio, operado desde {legal.responsibleAddress}. Contacto de privacidad: <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. La revisión jurídica sigue pendiente.</p>}
+    <h2>Archivos y cálculos</h2>
+    <p>El validador lee archivos XLSX y CSV mediante las funciones del navegador. El archivo completo, sus celdas y los resultados por lote permanecen en la memoria de la pestaña y no se envían a la API. Al recargar la página o usar “Limpiar datos locales”, desaparecen.</p>
+    <h2>Cuenta e historial opcional</h2>
+    <p>La cuenta V1 permite guardar expresamente un cálculo individual. En ese caso se envían y almacenan la empresa seleccionada, una referencia interna opcional, prestaciones capturadas, salario diario, resultado, fecha y versión de regla. No se guarda el archivo original. También pueden almacenarse referencias internas y fechas de aniversario para recordatorios.</p>
+    <p>El acceso está preparado mediante Google, la base de datos mediante Cloudflare D1 y el pago mediante Waffo Pancake. Estos proveedores solo deben declararse como activos cuando existan credenciales de producción, contratos y una revisión legal de su tratamiento real.</p>
+    <h2>Datos que no se necesitan</h2>
+    <p>No incluyas nombres, documentos nacionales de identidad, números fiscales o de seguridad social, dirección, teléfono ni información bancaria. Usa una referencia anónima siempre que sea suficiente.</p>
+    <h2>Finalidades y datos técnicos</h2>
+    <p>El sitio se sirve mediante Cloudflare. Las solicitudes web pueden generar datos técnicos, como dirección IP, fecha, ruta solicitada y agente de usuario, para entregar el contenido, mantener la seguridad y diagnosticar fallos. La configuración de producción debe confirmar los registros y plazos efectivos antes del lanzamiento.</p>
+    <h2>Analítica, cookies y formularios</h2>
+    {analyticsEnabled
+      ? <p>La configuración de producción utiliza Cloudflare Zaraz para registrar eventos operativos anónimos y métricas de rendimiento. Solo se envían nombres de evento, formato de archivo, categorías generales de resultado y Core Web Vitals; no se envían salarios, fechas capturadas, referencias, nombres de archivo ni contenido de celdas. La revisión legal debe confirmar la configuración real, conservación, cookies y opciones aplicables antes del lanzamiento.</p>
+      : <p>No están activos la analítica ni los píxeles publicitarios. Existe una integración inactiva para eventos anónimos y Core Web Vitals; no transmite nada mientras `analytics.enabled` sea `false`. Cuando el acceso V1 esté configurado, utilizará una cookie de sesión estrictamente necesaria. Antes de activar cualquier integración, esta página y la revisión legal deben confirmar proveedor, finalidad, conservación, cookies y opciones aplicables.</p>}
+    <h2>Conservación, exportación y eliminación</h2>
+    <p>La persona autenticada puede exportar su historial por empresa y eliminar los cálculos y recordatorios que haya creado. La política definitiva debe fijar plazos de conservación, tratamiento de respaldos, cierre de cuenta, obligaciones fiscales y conservación de eventos de seguridad antes de aceptar pagos.</p>
+    <h2>Opciones y derechos de privacidad</h2>
+    <p>{legalReady ? <>Puedes solicitar acceso, corrección o eliminación de tus datos y ejercer los demás derechos que correspondan en tu jurisdicción escribiendo a <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. Indica la solicitud, los datos relacionados y un medio para recibir respuesta; podrá solicitarse información suficiente para acreditar identidad y representación.</> : <>Aunque este aviso aún está pendiente de revisión legal, puedes enviar solicitudes de privacidad a <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. La identidad y el alcance de la solicitud deberán verificarse antes de atenderla.</>}</p>
+    <h2>Cambios a este aviso</h2>
+    <p>Los cambios se comunicarán mediante esta misma página, indicando la fecha de actualización. Antes de activar analítica, formularios, correo u otro tratamiento, se actualizará el aviso y se aplicarán las opciones o el consentimiento que correspondan.</p>
+    <h2>Marco legal pendiente de confirmar</h2>
+    <p>El marco aplicable depende del domicilio del responsable, la ubicación de las personas usuarias y la configuración real de los proveedores. Este borrador no atribuye una ley única a todo el público hispanohablante; debe revisarse para los mercados atendidos antes de publicarse.</p>
+    <h2>Pendientes previos a producción</h2>
+    <ul class="legal-list"><li>Confirmar durante la revisión legal si algún mercado atendido exige identificar también a la persona física o publicar una dirección postal completa.</li><li>Documentar la configuración real de Cloudflare, Google y Waffo Pancake.</li><li>Definir conservación, respaldos, cierre de cuenta, retiro de consentimiento y respuesta a incidentes.</li><li>Realizar una revisión legal para los países donde se ofrecerá el servicio y una revisión de red del flujo local.</li></ul>
+    <p><strong>Última actualización:</strong> 15 de septiembre de 2026.</p>
+  </div></section>
+</BaseLayout>

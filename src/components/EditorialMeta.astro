@@ -1,0 +1,29 @@
+---
+import { RULE_SET } from "../lib/rules";
+import releaseConfig from "../config/release.json";
+
+interface Props {
+  change: string;
+}
+
+const { change } = Astro.props;
+const review = releaseConfig.professionalReview;
+const responsible = releaseConfig.legal.responsibleName || "Identidad del responsable pendiente";
+---
+<aside class="editorial-meta" aria-labelledby="editorial-title">
+  <div>
+    <p class="eyebrow">Transparencia editorial</p>
+    <h2 id="editorial-title">Versión, autoría y revisión</h2>
+  </div>
+  <dl>
+    <div><dt>Responsable editorial</dt><dd>{responsible}</dd></div>
+    <div><dt>Revisión profesional</dt><dd>{review.approved ? `${review.reviewerName}, ${review.credentials}` : "Pendiente; no se atribuye a ningún tercero"}</dd></div>
+    <div><dt>Última revisión documental</dt><dd>14 de septiembre de 2026</dd></div>
+    <div><dt>Versión de regla</dt><dd><code>{RULE_SET.id}</code></dd></div>
+  </dl>
+  <details>
+    <summary>Registro de cambios</summary>
+    <p><strong>13 sep 2026:</strong> {change}</p>
+  </details>
+  <p><a href="/metodologia-editorial/">Consulta cómo elaboramos, verificamos y corregimos el contenido</a>.</p>
+</aside>

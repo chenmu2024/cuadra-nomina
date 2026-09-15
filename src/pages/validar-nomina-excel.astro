@@ -1,0 +1,43 @@
+---
+import PayrollCompare from "../components/PayrollCompare";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { makeBreadcrumbSchema } from "../lib/seo";
+
+const title = "Comparar nóminas en Excel o CSV gratis | Cuadra Nómina";
+const description = "Compara dos archivos de nómina en Excel o CSV sin subirlos. Detecta personas añadidas, ausentes, importes diferentes y exporta el resultado.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "Comparar nóminas", path: "/validar-nomina-excel/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/validar-nomina-excel/" {schema}>
+  <header class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Comparar nóminas</span></nav>
+      <p class="eyebrow">Herramienta para cualquier país</p>
+      <h1>Compara dos nóminas en Excel o CSV</h1>
+      <p class="lede">Detecta referencias nuevas, ausentes e importes que cambiaron entre dos archivos. Tú eliges las columnas; Cuadra Nómina no aplica reglas fiscales ni laborales y no sube los documentos.</p>
+    </div>
+  </header>
+  <section class="section compact">
+    <div class="container"><PayrollCompare client:visible /></div>
+  </section>
+  <section class="section">
+    <div class="container prose">
+      <h2>Qué puede encontrar el comparador</h2>
+      <p>Une las filas por una referencia que tú selecciones y compara un importe del archivo A con el mismo concepto del archivo B. Clasifica cambios, referencias presentes en un solo archivo, coincidencias e importes que no se pudieron interpretar.</p>
+      <h2>Funciona con términos de distintos países</h2>
+      <p>La columna puede llamarse neto, líquido, total a pagar, remuneración u otro nombre. También puedes identificar a cada persona mediante un ID, legajo, documento, RUT, CUIL, CURP o código interno. La detección inicial es solo una sugerencia: confirma las dos columnas antes de comparar.</p>
+      <h2>Privacidad y límites</h2>
+      <p>La lectura y la comparación se ejecutan dentro del navegador. No se envían archivos a la cuenta, a la base de datos ni a un servicio externo. Usa referencias anónimas cuando sea posible, evita datos bancarios y pulsa “Limpiar datos locales” al terminar.</p>
+      <div class="notice"><p><strong>No es una validación legal.</strong> Una diferencia indica que las hojas no coinciden; no decide cuál es correcta ni calcula impuestos, aportes, cotizaciones o prestaciones.</p></div>
+      <h2>Antes de comparar</h2>
+      <ol class="legal-list">
+        <li>Exporta ambos archivos con una fila de encabezados y una referencia única por persona.</li>
+        <li>Comprueba que los importes pertenezcan al mismo concepto y periodo comparable.</li>
+        <li>Evita filas de subtotales y revisa cualquier referencia duplicada que señale la herramienta.</li>
+        <li>Exporta las diferencias y confirma cada caso en el sistema o la fuente oficial de tu país.</li>
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
