@@ -1,12 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { COUNTRIES, COUNTRY_ALTERNATES } from "../data/countries";
+import { COUNTRIES } from "../data/countries";
 import { PLAN_LIMITS } from "../lib/plans";
 
 const title = "Cuadra Nómina | Compara nóminas en Excel y revisa por país";
 const description = "Compara archivos de nómina localmente y consulta recursos de México, España, Colombia, Argentina, Perú y Chile sin mezclar sus reglas.";
 ---
-<BaseLayout {title} {description} canonicalPath="/" alternates={COUNTRY_ALTERNATES}>
+<BaseLayout {title} {description} canonicalPath="/">
   <section class="hero">
     <div class="container hero-grid">
       <div>

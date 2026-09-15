@@ -133,9 +133,3 @@ export const COUNTRIES: CountryGuide[] = [
     ],
   },
 ];
-
-export const COUNTRY_ALTERNATES = [
-  { hreflang: "es", href: "/" },
-  ...COUNTRIES.map((country) => ({ hreflang: country.locale, href: `/${country.code}/` })),
-  { hreflang: "x-default", href: "/" },
-];

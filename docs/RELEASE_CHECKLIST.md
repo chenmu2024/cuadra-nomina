@@ -1,12 +1,12 @@
 # Lista de salida a producción
 
-La aplicación técnica puede compilarse y probarse, pero la publicación pública requiere cerrar estos puntos sin inventar información.
+La aplicación técnica puede compilarse y probarse y el sitio ya responde en el dominio público, pero declarar V1 aprobado requiere cerrar estos puntos sin inventar información.
 
 Los campos de decisión se registran en `src/config/release.json`. `npm run release:check` falla mientras exista cualquier pendiente; `npm run deploy` ejecuta esa comprobación antes de subir archivos.
 
 ## Evidencia profesional y contenido
 
-Usar `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión sin inventar nombres, credenciales ni aprobaciones.
+Usar `docs/LEGAL_AND_MX_SOURCE_AUDIT.md` como comprobación documental interna y `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión externa sin inventar nombres, credenciales ni aprobaciones.
 
 - [ ] Revisión escrita de la fórmula, denominador 365, año de servicio, redondeo y aniversarios por un profesional en México.
 - [ ] Nombre y credenciales del revisor autorizados para publicación.
@@ -30,10 +30,10 @@ Usar `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión sin inven
 ## Cuenta V1 y cobro
 
 - [x] Precios base mensuales definidos: Gratis 0, Profesional 15 y Despacho 29 USD.
-- [ ] Crear D1 y sustituir su identificador en `wrangler.jsonc`.
-- [ ] Aplicar `0001_auth.sql` y `0002_v1_product.sql` en producción.
-- [ ] Configurar Google OAuth y el callback de producción.
-- [ ] Guardar los cinco secretos documentados en `docs/V1_OPERATIONS.md`.
+- [x] D1 creada y su identificador configurado en `wrangler.jsonc`.
+- [x] Esquema de `0001_auth.sql` y `0002_v1_product.sql` presente en producción; registro de migraciones comprobado el 15 de septiembre de 2026.
+- [x] Tres secretos de producción para Better Auth y Google OAuth presentes en el Worker; falta probar el flujo de inicio y cierre de sesión con una cuenta real.
+- [ ] Guardar los dos secretos de Waffo Pancake después de la configuración del pago.
 - [ ] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
 - [ ] Verificar en Waffo Pancake que ambos productos sean suscripciones mensuales de 15 y 29 USD; solo después cambiar `WAFFO_PRICING_VERIFIED` a `true`.
 - [ ] Confirmar el idioma español de la página de pago alojada; solo después cambiar `WAFFO_CHECKOUT_SPANISH_VERIFIED` a `true`.
@@ -45,8 +45,7 @@ Usar `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión sin inven
 ## GitHub y Cloudflare
 
 - [x] Dominio `cuadranomina.com` adquirido; nameservers y registros MX en Cloudflare.
-- [ ] Configurar nombre y correo de Git; crear el primer commit en `main`.
-- [ ] Crear el repositorio privado o público en GitHub y añadir `origin`.
+- [x] Git configurado, repositorio creado en GitHub y `origin/main` conectado.
 - [ ] Conectar el repositorio en Cloudflare Workers Builds.
 - [ ] Build command: `npm run release:build`.
 - [ ] Deploy command: `npm run deploy`.

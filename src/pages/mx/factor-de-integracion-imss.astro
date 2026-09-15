@@ -48,7 +48,7 @@ const schema = makeBreadcrumbSchema([
       <p>Para el alcance fijo de esta versión, primero se convierten los días de vacaciones y el porcentaje de prima vacacional en días de prima. Después se suman esos días y el aguinaldo a un año de 365 días.</p>
       <div class="formula">Factor = (365 + días de aguinaldo + (días de vacaciones × prima vacacional)) ÷ 365</div>
       <h3>Ejemplo completo</h3>
-      <p>En el primer año de servicio, con 12 días de vacaciones, 15 días de aguinaldo y 25% de prima: los días de prima son 3. El factor exacto es (365 + 15 + 3) ÷ 365 = 1.049315… y el factor mostrado es <strong>1.0493</strong>. Para un salario diario de $250, el SBC fijo estimado, usando el factor mostrado, es <strong>$262.33</strong>.</p>
+      <p>En el primer año de servicio, usando los 12 días de vacaciones que corresponderían al cumplir el primer aniversario como referencia anual de prestaciones fijas, 15 días de aguinaldo y 25% de prima: los días de prima son 3. El factor exacto es (365 + 15 + 3) ÷ 365 = 1.049315… y el factor mostrado es <strong>1.0493</strong>. Para un salario diario de $250, el SBC fijo estimado, usando el factor mostrado, es <strong>$262.33</strong>. Esto no significa que ya se hayan adquirido 12 días de vacaciones antes del aniversario ni calcula la remuneración proporcional por terminación.</p>
       <p>La <a href="/mx/como-calcular-factor-de-integracion/">guía para calcular el factor de integración</a> desarrolla un segundo ejemplo y un contraejemplo de salario mixto sin duplicar la herramienta.</p>
       <h3>Qué sí y qué no calcula</h3>
       <p>Los factores de integración de salario relacionan prestaciones y salario diario, pero no todos los componentes pueden resolverse con una sola fórmula. Esta herramienta calcula prestaciones fijas conocidas y compara matemáticamente los valores registrados. No resuelve percepciones variables, salario mixto, topes, UMA, ausencias, reingresos, prestaciones especiales ni la legalidad de condiciones contractuales.</p>
@@ -70,7 +70,7 @@ const schema = makeBreadcrumbSchema([
       <ul class="source-list">
         {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
       </ul>
-      <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha documental: {RULE_SET.reviewedAt}. Responsable de revisión: {RULE_SET.reviewedBy}.</p></div>
+      <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha de revisión profesional: {RULE_SET.reviewedAt}. Responsable de revisión: {RULE_SET.reviewedBy}.</p></div>
 
       <h2>Preguntas frecuentes</h2>
       <div class="faq">

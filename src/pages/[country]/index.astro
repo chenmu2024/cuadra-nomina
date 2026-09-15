@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { COUNTRIES, COUNTRY_ALTERNATES, type CountryGuide } from "../../data/countries";
+import { COUNTRIES, type CountryGuide } from "../../data/countries";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 export function getStaticPaths() {
@@ -23,7 +23,7 @@ const mexicoLinks = [
   { href: "/mx/tabla-factor-de-integracion/", title: "Tabla de Factor de Integración", text: "Revisa factores de referencia y prestaciones configuradas." },
 ];
 ---
-<BaseLayout {title} {description} canonicalPath={path} htmlLang={country.locale} {ogLocale} alternates={COUNTRY_ALTERNATES} {schema}>
+<BaseLayout {title} {description} canonicalPath={path} htmlLang={country.locale} {ogLocale} {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>{country.name}</span></nav>
