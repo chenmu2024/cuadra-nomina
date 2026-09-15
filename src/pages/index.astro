@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { COUNTRIES, COUNTRY_ALTERNATES } from "../data/countries";
+import { PLAN_LIMITS } from "../lib/plans";
 
 const title = "Cuadra Nómina | Compara nóminas en Excel y revisa por país";
 const description = "Compara archivos de nómina localmente y consulta recursos de México, España, Colombia, Argentina, Perú y Chile sin mezclar sus reglas.";
@@ -69,6 +70,24 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
       <h2>Factor de Integración IMSS y vacaciones</h2>
       <p>La calculadora y el validador legal existente ahora viven dentro de la zona de México, con su alcance explícito y sin proyectar esas reglas al resto del sitio.</p>
       <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/">Abrir herramientas de México →</a></div>
+    </div>
+  </section>
+
+  <section class="section compact" id="planes">
+    <div class="container">
+      <p class="eyebrow">Planes y precios</p>
+      <h2>Compara gratis; guarda solo lo que necesites</h2>
+      <p class="lede">La comparación de archivos y los recursos por país son gratuitos. Los planes de pago amplían empresas, historial y recordatorios; los cálculos guardados actualmente pertenecen al módulo de México.</p>
+      <div class="grid-3">
+        {Object.values(PLAN_LIMITS).map((plan) => (
+          <article class="card">
+            <h3>{plan.label}</h3>
+            <p><strong class="card-heading">{plan.monthlyPriceUsd} USD al mes</strong></p>
+            <p>{plan.code === "gratis" ? "Comparador local sin registro, recursos por país y una empresa en la cuenta." : `${plan.companyLimit} empresas · ${plan.savedRunLimit} cálculos guardados · ${plan.reminderLimit} recordatorios.`}</p>
+          </article>
+        ))}
+      </div>
+      <p class="notice info">Precios base mensuales en USD. Los impuestos y el importe final en la moneda de cobro se mostrarán antes de confirmar. El pago todavía no está habilitado.</p>
     </div>
   </section>
 </BaseLayout>

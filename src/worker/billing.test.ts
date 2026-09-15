@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { handleBillingWebhook, MAX_WEBHOOK_BODY_BYTES } from "./billing";
+import { handleBillingWebhook, isBillingConfigured, MAX_WEBHOOK_BODY_BYTES } from "./billing";
 import type { Env } from "./types";
 
 describe("Waffo webhook boundary", () => {
+  it("keeps checkout closed until the Waffo prices and Spanish checkout are verified", () => {
+    const env = {
+      WAFFO_MERCHANT_ID: "merchant",
+      WAFFO_PRIVATE_KEY: "private-key",
+      WAFFO_STORE_ID: "store",
+      WAFFO_PRODUCT_PROFESIONAL: "professional-product",
+      WAFFO_PRODUCT_DESPACHO: "agency-product",
+      WAFFO_CURRENCY: "USD",
+      WAFFO_PRICING_VERIFIED: "false",
+      WAFFO_CHECKOUT_SPANISH_VERIFIED: "false",
+    } as Env;
+    expect(isBillingConfigured(env)).toBe(false);
+    expect(isBillingConfigured({ ...env, WAFFO_PRICING_VERIFIED: "true", WAFFO_CURRENCY: "MXN" })).toBe(false);
+    expect(isBillingConfigured({ ...env, WAFFO_PRICING_VERIFIED: "true" })).toBe(false);
+    expect(isBillingConfigured({ ...env, WAFFO_PRICING_VERIFIED: "true", WAFFO_CHECKOUT_SPANISH_VERIFIED: "true" })).toBe(true);
+    expect(isBillingConfigured({ ...env, WAFFO_PRICING_VERIFIED: "true", WAFFO_CHECKOUT_SPANISH_VERIFIED: "true", WAFFO_STORE_ID: "REPLACE_WITH_WAFFO_STORE_ID" })).toBe(false);
+  });
+
   it("rejects methods other than POST", async () => {
     const response = await handleBillingWebhook(
       new Request("https://cuadranomina.com/api/v1/billing/webhook"),

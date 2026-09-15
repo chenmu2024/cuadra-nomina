@@ -134,6 +134,10 @@ if (!redirects.includes("/factor-de-integracion-imss /mx/factor-de-integracion-i
 
 const toolPage = await readFile(path.join(root, "dist", "validar-nomina-excel", "index.html"), "utf8");
 if (!toolPage.includes("los archivos no salen de tu navegador")) throw new Error("El comparador no muestra su garantía de procesamiento local.");
+const home = await readFile(path.join(root, "dist", "index.html"), "utf8");
+for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
+  if (!home.includes(price)) throw new Error(`La portada no muestra ${price}.`);
+}
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
 if (mexicoTool.includes('"@type":"SoftwareApplication"')) throw new Error("La calculadora no debe declarar SoftwareApplication sin ofertas reales.");
 

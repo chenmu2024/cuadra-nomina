@@ -10,6 +10,15 @@
     "countrySections": ["mx", "es", "co", "ar", "pe", "cl"],
     "countryRulesAreIsolated": true
   },
+  "pricing": {
+    "currency": "USD",
+    "interval": "month",
+    "plans": {
+      "gratis": 0,
+      "profesional": 15,
+      "despacho": 29
+    }
+  },
   "legal": {
     "responsibleName": "CuadraNomina",
     "responsibleAddress": "República Popular China",

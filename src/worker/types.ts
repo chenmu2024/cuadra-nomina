@@ -13,4 +13,6 @@ export interface Env {
   WAFFO_PRODUCT_DESPACHO?: string;
   WAFFO_ENVIRONMENT?: string;
   WAFFO_CURRENCY?: string;
+  WAFFO_PRICING_VERIFIED?: string;
+  WAFFO_CHECKOUT_SPANISH_VERIFIED?: string;
 }

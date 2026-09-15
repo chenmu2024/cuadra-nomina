@@ -29,11 +29,14 @@ Usar `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión sin inven
 
 ## Cuenta V1 y cobro
 
+- [x] Precios base mensuales definidos: Gratis 0, Profesional 15 y Despacho 29 USD.
 - [ ] Crear D1 y sustituir su identificador en `wrangler.jsonc`.
 - [ ] Aplicar `0001_auth.sql` y `0002_v1_product.sql` en producción.
 - [ ] Configurar Google OAuth y el callback de producción.
 - [ ] Guardar los cinco secretos documentados en `docs/V1_OPERATIONS.md`.
 - [ ] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
+- [ ] Verificar en Waffo Pancake que ambos productos sean suscripciones mensuales de 15 y 29 USD; solo después cambiar `WAFFO_PRICING_VERIFIED` a `true`.
+- [ ] Confirmar el idioma español de la página de pago alojada; solo después cambiar `WAFFO_CHECKOUT_SPANISH_VERIFIED` a `true`.
 - [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor en modo de prueba.
 - [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
 - [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.

@@ -21,4 +21,10 @@ describe("V1 plan limits", () => {
     expect(PLAN_LIMITS.profesional.companyLimit).toBe(5);
     expect(PLAN_LIMITS.despacho.companyLimit).toBe(20);
   });
+
+  it("keeps the agreed monthly USD prices", () => {
+    expect(PLAN_LIMITS.gratis.monthlyPriceUsd).toBe(0);
+    expect(PLAN_LIMITS.profesional.monthlyPriceUsd).toBe(15);
+    expect(PLAN_LIMITS.despacho.monthlyPriceUsd).toBe(29);
+  });
 });

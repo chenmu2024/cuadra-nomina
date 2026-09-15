@@ -47,11 +47,17 @@ function createBillingClient(env: Env): WaffoPancake {
 
 export function isBillingConfigured(env: Env): boolean {
   return Boolean(
-    env.WAFFO_MERCHANT_ID
+    env.WAFFO_PRICING_VERIFIED === "true"
+      && env.WAFFO_CHECKOUT_SPANISH_VERIFIED === "true"
+      && env.WAFFO_CURRENCY === "USD"
+      && env.WAFFO_MERCHANT_ID
       && env.WAFFO_PRIVATE_KEY
       && env.WAFFO_STORE_ID
       && env.WAFFO_PRODUCT_PROFESIONAL
-      && env.WAFFO_PRODUCT_DESPACHO,
+      && env.WAFFO_PRODUCT_DESPACHO
+      && !env.WAFFO_STORE_ID.startsWith("REPLACE_")
+      && !env.WAFFO_PRODUCT_PROFESIONAL.startsWith("REPLACE_")
+      && !env.WAFFO_PRODUCT_DESPACHO.startsWith("REPLACE_"),
   );
 }
 

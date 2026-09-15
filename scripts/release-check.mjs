@@ -31,6 +31,13 @@ if (
 ) {
   failures.push("Mantén aisladas las reglas y zonas de México, España, Colombia, Argentina, Perú y Chile.");
 }
+if (
+  config.pricing?.currency !== "USD"
+  || config.pricing?.interval !== "month"
+  || config.pricing?.plans?.gratis !== 0
+  || config.pricing?.plans?.profesional !== 15
+  || config.pricing?.plans?.despacho !== 29
+) failures.push("Mantén los precios acordados: Gratis 0, Profesional 15 y Despacho 29 USD al mes.");
 requireText(config.legal.responsibleName, "Completa la identidad legal del responsable.");
 requireText(config.legal.responsibleAddress, "Completa el domicilio del responsable.", 10);
 requireText(config.legal.privacyEmail, "Completa el correo para ejercer derechos de privacidad.", 6);
@@ -63,6 +70,12 @@ if (config.v1?.databaseProvider !== "cloudflare-d1") failures.push("La cuenta V1
 if (config.v1?.billingProvider !== "waffo-pancake") failures.push("La cuenta V1 debe documentar Waffo Pancake.");
 if (config.v1?.securityReviewed !== true) failures.push("Falta la revisión de seguridad y aislamiento entre empresas de V1.");
 if (config.v1?.paymentFlowTested !== true) failures.push("Falta probar Checkout, webhook y cancelación en Waffo Pancake.");
+if (!/"WAFFO_PRICING_VERIFIED"\s*:\s*"true"/.test(wrangler)) {
+  failures.push("Verifica en Waffo Pancake los productos mensuales de 15 y 29 USD antes de habilitar el cobro.");
+}
+if (!/"WAFFO_CHECKOUT_SPANISH_VERIFIED"\s*:\s*"true"/.test(wrangler)) {
+  failures.push("Confirma que el Checkout alojado de Waffo Pancake se muestra en español antes de habilitar el cobro.");
+}
 if (config.v1?.dataLifecycleTested !== true) failures.push("Falta probar exportación, eliminación y conservación de datos de V1.");
 if (/REPLACE_WITH_D1_DATABASE_ID|REPLACE_WITH_WAFFO_(?:STORE|PRODUCT)_ID/.test(wrangler)) {
   failures.push("Sustituye los identificadores pendientes de D1 y Waffo Pancake en wrangler.jsonc.");

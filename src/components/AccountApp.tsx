@@ -361,14 +361,15 @@ export default function AccountApp() {
       </section>
 
       <section className="account-card">
-        <h3>Planes</h3>
+        <h3>Planes y precios</h3>
+        <p>La comparación universal es gratuita. Los cálculos guardados y recordatorios actuales corresponden al módulo de México.</p>
         <div className="plan-grid">
           {(["profesional", "despacho"] as const).map((code) => {
             const option = PLAN_LIMITS[code];
-            return <article key={code}><strong>{option.label}</strong><span>El precio, la moneda y los impuestos se muestran antes de pagar.</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy || plan === code} onClick={() => upgrade(code)}>{plan === code ? "Plan actual" : "Elegir plan"}</button></article>;
+            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p><button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy || plan === code} onClick={() => upgrade(code)}>{plan === code ? "Plan actual" : "Elegir plan"}</button></article>;
           })}
         </div>
-        {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al conectar Waffo Pancake. La moneda, los impuestos y el total definitivo se mostrarán antes de pagar.</p>}
+        {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al verificar que los productos de Waffo Pancake coincidan con estos precios.</p>}
         {bootstrap.billingAvailable && plan !== "gratis" && <a className="button secondary small" href="https://pancake.waffo.ai/consumer/portal/login" target="_blank" rel="noopener noreferrer">Administrar facturación</a>}
       </section>
 
