@@ -14,6 +14,11 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.hostname === "www.cuadranomina.com") {
+      url.hostname = "cuadranomina.com";
+      return Response.redirect(url.toString(), 308);
+    }
+
     if (url.pathname.startsWith("/api/auth/")) {
       if (!env.BETTER_AUTH_SECRET) {
         return serviceUnavailable("La autenticación todavía no está configurada.");
