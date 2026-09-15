@@ -53,4 +53,38 @@ describe("Waffo webhook boundary", () => {
     expect(response.status).toBe(503);
     expect(await response.text()).toBe("El cobro no está configurado");
   });
+
+  it("can verify webhooks while the public checkout remains closed", async () => {
+    const env = {
+      WAFFO_MERCHANT_ID: "merchant",
+      WAFFO_PRIVATE_KEY: "private-key",
+      WAFFO_STORE_ID: "store",
+      WAFFO_PRODUCT_PROFESIONAL: "professional-product",
+      WAFFO_PRODUCT_DESPACHO: "agency-product",
+      WAFFO_ENVIRONMENT: "prod",
+      WAFFO_PRICING_VERIFIED: "true",
+      WAFFO_CHECKOUT_SPANISH_VERIFIED: "false",
+    } as Env;
+    expect(isBillingConfigured(env)).toBe(false);
+    const response = await handleBillingWebhook(new Request("https://cuadranomina.com/api/v1/billing/webhook", {
+      method: "POST",
+      body: "{}",
+    }), env);
+    expect(response.status).toBe(401);
+  });
+
+  it("rejects an undeclared oversized streamed webhook before signature verification", async () => {
+    const env = {
+      WAFFO_MERCHANT_ID: "merchant",
+      WAFFO_PRIVATE_KEY: "private-key",
+      WAFFO_STORE_ID: "store",
+      WAFFO_PRODUCT_PROFESIONAL: "professional-product",
+      WAFFO_PRODUCT_DESPACHO: "agency-product",
+    } as Env;
+    const response = await handleBillingWebhook(new Request("https://cuadranomina.com/api/v1/billing/webhook", {
+      method: "POST",
+      body: "x".repeat(MAX_WEBHOOK_BODY_BYTES + 1),
+    }), env);
+    expect(response.status).toBe(413);
+  });
 });
