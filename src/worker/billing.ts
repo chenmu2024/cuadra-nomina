@@ -1,6 +1,7 @@
 import {
   WaffoPancake,
   WebhookEventType,
+  type CashierLanguage,
   type WebhookEvent,
   type WebhookEventData,
 } from "@waffo/pancake-ts";
@@ -13,6 +14,7 @@ export const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
 
 interface BillingSubscriptionRow {
   id: string;
+  userId: string;
   plan: string;
   status: string;
 }
@@ -45,12 +47,9 @@ function createBillingClient(env: Env): WaffoPancake {
   });
 }
 
-export function isBillingConfigured(env: Env): boolean {
+function hasWaffoCredentials(env: Env): boolean {
   return Boolean(
-    env.WAFFO_PRICING_VERIFIED === "true"
-      && env.WAFFO_CHECKOUT_SPANISH_VERIFIED === "true"
-      && env.WAFFO_CURRENCY === "USD"
-      && env.WAFFO_MERCHANT_ID
+    env.WAFFO_MERCHANT_ID
       && env.WAFFO_PRIVATE_KEY
       && env.WAFFO_STORE_ID
       && env.WAFFO_PRODUCT_PROFESIONAL
@@ -59,6 +58,13 @@ export function isBillingConfigured(env: Env): boolean {
       && !env.WAFFO_PRODUCT_PROFESIONAL.startsWith("REPLACE_")
       && !env.WAFFO_PRODUCT_DESPACHO.startsWith("REPLACE_"),
   );
+}
+
+export function isBillingConfigured(env: Env): boolean {
+  return hasWaffoCredentials(env)
+    && env.WAFFO_PRICING_VERIFIED === "true"
+    && env.WAFFO_CHECKOUT_SPANISH_VERIFIED === "true"
+    && env.WAFFO_CURRENCY === "USD";
 }
 
 export async function getUserPlan(env: Env, userId: string): Promise<PlanCode> {
@@ -77,7 +83,7 @@ export async function createCheckout(
   plan: Exclude<PlanCode, "gratis">,
 ): Promise<string> {
   const existing = await env.DB.prepare(
-    `SELECT id, plan, status FROM billingSubscription
+    `SELECT id, userId, plan, status FROM billingSubscription
      WHERE userId = ? AND status IN (${ACTIVE_STATUSES})
      ORDER BY currentPeriodEnd DESC LIMIT 1`,
   ).bind(user.id).first<BillingSubscriptionRow>();
@@ -91,7 +97,9 @@ export async function createCheckout(
     currency: billingCurrency(env),
     buyerIdentity: user.id,
     buyerEmail: user.email,
-    successUrl: `${origin}/cuenta/?pago=correcto`,
+    successUrl: `${origin}/cuenta/`,
+    // Waffo documents "es" for neutral Spanish; the published SDK type still lists only regional variants.
+    language: "es" as CashierLanguage,
     metadata: { plan },
     orderMerchantExternalId: `lf-${crypto.randomUUID()}`,
   });
@@ -99,6 +107,11 @@ export async function createCheckout(
 }
 
 function planFromEvent(event: WebhookEvent<WebhookEventData>): Exclude<PlanCode, "gratis"> | null {
+  if (event.eventType === WebhookEventType.SubscriptionPlanChanged) {
+    if (event.data.productName === "CuadraNómina Profesional") return "profesional";
+    if (event.data.productName === "CuadraNómina Despacho") return "despacho";
+    return null;
+  }
   const plan = event.data.orderMetadata?.plan;
   return plan === "profesional" || plan === "despacho" ? plan : null;
 }
@@ -128,11 +141,24 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
   if (Number.isFinite(declaredLength) && declaredLength > MAX_WEBHOOK_BODY_BYTES) {
     return new Response("Solicitud demasiado grande", { status: 413 });
   }
-  if (!isBillingConfigured(env)) return new Response("El cobro no está configurado", { status: 503 });
+  if (!hasWaffoCredentials(env)) return new Response("El cobro no está configurado", { status: 503 });
 
-  const rawBody = await request.text();
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_WEBHOOK_BODY_BYTES) {
-    return new Response("Solicitud demasiado grande", { status: 413 });
+  const reader = request.body?.getReader();
+  const decoder = new TextDecoder();
+  let rawBody = "";
+  let bodyBytes = 0;
+  if (reader) {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bodyBytes += value.byteLength;
+      if (bodyBytes > MAX_WEBHOOK_BODY_BYTES) {
+        await reader.cancel();
+        return new Response("Solicitud demasiado grande", { status: 413 });
+      }
+      rawBody += decoder.decode(value, { stream: true });
+    }
+    rawBody += decoder.decode();
   }
   const signature = request.headers.get("x-waffo-signature");
   let event: WebhookEvent<WebhookEventData>;
@@ -154,13 +180,17 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
   if (existingEvent) return new Response("Recibido");
 
   const status = statusFromEvent(event.eventType);
-  const userId = event.data.merchantProvidedBuyerIdentity;
   const eventPlan = planFromEvent(event);
   const existingSubscription = status
-    ? await env.DB.prepare("SELECT id, plan, status FROM billingSubscription WHERE id = ? LIMIT 1")
+    ? await env.DB.prepare("SELECT id, userId, plan, status FROM billingSubscription WHERE id = ? LIMIT 1")
       .bind(event.data.orderId).first<BillingSubscriptionRow>()
     : null;
+  const userId = event.data.merchantProvidedBuyerIdentity || existingSubscription?.userId;
 
+  if (status && (existingSubscription && event.data.merchantProvidedBuyerIdentity
+    && existingSubscription.userId !== event.data.merchantProvidedBuyerIdentity)) {
+    return new Response("La cuenta no coincide", { status: 422 });
+  }
   if (status && (!userId || (!eventPlan && !existingSubscription))) {
     return new Response("Falta asociar la cuenta o el plan", { status: 422 });
   }

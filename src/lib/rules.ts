@@ -4,7 +4,7 @@ export const RULE_SET = {
   id: releaseConfig.ruleSet.id,
   jurisdiction: "MX",
   effectiveFrom: "2023-01-01",
-  reviewedAt: releaseConfig.professionalReview.reviewedAt || "2026-09-13",
+  reviewedAt: releaseConfig.professionalReview.reviewedAt || "Pendiente de revisión profesional",
   reviewedBy: releaseConfig.professionalReview.approved
     ? `${releaseConfig.professionalReview.reviewerName}, ${releaseConfig.professionalReview.credentials}`
     : "Revisión profesional pendiente",

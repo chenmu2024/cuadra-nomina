@@ -58,7 +58,7 @@ function sameOrigin(request: Request): boolean {
   return Boolean(origin && origin === new URL(request.url).origin);
 }
 
-async function readJson(request: Request): Promise<Record<string, unknown>> {
+export async function readJson(request: Request): Promise<Record<string, unknown>> {
   const length = Number(request.headers.get("content-length") || "0");
   if (length > 32_768) throw new ApiError(413, "La solicitud supera el límite permitido.");
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
@@ -66,8 +66,23 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
   }
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
+    const reader = request.body?.getReader();
+    if (!reader) throw new Error("Cuerpo vacío");
+    const bytes = new Uint8Array(32_768);
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (received + value.byteLength > bytes.byteLength) {
+        await reader.cancel().catch(() => {});
+        throw new ApiError(413, "La solicitud supera el límite permitido.");
+      }
+      bytes.set(value, received);
+      received += value.byteLength;
+    }
+    body = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes.subarray(0, received)));
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new ApiError(400, "El cuerpo JSON no se puede leer.");
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {

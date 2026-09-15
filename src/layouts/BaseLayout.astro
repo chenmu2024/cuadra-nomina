@@ -11,10 +11,9 @@ interface Props {
   schema?: Record<string, unknown> | Array<Record<string, unknown>>;
   htmlLang?: string;
   ogLocale?: string;
-  alternates?: Array<{ href: string; hreflang: string }>;
 }
 
-const { title, description, canonicalPath = Astro.url.pathname, noindex = false, modifiedTime, schema, htmlLang = "es", ogLocale = "es_ES", alternates = [] } = Astro.props;
+const { title, description, canonicalPath = Astro.url.pathname, noindex = false, modifiedTime, schema, htmlLang = "es", ogLocale = "es_ES" } = Astro.props;
 const normalizedCanonicalPath = canonicalPath === "/" ? "/" : `${canonicalPath.replace(/\/+$/, "")}/`;
 const canonical = new URL(normalizedCanonicalPath, Astro.site);
 const socialImage = new URL("/og-default.png", Astro.site);
@@ -49,7 +48,6 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
     <link rel="canonical" href={canonical} />
-    {alternates.map((alternate) => <link rel="alternate" hreflang={alternate.hreflang} href={new URL(alternate.href, Astro.site)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />

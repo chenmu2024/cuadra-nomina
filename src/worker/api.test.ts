@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { readJson } from "./api";
+
+function requestWithBody(body: string): Request {
+  return new Request("https://cuadranomina.com/api/v1/runs", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+  });
+}
+
+describe("límite real del cuerpo JSON", () => {
+  const overhead = new TextEncoder().encode(JSON.stringify({ value: "" })).length;
+
+  it("acepta exactamente 32 KB sin Content-Length", async () => {
+    const value = "a".repeat(32_768 - overhead);
+    const request = requestWithBody(JSON.stringify({ value }));
+    expect(request.headers.has("content-length")).toBe(false);
+    await expect(readJson(request)).resolves.toEqual({ value });
+  });
+
+  it("rechaza un byte adicional aunque no haya Content-Length", async () => {
+    const value = "a".repeat(32_769 - overhead);
+    const request = requestWithBody(JSON.stringify({ value }));
+    expect(request.headers.has("content-length")).toBe(false);
+    await expect(readJson(request)).rejects.toMatchObject({ status: 413 });
+  });
+
+  it("cuenta bytes UTF-8, no caracteres", async () => {
+    const request = requestWithBody(JSON.stringify({ value: "é".repeat(16_384) }));
+    await expect(readJson(request)).rejects.toMatchObject({ status: 413 });
+  });
+
+  it("rechaza JSON mal formado", async () => {
+    await expect(readJson(requestWithBody("{"))).rejects.toMatchObject({ status: 400 });
+  });
+});

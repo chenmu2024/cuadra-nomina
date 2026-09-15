@@ -100,9 +100,7 @@ for (const [relative, expectedText, canonical] of pages) {
 
 for (const relative of ["index.html", ...countryPages.map(([code]) => `${code}/index.html`)]) {
   const html = await readFile(path.join(root, "dist", relative), "utf8");
-  for (const hreflang of ["es", "es-MX", "es-ES", "es-CO", "es-AR", "es-PE", "es-CL", "x-default"]) {
-    if (!html.includes(`hreflang="${hreflang}"`)) throw new Error(`${relative} no contiene hreflang ${hreflang}.`);
-  }
+  if (html.includes('rel="alternate" hreflang=')) throw new Error(`${relative} no debe agrupar páginas temáticamente distintas como versiones hreflang.`);
 }
 
 const noindexPages = ["privacidad/index.html", "terminos/index.html", "cuenta/index.html", "404.html"];
@@ -145,4 +143,4 @@ for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
 if (mexicoTool.includes('"@type":"SoftwareApplication"')) throw new Error("La calculadora no debe declarar SoftwareApplication sin ofertas reales.");
 
-console.log("Build verificado: marca, países, herramienta local, canonicals, hreflang, redirects, sitemap, noindex y activos presentes.");
+console.log("Build verificado: marca, países, herramienta local, canonicals, hreflang coherente, redirects, sitemap, noindex y activos presentes.");

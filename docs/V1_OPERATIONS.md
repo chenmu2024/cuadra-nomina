@@ -4,12 +4,12 @@ V1 mantiene las páginas SEO y el validador Excel como recursos estáticos. Solo
 
 ## Servicios y secretos
 
-1. Crear la base D1 `cuadranomina` y sustituir `REPLACE_WITH_D1_DATABASE_ID` en `wrangler.jsonc`.
-2. Configurar Google OAuth con callback `https://DOMINIO/api/auth/callback/google`; para desarrollo puede usarse `http://localhost:8799/api/auth/callback/google`.
+1. D1 `cuadranomina` ya está vinculada en `wrangler.jsonc`. Antes de cambiar el esquema, confirmar que el registro de migraciones remoto está al día y conservar una exportación SQL fuera del repositorio.
+2. Google OAuth dispone de secretos de producción y el callback previsto es `https://cuadranomina.com/api/auth/callback/google`; para desarrollo puede usarse `http://localhost:8799/api/auth/callback/google`. Falta una prueba de inicio y cierre de sesión con cuenta real.
 3. En Waffo Pancake, crear una tienda y dos productos de suscripción (Profesional y Despacho) en modo de prueba. Sustituir sus identificadores en `wrangler.jsonc`.
 4. Registrar el webhook `https://DOMINIO/api/v1/billing/webhook` para los eventos de suscripción y probar duplicados, cancelación y recuperación.
-5. Guardar secretos con `wrangler secret put`: `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `WAFFO_MERCHANT_ID` y `WAFFO_PRIVATE_KEY`.
-6. Aplicar migraciones remotas antes del primer despliegue.
+5. `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` ya constan en el Worker. Tras configurar el pago, guardar también `WAFFO_MERCHANT_ID` y `WAFFO_PRIVATE_KEY` con `wrangler secret put`; nunca escribir sus valores en el repositorio.
+6. Aplicar únicamente las migraciones remotas que Wrangler indique como pendientes después de revisar el esquema y hacer respaldo.
 
 ## Modelo de privacidad
 
@@ -28,7 +28,7 @@ V1 mantiene las páginas SEO y el validador Excel como recursos estáticos. Solo
 | Profesional | 5 | 500 | 100 |
 | Despacho | 20 | 5,000 | 1,000 |
 
-Son límites de protección iniciales, no promesas de capacidad permanente. Los importes de la interfaz son preliminares; Waffo Pancake muestra moneda, impuestos y total definitivo antes del pago.
+Son límites de protección iniciales, no promesas de capacidad permanente. Los precios base acordados son 0, 15 y 29 USD mensuales; antes de habilitar el cobro, Waffo Pancake debe confirmar moneda, impuestos y total definitivo.
 
 ## Verificación antes de producción
 
