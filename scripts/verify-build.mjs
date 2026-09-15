@@ -112,6 +112,10 @@ for (const relative of noindexPages) {
   const html = await readFile(path.join(root, "dist", relative), "utf8");
   if (!html.includes('content="noindex, nofollow"')) throw new Error(`${relative} debe permanecer fuera del índice.`);
 }
+const terms = await readFile(path.join(root, "dist", "terminos", "index.html"), "utf8");
+for (const section of ["Incumplimientos y medidas", "Cancelación y reembolsos"]) {
+  if (!terms.includes(section)) throw new Error(`Los términos no incluyen ${section}.`);
+}
 
 for (const relative of [
   "dist/robots.txt", "dist/sitemap-index.xml", "dist/404.html", "dist/og-default.png", "dist/apple-touch-icon.png", "dist/_redirects",

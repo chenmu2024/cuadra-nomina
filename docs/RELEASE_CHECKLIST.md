@@ -39,6 +39,7 @@ Usar `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión sin inven
 - [ ] Confirmar el idioma español de la página de pago alojada; solo después cambiar `WAFFO_CHECKOUT_SPANISH_VERIFIED` a `true`.
 - [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor en modo de prueba.
 - [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
+- [ ] Confirmar que la tienda y el Checkout de Waffo mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
 - [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.
 
 ## GitHub y Cloudflare
