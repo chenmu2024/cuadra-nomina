@@ -117,16 +117,16 @@ function statusFromEvent(eventType: string): string | null {
 }
 
 export async function handleBillingWebhook(request: Request, env: Env): Promise<Response> {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (request.method !== "POST") return new Response("Método no permitido", { status: 405 });
   const declaredLength = Number(request.headers.get("content-length") || "0");
   if (Number.isFinite(declaredLength) && declaredLength > MAX_WEBHOOK_BODY_BYTES) {
-    return new Response("Payload too large", { status: 413 });
+    return new Response("Solicitud demasiado grande", { status: 413 });
   }
-  if (!isBillingConfigured(env)) return new Response("Billing not configured", { status: 503 });
+  if (!isBillingConfigured(env)) return new Response("El cobro no está configurado", { status: 503 });
 
   const rawBody = await request.text();
   if (new TextEncoder().encode(rawBody).byteLength > MAX_WEBHOOK_BODY_BYTES) {
-    return new Response("Payload too large", { status: 413 });
+    return new Response("Solicitud demasiado grande", { status: 413 });
   }
   const signature = request.headers.get("x-waffo-signature");
   let event: WebhookEvent<WebhookEventData>;
@@ -135,17 +135,17 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
       environment: billingEnvironment(env),
     });
   } catch {
-    return new Response("Invalid signature", { status: 401 });
+    return new Response("Firma no válida", { status: 401 });
   }
 
   if (event.storeId !== env.WAFFO_STORE_ID || event.mode !== billingEnvironment(env)) {
-    return new Response("Wrong store or environment", { status: 403 });
+    return new Response("Tienda o entorno incorrectos", { status: 403 });
   }
 
   const existingEvent = await env.DB.prepare(
     "SELECT eventId FROM billingWebhookEvent WHERE eventType = ? AND eventId = ? LIMIT 1",
   ).bind(event.eventType, event.eventId).first();
-  if (existingEvent) return new Response("OK");
+  if (existingEvent) return new Response("Recibido");
 
   const status = statusFromEvent(event.eventType);
   const userId = event.data.merchantProvidedBuyerIdentity;
@@ -156,7 +156,7 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
     : null;
 
   if (status && (!userId || (!eventPlan && !existingSubscription))) {
-    return new Response("Missing account or plan mapping", { status: 422 });
+    return new Response("Falta asociar la cuenta o el plan", { status: 422 });
   }
 
   const now = new Date().toISOString();
@@ -201,5 +201,5 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
   }
 
   await env.DB.batch(statements);
-  return new Response("OK");
+  return new Response("Recibido");
 }

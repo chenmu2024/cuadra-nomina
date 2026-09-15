@@ -82,4 +82,4 @@ const tableRows = RULE_SET.vacationBands.map((band) => {
   const factor = new Decimal(365).plus(15).plus(premiumDays).div(365).toDecimalPlaces(4).toFixed(4);
   return [band.fromServiceYear, band.toServiceYear, band.days, 15, 25, factor, RULE_SET.id];
 });
-await writeFile(path.join(output, "tabla-factor-integracion.csv"), `\uFEFF${csv([["desde_anio_servicio", "hasta_anio_servicio", "dias_vacaciones", "dias_aguinaldo", "prima_vacacional_pct", "factor_referencia", "rule_version"], ...tableRows])}`, "utf8");
+await writeFile(path.join(output, "tabla-factor-integracion.csv"), `\uFEFF${csv([["desde_anio_servicio", "hasta_anio_servicio", "dias_vacaciones", "dias_aguinaldo", "prima_vacacional_pct", "factor_referencia", "version_regla"], ...tableRows])}`, "utf8");

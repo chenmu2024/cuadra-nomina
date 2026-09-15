@@ -1,7 +1,38 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
+async function* filesIn(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) yield* filesIn(file);
+    else if (entry.isFile()) yield file;
+  }
+}
+
+for (const directory of ["src", "public", "scripts"]) {
+  for await (const file of filesIn(path.join(root, directory))) {
+    if (!/\.(?:astro|tsx?|m?js|json|csv|svg|html|txt)$/.test(file)) continue;
+    const content = await readFile(file, "utf8");
+    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(content)) {
+      throw new Error(`${path.relative(root, file)} contiene escritura ajena al español.`);
+    }
+  }
+}
+
+for await (const file of filesIn(path.join(root, "dist"))) {
+  if (!file.endsWith(".html")) continue;
+  const html = await readFile(file, "utf8");
+  const relative = path.relative(root, file);
+  if (!/<html lang="es(?:-[A-Z]{2})?">/.test(html)) throw new Error(`${relative} no declara español.`);
+  if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(html)) {
+    throw new Error(`${relative} contiene escritura ajena al español.`);
+  }
+  if (/Merchant of Record|Core Web Vitals|>[^<]*checklist[^<]*</i.test(html)) {
+    throw new Error(`${relative} contiene texto visible sin traducir.`);
+  }
+}
+
 const releaseConfig = JSON.parse(await readFile(path.join(root, "src", "config", "release.json"), "utf8"));
 const siteUrl = releaseConfig.site.url;
 const requiredCountrySections = ["mx", "es", "co", "ar", "pe", "cl"];

@@ -9,6 +9,7 @@ describe("Waffo webhook boundary", () => {
       {} as Env,
     );
     expect(response.status).toBe(405);
+    expect(await response.text()).toBe("Método no permitido");
   });
 
   it("rejects a declared payload larger than the limit before billing access", async () => {
@@ -20,6 +21,7 @@ describe("Waffo webhook boundary", () => {
       {} as Env,
     );
     expect(response.status).toBe(413);
+    expect(await response.text()).toBe("Solicitud demasiado grande");
   });
 
   it("does not accept webhooks while billing is unconfigured", async () => {
@@ -31,5 +33,6 @@ describe("Waffo webhook boundary", () => {
       {} as Env,
     );
     expect(response.status).toBe(503);
+    expect(await response.text()).toBe("El cobro no está configurado");
   });
 });

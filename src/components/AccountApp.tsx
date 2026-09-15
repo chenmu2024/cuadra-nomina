@@ -49,7 +49,7 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
   });
   const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
   if (!response.ok) {
-    const message = typeof payload.message === "string" ? payload.message : String(payload.error || "No se pudo completar la solicitud.");
+    const message = typeof payload.message === "string" ? payload.message : "No se pudo completar la solicitud.";
     throw new Error(message);
   }
   return payload as T;
@@ -334,7 +334,7 @@ export default function AccountApp() {
             <div className="account-list">
               {reminders.map((reminder) => (
                 <div className="account-list-row" key={reminder.id}>
-                  <div><strong>{reminder.employeeRef}</strong><span>{reminder.dueDate} · {reminder.status}</span></div>
+                  <div><strong>{reminder.employeeRef}</strong><span>{reminder.dueDate} · {reminder.status === "pending" ? "Pendiente" : reminder.status === "completed" ? "Completado" : "Estado desconocido"}</span></div>
                   {reminder.status === "pending" && <button type="button" disabled={busy} onClick={() => completeReminder(reminder.id)}>Completar</button>}
                 </div>
               ))}

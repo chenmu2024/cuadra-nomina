@@ -84,7 +84,7 @@ export default function ExcelValidator() {
 
   function exportResults() {
     trackEvent("export_clicked");
-    const headers = ["fila", "empleado_ref", "anio_servicio_aplicable", "dias_vacaciones_minimos", "dias_vacaciones_usados", "factor_calculado", "factor_registrado", "diferencia_factor", "sbc_fijo_estimado", "sbc_registrado", "diferencia_sbc", "estado", "motivo", "explicacion", "rule_version"];
+    const headers = ["fila", "empleado_ref", "anio_servicio_aplicable", "dias_vacaciones_minimos", "dias_vacaciones_usados", "factor_calculado", "factor_registrado", "diferencia_factor", "sbc_fijo_estimado", "sbc_registrado", "diferencia_sbc", "estado", "motivo", "explicacion", "version_regla"];
     const rows = results.map((result) => [result.rowNumber, result.empleadoRef, result.serviceYear, result.statutoryVacationDays, result.vacationDaysUsed, result.calculatedFactor, result.registeredFactor, result.factorDifference, result.estimatedFixedSbc, result.registeredSbc, result.sbcDifference, result.status, result.reason, result.explanation, result.ruleVersion]);
     const blob = new Blob(["\uFEFF", toCsv([headers, ...rows])], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);

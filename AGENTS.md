@@ -9,6 +9,8 @@
 - A global V1 must preserve a country-neutral core and clearly label every country-specific capability and limitation.
 - SEO keywords must fit the intent and locale of the page. Never place Mexico-specific keywords on global or other-country pages merely to increase keyword coverage.
 - Review global content for neutral Spanish and review country-specific content for its own locale; an `es-MX` review does not approve the entire website.
+- All website-authored visible text, including account states, errors, legal pages and downloads, must be in Spanish. Do not publish Chinese or untranslated English prose; product names, technical identifiers and standard file-format acronyms may remain unchanged.
+- Keep the imported Chinese `MASTER_SPEC.md` as internal project documentation only; never expose it as a website page or downloadable asset.
 
 ## Scope precedence
 
