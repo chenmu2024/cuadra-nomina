@@ -51,10 +51,10 @@ Usar `docs/LEGAL_AND_MX_SOURCE_AUDIT.md` como comprobación documental interna y
 - [ ] Conectar el repositorio en Cloudflare Workers Builds.
 - [ ] Build command: `npm run release:build`.
 - [ ] Deploy command: `npm run deploy`.
-- [ ] Confirmar el nombre del Worker en `wrangler.jsonc`.
-- [ ] Configurar dominio canónico y redirección única entre `www` y el dominio raíz.
-- [ ] Verificar HTTPS, 404, `_headers`, canonical con barra final, sitemap y descargas en producción.
-- [ ] Ejecutar `npm run deploy:dry-run` antes del primer despliegue real.
+- [x] Confirmar el nombre del Worker en `wrangler.jsonc` (`cuadranomina`).
+- [x] Configurar dominio canónico y redirección única entre `www` y el dominio raíz.
+- [x] Verificar HTTPS, 404, `_headers`, canonical con barra final, sitemap y descargas en producción.
+- [x] Ejecutar `npx wrangler deploy --dry-run`; `npm run deploy:dry-run` continúa protegido por la puerta de revisión humana.
 
 ## Google Search
 

@@ -1,6 +1,6 @@
 # Auditoría documental interna: privacidad y reglas de México
 
-Fecha: 15 de septiembre de 2026. Elaborada con fuentes oficiales y pruebas del proyecto. Es una revisión interna de fuentes y funcionamiento, **no** una firma jurídica ni la aprobación de un profesional mexicano. No cambia `legal.reviewed`, `professionalReview.approved` ni el estado `DRAFT`.
+Fecha: 17 de septiembre de 2026. Elaborada con fuentes oficiales y pruebas del proyecto. Es una revisión interna de fuentes y funcionamiento, **no** una firma jurídica ni la aprobación de un profesional mexicano. No cambia `legal.reviewed`, `professionalReview.approved` ni el estado `DRAFT`.
 
 ## Reglas mexicanas comprobadas
 
