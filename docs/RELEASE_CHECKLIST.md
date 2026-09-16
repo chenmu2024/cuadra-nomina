@@ -33,10 +33,12 @@ Usar `docs/LEGAL_AND_MX_SOURCE_AUDIT.md` como comprobación documental interna y
 - [x] D1 creada y su identificador configurado en `wrangler.jsonc`.
 - [x] Esquema de `0001_auth.sql` y `0002_v1_product.sql` presente en producción; registro de migraciones comprobado el 15 de septiembre de 2026.
 - [x] Tres secretos de producción para Better Auth y Google OAuth presentes en el Worker; falta probar el flujo de inicio y cierre de sesión con una cuenta real.
-- [ ] Guardar los dos secretos de Waffo Pancake después de la configuración del pago.
-- [ ] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
-- [ ] Verificar en Waffo Pancake que ambos productos sean suscripciones mensuales de 15 y 29 USD; solo después cambiar `WAFFO_PRICING_VERIFIED` a `true`.
-- [ ] Confirmar el idioma español de la página de pago alojada; solo después cambiar `WAFFO_CHECKOUT_SPANISH_VERIFIED` a `true`.
+- [x] Guardar la clave privada de producción de Waffo Pancake únicamente como secreto cifrado del Worker.
+- [x] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
+- [x] Verificar en Waffo Pancake que ambos productos sean suscripciones mensuales de 15 y 29 USD; `WAFFO_PRICING_VERIFIED` está en `true`.
+- [x] Confirmar el idioma español de la página de pago alojada; `WAFFO_CHECKOUT_SPANISH_VERIFIED` está en `true`.
+- [x] Registrar `https://cuadranomina.com/api/v1/billing/webhook` para los eventos de suscripción en producción.
+- [x] Configurar el retorno de ambos productos a `https://cuadranomina.com/cuenta/`.
 - [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor en modo de prueba.
 - [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
 - [ ] Confirmar que la tienda y el Checkout de Waffo mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
@@ -69,3 +71,4 @@ Usar `docs/LEGAL_AND_MX_SOURCE_AUDIT.md` como comprobación documental interna y
 - [ ] Configurar en Zaraz únicamente los eventos y propiedades permitidos.
 - [ ] Confirmar en el panel de red que no se transmiten entradas de calculadora ni contenido de archivos.
 - [ ] Revisar LCP, INP y CLS por plantilla al percentil 75 cuando exista una muestra suficiente.
+
