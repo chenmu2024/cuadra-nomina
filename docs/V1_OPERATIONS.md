@@ -6,9 +6,9 @@ V1 mantiene las páginas SEO y el validador Excel como recursos estáticos. Solo
 
 1. D1 `cuadranomina` ya está vinculada en `wrangler.jsonc`. Antes de cambiar el esquema, confirmar que el registro de migraciones remoto está al día y conservar una exportación SQL fuera del repositorio.
 2. Google OAuth dispone de secretos de producción y el callback previsto es `https://cuadranomina.com/api/auth/callback/google`; para desarrollo puede usarse `http://localhost:8799/api/auth/callback/google`. Falta una prueba de inicio y cierre de sesión con cuenta real.
-3. En Waffo Pancake, crear una tienda y dos productos de suscripción (Profesional y Despacho) en modo de prueba. Sustituir sus identificadores en `wrangler.jsonc`.
-4. Registrar el webhook `https://DOMINIO/api/v1/billing/webhook` para los eventos de suscripción y probar duplicados, cancelación y recuperación.
-5. `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` ya constan en el Worker. Tras configurar el pago, guardar también `WAFFO_MERCHANT_ID` y `WAFFO_PRIVATE_KEY` con `wrangler secret put`; nunca escribir sus valores en el repositorio.
+3. La tienda y los dos productos de suscripción de producción (Profesional 15 USD/mes y Despacho 29 USD/mes) ya están creados; sus identificadores públicos constan en `wrangler.jsonc` y la clave privada solo existe como secreto cifrado del Worker.
+4. El webhook de producción `https://cuadranomina.com/api/v1/billing/webhook` está registrado para los eventos de suscripción. Falta una prueba integral de duplicados, cancelación y recuperación con una cuenta real sin completar un cargo.
+5. `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `WAFFO_PRIVATE_KEY` nunca deben escribirse en el repositorio. Para rotar la clave de Waffo, actualiza únicamente el secreto cifrado del Worker y vuelve a desplegar.
 6. Aplicar únicamente las migraciones remotas que Wrangler indique como pendientes después de revisar el esquema y hacer respaldo.
 
 ## Modelo de privacidad
@@ -28,7 +28,7 @@ V1 mantiene las páginas SEO y el validador Excel como recursos estáticos. Solo
 | Profesional | 5 | 500 | 100 |
 | Despacho | 20 | 5,000 | 1,000 |
 
-Son límites de protección iniciales, no promesas de capacidad permanente. Los precios base acordados son 0, 15 y 29 USD mensuales; antes de habilitar el cobro, Waffo Pancake debe confirmar moneda, impuestos y total definitivo.
+Son límites de protección iniciales, no promesas de capacidad permanente. Los precios base acordados son 0, 15 y 29 USD mensuales; Waffo Pancake muestra la moneda, los impuestos y el total definitivo antes de pagar.
 
 ## Verificación antes de producción
 
@@ -38,3 +38,4 @@ Son límites de protección iniciales, no promesas de capacidad permanente. Los 
 - Probar Waffo Pancake en modo de prueba, verificar la firma del webhook y confirmar su idempotencia.
 - Revisar el panel de red para confirmar que el Excel no sale del dispositivo.
 - Ejecutar `npm run deploy:dry-run` y después `npm run deploy`.
+
