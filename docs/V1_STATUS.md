@@ -22,7 +22,7 @@ Fecha de corte: 2026-09-15
 
 - [x] Identificador de la base D1 de producción configurado en `wrangler.jsonc`.
 - [x] Secretos de Google OAuth presentes en el Worker; el inicio anónimo dirige a Google con el callback de producción correcto. Falta probar el inicio y cierre de sesión con una cuenta real.
-- [ ] Tienda, productos, secretos y prueba integral de Waffo Pancake.
+- [x] Tienda, productos, secreto de producción, precios, idioma, retorno y webhook de Waffo Pancake configurados; falta la prueba integral con una cuenta real sin completar un cargo.
 - [x] Dominio `cuadranomina.com`, DNS y correo entrante en Cloudflare.
 - [ ] Revisión independiente de seguridad y privacidad.
 - [ ] Responsable legal, profesional revisor y versión de reglas aprobada.
