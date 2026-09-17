@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getCountryRulePack } from "./country-rules";
+import { getCompletedServiceYears } from "./dates";
 
 describe("reglas de vacaciones por país", () => {
   it("mantiene mínimos independientes para los seis países", () => {
@@ -27,4 +28,14 @@ describe("reglas de vacaciones por país", () => {
     expect(() => getCountryRulePack("es").getVacationDays(1.5)).toThrow();
     expect(() => getCountryRulePack("co").getVacationDays(51)).toThrow();
   });
+
+  it("calcula años completos sin cambiar por año bisiesto", () => {
+    expect(getCompletedServiceYears("2024-02-29", "2025-02-28")).toBe(0);
+    expect(getCompletedServiceYears("2024-02-29", "2025-03-01")).toBe(1);
+    for (const code of ["mx", "es", "co", "ar", "pe", "cl"] as const) {
+      const days = getCountryRulePack(code).getVacationDays(1);
+      expect(Number.isInteger(days)).toBe(true);
+    }
+  });
 });
+
