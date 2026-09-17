@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { change } = Astro.props;
-const review = releaseConfig.professionalReview;
+const review = releaseConfig.legalReview;
 const responsible = releaseConfig.legal.responsibleName || "Identidad del responsable pendiente";
 ---
 <aside class="editorial-meta" aria-labelledby="editorial-title">
@@ -17,8 +17,8 @@ const responsible = releaseConfig.legal.responsibleName || "Identidad del respon
   </div>
   <dl>
     <div><dt>Responsable editorial</dt><dd>{responsible}</dd></div>
-    <div><dt>Revisión profesional</dt><dd>{review.approved ? `${review.reviewerName}, ${review.credentials}` : "Pendiente; no se atribuye a ningún tercero"}</dd></div>
-    <div><dt>Última revisión documental</dt><dd>14 de septiembre de 2026</dd></div>
+    <div><dt>Revisión de reglas</dt><dd>{review.internalReviewed ? "Revisión interna asistida por IA" : "Pendiente"}</dd></div>
+    <div><dt>Última revisión documental</dt><dd>17 de septiembre de 2026</dd></div>
     <div><dt>Versión de regla</dt><dd><code>{RULE_SET.id}</code></dd></div>
   </dl>
   <details>

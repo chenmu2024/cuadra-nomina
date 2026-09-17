@@ -5,14 +5,12 @@ import releaseConfig from "../../config/release.json";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 const contentApproved = Boolean(
-  releaseConfig.legal.reviewed
+  releaseConfig.legalReview.internalReviewed
   && releaseConfig.legal.responsibleName
   && releaseConfig.legal.responsibleAddress
   && releaseConfig.legal.privacyEmail
-  && releaseConfig.professionalReview.approved
-  && releaseConfig.professionalReview.reviewerName
-  && releaseConfig.professionalReview.credentials
-  && releaseConfig.professionalReview.reviewedAt
+  && releaseConfig.legalReview.officialSourcesChecked
+  && releaseConfig.legalReview.termsReviewed
   && releaseConfig.content.countryReviews.mx
   && releaseConfig.ruleSet.status === "approved"
   && !/DRAFT/i.test(releaseConfig.ruleSet.id),
@@ -38,7 +36,7 @@ const schema = makeBreadcrumbSchema([
 
   <section class="section compact">
     <div class="container prose">
-      {!contentApproved && <div class="notice draft"><p><strong>Revisión profesional pendiente.</strong> Esta página describe un flujo preventivo y permanece fuera del índice. No sustituye la evaluación del caso ni presenta movimientos ante el IMSS.</p></div>}
+      {!contentApproved && <div class="notice draft"><p><strong>Revisión interna pendiente.</strong> Esta página describe un flujo preventivo y permanece fuera del índice. No sustituye la evaluación del caso ni presenta movimientos ante el IMSS.</p></div>}
 
       <h2>Respuesta breve</h2>
       <p>Un aniversario puede cambiar los días de vacaciones usados en el factor y, con ello, el componente fijo estimado del SBC. Primero confirma que la prestación efectivamente cambia, después calcula la diferencia y finalmente revisa la fecha y obligación aplicables con un profesional.</p>

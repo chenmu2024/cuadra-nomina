@@ -1,0 +1,82 @@
+---
+import type { CountryCode } from "../lib/country-rules";
+
+interface Props {
+  countryCode: CountryCode;
+  countryName: string;
+  vacationUnit: string;
+  minimumDescription: string;
+  limitations: string[];
+}
+
+const { countryCode, countryName, vacationUnit, minimumDescription, limitations } = Astro.props;
+---
+<div class="tool-shell" data-country-vacation-calculator data-country-code={countryCode}>
+  <section class="panel" aria-labelledby="country-vacation-title">
+    <h2 id="country-vacation-title">Calculadora de vacaciones en {countryName}</h2>
+    <p>{minimumDescription} Usa fechas para obtener una referencia por años completos.</p>
+    <form novalidate>
+      <div class="form-grid">
+        <div class="field"><label for={`vacaciones-${countryCode}-ingreso`}>Fecha de ingreso</label><input id={`vacaciones-${countryCode}-ingreso`} name="startDate" type="date" required /></div>
+        <div class="field"><label for={`vacaciones-${countryCode}-consulta`}>Fecha de consulta</label><input id={`vacaciones-${countryCode}-consulta`} name="calculationDate" type="date" required /></div>
+      </div>
+      <div class="button-row"><button class="button" type="submit">Consultar vacaciones</button></div>
+      <p class="error" role="alert" data-error hidden></p>
+    </form>
+  </section>
+  <section class="panel result-panel" aria-live="polite" aria-label={`Resultado de vacaciones en ${countryName}`}>
+    <div data-result hidden>
+      <p class="result-label">Referencia legal configurada</p>
+      <div class="result-number"><span data-days></span> <small>{vacationUnit}</small></div>
+      <p data-summary></p>
+      <div class="result-grid"><div class="result-item"><span>Años completos</span><strong data-completed-years></strong></div><div class="result-item"><span>Regla</span><strong>{countryCode.toUpperCase()} · V1</strong></div></div>
+      <div class="notice info"><p>Es una referencia informativa; confirma convenio, contrato, jornada y régimen antes de liquidar.</p></div>
+    </div>
+    <div class="result-empty" data-empty><div><h3>Tu referencia aparecerá aquí</h3><p>El cálculo ocurre en tu navegador y no sube las fechas.</p></div></div>
+  </section>
+  <div class="notice draft"><p><strong>Límites de esta versión.</strong> {limitations.join(" ")}</p></div>
+</div>
+
+<script>
+  import { getCompletedServiceYears, toLocalIsoDate } from "../lib/dates";
+  import { getCountryRulePack, type CountryCode } from "../lib/country-rules";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-country-vacation-calculator]")) {
+    if (root.dataset.enhanced === "true") continue;
+    root.dataset.enhanced = "true";
+    const code = root.dataset.countryCode as CountryCode | undefined;
+    const pack = code ? getCountryRulePack(code) : null;
+    const form = root.querySelector<HTMLFormElement>("form");
+    const startDate = root.querySelector<HTMLInputElement>('[name="startDate"]');
+    const calculationDate = root.querySelector<HTMLInputElement>('[name="calculationDate"]');
+    const error = root.querySelector<HTMLElement>("[data-error]");
+    const result = root.querySelector<HTMLElement>("[data-result]");
+    const empty = root.querySelector<HTMLElement>("[data-empty]");
+    const days = root.querySelector<HTMLElement>("[data-days]");
+    const summary = root.querySelector<HTMLElement>("[data-summary]");
+    const completedYearsElement = root.querySelector<HTMLElement>("[data-completed-years]");
+    if (!pack || !form || !startDate || !calculationDate || !error || !result || !empty || !days || !summary || !completedYearsElement) continue;
+
+    const calculate = () => {
+      try {
+        const completedYears = getCompletedServiceYears(startDate.value, calculationDate.value);
+        const applicableDays = pack.getVacationDays(completedYears);
+        days.textContent = applicableDays === null ? "Aún no" : String(applicableDays);
+        summary.textContent = applicableDays === null ? "Se obtiene al completar el primer año de servicio." : `Mínimo de ${applicableDays} ${pack.vacationUnit} por año completo.`;
+        completedYearsElement.textContent = String(completedYears);
+        error.hidden = true;
+        result.hidden = false;
+        empty.hidden = true;
+      } catch (caught) {
+        error.textContent = caught instanceof Error ? caught.message : "No se pudo completar la consulta.";
+        error.hidden = false;
+        result.hidden = true;
+        empty.hidden = false;
+      }
+    };
+    calculationDate.value = toLocalIsoDate();
+    startDate.value = `${new Date().getFullYear() - 1}-01-01`;
+    form.addEventListener("submit", (event) => { event.preventDefault(); calculate(); });
+    calculate();
+  }
+</script>

@@ -50,11 +50,11 @@ fields.columns = [{ width: 36 }, { width: 14 }, { width: 70 }];
 const notes = workbook.addWorksheet("Privacidad y versión");
 [
   ["Versión de regla", RULE_SET.id],
-  ["Estado", "Borrador; revisión profesional pendiente"],
+  ["Estado", "Aprobado en revisión interna asistida por IA"],
   ["Privacidad", "Usa referencias anónimas. No incluyas nombre, CURP, RFC, NSS ni datos innecesarios."],
   ["Procesamiento", "El validador procesa este archivo localmente en el navegador."],
   ["Límite", "2 MB y 500 filas."],
-  ["Alcance", "El salario variable o mixto requiere revisión profesional."],
+  ["Alcance", "El salario variable o mixto requiere revisión adicional."],
 ].forEach((row) => notes.addRow(row));
 notes.columns = [{ width: 24 }, { width: 92 }];
 await workbook.xlsx.writeFile(path.join(output, "plantilla-factor-integracion.xlsx"));

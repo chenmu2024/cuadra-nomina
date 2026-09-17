@@ -56,7 +56,7 @@ const schema = makeBreadcrumbSchema([
         <tr><td>sbc_registrado</td><td>No</td><td>Valor a comparar</td></tr>
       </tbody></table></div>
       <h2>Versión y límites</h2>
-      <p>La descarga se genera desde la misma configuración usada por la tabla y el cálculo: <code>{RULE_SET.id}</code>. {RULE_SET.status === "approved" ? `Revisión profesional: ${RULE_SET.reviewedBy}.` : "La revisión profesional sigue pendiente."} El archivo admite un máximo de 2 MB y 500 filas; salario variable o mixto se marca para revisión.</p>
+      <p>La descarga se genera desde la misma configuración usada por la tabla y el cálculo: <code>{RULE_SET.id}</code>. Revisión: {RULE_SET.reviewedBy}. El archivo admite un máximo de 2 MB y 500 filas; salario variable o mixto se marca para revisión adicional.</p>
       <h2>Qué muestran los ejemplos</h2>
       <p>EMP-001 y EMP-002 enseñan valores fijos con factor registrado; EMP-003 usa prestaciones superiores; EMP-004 y EMP-005 muestran cómo salario mixto o variable se separa para revisión. Todos son datos ficticios.</p>
       <EditorialMeta change="Se añadieron un libro vacío, un libro listo para validar, un ejemplo CSV, instrucciones de campos y notas de privacidad." />

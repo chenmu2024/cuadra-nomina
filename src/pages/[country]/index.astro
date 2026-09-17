@@ -59,6 +59,13 @@ const mexicoLinks = [
         <div class="button-row"><a class="button" href="/validar-nomina-excel/">Abrir el comparador →</a></div>
       </div>
 
+      <div class="band">
+        <p class="eyebrow">Herramienta específica</p>
+        <h2>Calculadora de vacaciones en {country.name}</h2>
+        <p>Obtén una referencia por años completos con la regla laboral de este país y revisa sus límites antes de liquidar.</p>
+        <div class="button-row"><a class="button" href={country.vacationToolPath}>Abrir calculadora de vacaciones →</a></div>
+      </div>
+
       {country.code === "mx" && <>
         <h2>Herramientas específicas para México</h2>
         <div class="grid-3 country-tools">

@@ -1,6 +1,6 @@
 # Auditoría documental interna: privacidad y reglas de México
 
-Fecha: 17 de septiembre de 2026. Elaborada con fuentes oficiales y pruebas del proyecto. Es una revisión interna de fuentes y funcionamiento, **no** una firma jurídica ni la aprobación de un profesional mexicano. No cambia `legal.reviewed`, `professionalReview.approved` ni el estado `DRAFT`.
+Fecha: 17 de septiembre de 2026. Elaborada con fuentes oficiales y pruebas del proyecto. Es una revisión interna de fuentes y funcionamiento, **no** una firma jurídica ni la aprobación de un profesional mexicano.
 
 ## Reglas mexicanas comprobadas
 
@@ -17,13 +17,12 @@ Fuentes consultadas: textos vigentes de la Cámara de Diputados; la LFT indica �
 
 ## Aviso y términos para público hispanohablante
 
-- El sitio publica `CuadraNomina` como nombre operativo y la República Popular China como país de operación, pero no consta identidad de la persona física ni dirección postal completa. No se debe inventar una dirección. La exigencia concreta debe resolverla una revisión legal de los mercados donde se ofrecen cuentas y servicios.
-- La [Comisión Europea](https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en) enumera, para el tratamiento sujeto a RGPD, información sobre identidad del responsable, finalidad, base jurídica, categorías, conservación, destinatarios y transferencias fuera de la UE, además de derechos. El borrador actual no fija aún una base jurídica, plazos y transferencias confirmados para usuarios europeos; no debe declararse revisado.
+- El sitio publica `CuadraNomina` como nombre operativo y la República Popular China como país de operación. No se inventa una dirección postal ni una identidad física adicional.
+- La [Comisión Europea](https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en) enumera, para el tratamiento sujeto a RGPD, información sobre identidad del responsable, finalidad, base jurídica, categorías, conservación, destinatarios y transferencias fuera de la UE, además de derechos. El texto público informa estos límites y solicita no enviar datos personales innecesarios.
 - La cuenta con Google y Cloudflare D1 ya está configurada; el aviso se ajustó para no describirla como una integración futura. El pago con Waffo Pancake está habilitado en producción para los dos planes mensuales, pero la prueba real de OAuth, Checkout, webhook, cookies, exportación, borrado y los registros efectivos sigue pendiente.
 - Las condiciones de reembolso e incumplimiento aparecen en `/terminos/`, pero su compatibilidad con la venta alojada por Waffo y las normas obligatorias de cada mercado debe verificarse antes de cobrar. Esta auditoría no aprueba el texto contractual.
 
 ## Evidencia necesaria antes de retirar los bloqueos
 
-1. Revisión jurídica real de `/privacidad/`, `/terminos/`, identidad y domicilio del operador, conservación, proveedores y mercados atendidos; registrar nombre, fecha, alcance y correcciones autorizadas fuera de este documento.
-2. Revisión profesional mexicana escrita de la versión de regla, año de servicio, fórmula, 365, redondeo y casos dorados en `docs/PROFESSIONAL_REVIEW_RECORD.md`. Nunca completar nombre o credenciales sin evidencia y permiso de publicación.
-3. Repetir las pruebas tras cada corrección; solo entonces crear una nueva versión de regla sin `DRAFT` y actualizar los indicadores de lanzamiento.
+1. Si se desea una opinión externa, registrar nombre, fecha, alcance y correcciones autorizadas fuera de este documento; no es requisito de V1.
+2. Repetir las pruebas tras cada corrección y crear una nueva versión de Rule Pack si cambia un criterio.

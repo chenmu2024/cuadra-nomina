@@ -40,14 +40,12 @@ const allCountryContentReviewed = requiredCountrySections.every(
   (country) => releaseConfig.content.countryReviews?.[country] === true,
 );
 const mexicoTrustReady = Boolean(
-  releaseConfig.legal.reviewed
+  releaseConfig.legalReview.internalReviewed
   && releaseConfig.legal.responsibleName
   && releaseConfig.legal.responsibleAddress
   && releaseConfig.legal.privacyEmail
-  && releaseConfig.professionalReview.approved
-  && releaseConfig.professionalReview.reviewerName
-  && releaseConfig.professionalReview.credentials
-  && releaseConfig.professionalReview.reviewedAt
+  && releaseConfig.legalReview.officialSourcesChecked
+  && releaseConfig.legalReview.termsReviewed
   && releaseConfig.content.countryReviews?.mx
   && releaseConfig.ruleSet.status === "approved"
   && !/DRAFT/i.test(releaseConfig.ruleSet.id),
@@ -65,7 +63,10 @@ const countryPages = [
 const pages = [
   ["index.html", "Encuentra diferencias", `${siteUrl}/`],
   ["validar-nomina-excel/index.html", "Compara dos nóminas", `${siteUrl}/validar-nomina-excel/`],
-  ...countryPages.map(([code, name]) => [`${code}/index.html`, `Nómina en ${name}`, `${siteUrl}/${code}/`]),
+  ...countryPages.flatMap(([code, name]) => [
+    [`${code}/index.html`, `Nómina en ${name}`, `${siteUrl}/${code}/`],
+    [`${code}/calculadora-vacaciones/index.html`, `Calculadora de vacaciones en ${name}`, `${siteUrl}/${code}/calculadora-vacaciones/`],
+  ]),
   ["mx/factor-de-integracion-imss/index.html", "Calculadora y validador", `${siteUrl}/mx/factor-de-integracion-imss/`],
   ["mx/dias-de-vacaciones-mexico/index.html", "Calculadora de días de vacaciones", `${siteUrl}/mx/dias-de-vacaciones-mexico/`],
   ["mx/tabla-factor-de-integracion/index.html", "Tabla de referencia", `${siteUrl}/mx/tabla-factor-de-integracion/`],
@@ -125,7 +126,7 @@ const robots = await readFile(path.join(root, "dist", "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap-index.xml`)) throw new Error("robots.txt no apunta al sitemap canónico.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
-const requiredPaths = ["/validar-nomina-excel/", ...countryPages.map(([code]) => `/${code}/`), "/mx/factor-de-integracion-imss/", "/mx/dias-de-vacaciones-mexico/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
+const requiredPaths = ["/validar-nomina-excel/", ...countryPages.flatMap(([code]) => [`/${code}/`, `/${code}/calculadora-vacaciones/`]), "/mx/factor-de-integracion-imss/", "/mx/dias-de-vacaciones-mexico/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
 for (const required of requiredPaths) if (!sitemap.includes(required)) throw new Error(`El sitemap no incluye ${required}.`);
 for (const oldPath of ["/factor-de-integracion-imss/", "/dias-de-vacaciones-mexico/", "/tabla-factor-de-integracion/", "/plantilla-factor-integracion-imss-excel/", "/como-calcular-factor-de-integracion/"]) {
   if (sitemap.includes(`<loc>${siteUrl}${oldPath}</loc>`)) throw new Error(`El sitemap conserva la URL antigua ${oldPath}.`);

@@ -10,6 +10,7 @@ export interface CountryGuide {
   checks: string[];
   terms: string[];
   sources: Array<{ title: string; url: string }>;
+  vacationToolPath: string;
 }
 
 export const COUNTRIES: CountryGuide[] = [
@@ -28,6 +29,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Separa salario fijo, variable o mixto antes de interpretar el SBC.",
     ],
     terms: ["CFDI de nómina", "IMSS", "salario base de cotización", "factor de integración"],
+    vacationToolPath: "/mx/calculadora-vacaciones/",
     sources: [
       { title: "SAT: recibo de nómina", url: "https://wwwmat.sat.gob.mx/consultas/97722/comprobante-de-nomina" },
       { title: "IMSS: salario base de cotización", url: "https://www.imss.gob.mx/pensiones/preguntas-frecuentes/salario-pensionable" },
@@ -48,6 +50,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Documenta cambios de contrato, jornada o incidencias antes de corregir cifras.",
     ],
     terms: ["nómina", "líquido a percibir", "base de cotización", "Seguridad Social"],
+    vacationToolPath: "/es/calculadora-vacaciones/",
     sources: [
       { title: "Seguridad Social: cotización y recaudación", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/10721/10957/583?changeLanguage=es" },
       { title: "Agencia Tributaria: retenciones", url: "https://sede.agenciatributaria.gob.es/Sede/Retenciones.shtml" },
@@ -68,6 +71,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Verifica el documento soporte y sus ajustes en los canales de la DIAN.",
     ],
     terms: ["nómina electrónica", "PILA", "devengados", "deducciones"],
+    vacationToolPath: "/co/calculadora-vacaciones/",
     sources: [
       { title: "DIAN: soporte de pago de nómina electrónica", url: "https://micrositios.dian.gov.co/sistema-de-facturacion-electronica/soporte-de-pago-de-nomina-electronica/" },
       { title: "Ministerio de Salud: Planilla Integrada de Liquidación de Aportes", url: "https://www2.minsalud.gov.co/proteccionsocial/Paginas/pila.aspx" },
@@ -88,6 +92,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Conserva el recibo y la evidencia del pago sin subir datos personales a esta web.",
     ],
     terms: ["recibo de sueldo", "haberes", "descuentos", "remuneración neta"],
+    vacationToolPath: "/ar/calculadora-vacaciones/",
     sources: [
       { title: "Argentina.gob.ar: salario y recibo de sueldo", url: "https://www.argentina.gob.ar/node/12243" },
     ],
@@ -107,6 +112,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Documenta rectificaciones y revisa el cronograma oficial antes de declarar.",
     ],
     terms: ["planilla electrónica", "T-Registro", "PLAME", "boleta de pago"],
+    vacationToolPath: "/pe/calculadora-vacaciones/",
     sources: [
       { title: "SUNAT: Planilla Electrónica", url: "https://www.gob.pe/institucion/sunat/pages/8071-planilla-electronica" },
       { title: "SUNAFIL: orientación laboral", url: "https://www.gob.pe/es/sunafil" },
@@ -127,6 +133,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Conserva el comprobante y confirma que el medio electrónico mantenga la fidelidad de la información.",
     ],
     terms: ["liquidación de sueldo", "remuneraciones", "haberes imponibles", "cotizaciones previsionales"],
+    vacationToolPath: "/cl/calculadora-vacaciones/",
     sources: [
       { title: "Dirección del Trabajo: liquidación de remuneraciones", url: "https://www.dt.gob.cl/legislacion/1624/w3-propertyvalue-154001.html" },
       { title: "Dirección del Trabajo: Mi DT", url: "https://midt.dirtrab.cl/" },

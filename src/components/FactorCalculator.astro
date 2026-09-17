@@ -122,7 +122,7 @@
       }
     };
     const renderResult = (result: FactorResult) => {
-      setText("[data-result-label]", result.status === "CALCULADO" ? "Resultado para revisión" : "Requiere revisión profesional");
+      setText("[data-result-label]", result.status === "CALCULADO" ? "Resultado para revisión" : "Requiere revisión adicional");
       setText("[data-displayed-factor]", result.displayedFactor);
       setText("[data-statutory-days]", `${result.statutoryVacationDays} días`);
       setText("[data-vacation-days]", `${result.vacationDaysUsed} días`);

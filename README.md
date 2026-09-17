@@ -25,16 +25,16 @@ npm run quality
 
 ## Configuración de publicación
 
-`src/config/release.json` es la única fuente para el dominio, el responsable legal, la revisión profesional y el estado de las reglas. El repositorio conserva valores pendientes de forma intencional; no sustituyas esos campos por datos ficticios.
+`src/config/release.json` es la fuente para el dominio, el responsable legal, la revisión interna asistida por IA y el estado independiente de las reglas de México, España, Colombia, Argentina, Perú y Chile. La revisión externa es opcional y nunca se representa como realizada sin evidencia.
 
 Antes de publicar:
 
 1. El dominio, los correos y el país de operación ya están confirmados; valida durante la revisión legal si debe identificarse también a la persona física o publicarse una dirección postal completa.
-2. Registra la revisión legal, la revisión profesional y la revisión lingüística y local de los países publicados.
-3. Crea una versión de regla aprobada sin `DRAFT`.
+2. Registra la revisión legal interna, fuentes oficiales, casos dorados y revisión lingüística de los seis países.
+3. Crea una versión independiente aprobada para cada país, sin `DRAFT`.
 4. Ejecuta `npm run release:check` y después `npm run deploy:dry-run`.
 
-La página `/metodologia-editorial/` muestra el responsable, el proceso de revisión y las fuentes. Permanece con `noindex` y fuera del sitemap hasta que los datos humanos y la versión de reglas estén aprobados.
+La página `/metodologia-editorial/` muestra el responsable, el proceso de revisión interna y las fuentes. La matriz completa está en `docs/GLOBAL_V1_COUNTRY_MATRIX.md`.
 
 Las páginas mexicanas `/mx/errores-factor-integracion-imss/` y `/mx/sbc-modificacion-aniversario/` siguen la misma puerta editorial. La analítica y Core Web Vitals están documentados en `docs/ANALYTICS_AND_WEB_VITALS.md` y permanecen desactivados hasta revisar privacidad y red.
 
@@ -49,4 +49,4 @@ npm run deploy
 
 Antes de desplegar, crea D1, configura Google OAuth y Waffo Pancake, sustituye los identificadores pendientes de `wrangler.jsonc` y guarda los secretos con Wrangler. La guía completa está en `docs/V1_OPERATIONS.md`.
 
-Para Workers Builds usa `npm run release:build` como comando de compilación y `npm run deploy` como comando de despliegue. El segundo aplica migraciones remotas antes de publicar. La puerta de publicación bloquea identificadores provisionales y revisiones humanas pendientes.
+Para Workers Builds usa `npm run release:build` como comando de compilación y `npm run deploy` como comando de despliegue. El segundo aplica migraciones remotas antes de publicar. La puerta de publicación bloquea identificadores provisionales, reglas sin pruebas y operaciones externas imprescindibles; no exige firmas profesionales externas.

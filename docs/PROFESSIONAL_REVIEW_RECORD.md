@@ -1,10 +1,10 @@
-# Registro de revisión profesional y lingüística
+# Registro opcional de revisión profesional y lingüística
 
-Este documento sirve para obtener evidencia previa al lanzamiento. No debe marcarse como aprobado ni copiarse al sitio sin una revisión real. La firma o evidencia privada puede conservarse fuera del repositorio; solo se publican el nombre y las credenciales cuando existe autorización expresa.
+Este documento es opcional y no bloquea V1. No debe marcarse como aprobado ni copiarse al sitio sin una revisión real. La firma o evidencia privada puede conservarse fuera del repositorio; solo se publican el nombre y las credenciales cuando existe autorización expresa.
 
 ## Identificación
 
-- Versión de reglas revisada: `MX-LFT-LSS-2026-09-DRAFT-1`
+- Versión de reglas revisada: `MX-LFT-LSS-2026-09-1`
 - Fecha de revisión:
 - Nombre del profesional:
 - Profesión y credenciales verificables:
@@ -71,9 +71,9 @@ Nombre y firma o referencia de la evidencia:
 
 Fecha:
 
-## Activación posterior
+## Activación opcional
 
-Solo después de cerrar y volver a probar todos los cambios:
+Si se obtiene una revisión externa real, después de cerrar y volver a probar todos los cambios:
 
 1. Crear una nueva identificación de regla sin `DRAFT`; no reutilizar la versión revisada si cambió un criterio.
 2. Actualizar los datos reales en `src/config/release.json`.

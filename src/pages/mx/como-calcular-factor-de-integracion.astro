@@ -26,7 +26,7 @@ const schema = makeBreadcrumbSchema([
 
   <section class="section compact">
     <div class="container prose">
-      <div class="notice draft"><p><strong>Alcance limitado.</strong> La guía explica prestaciones fijas conocidas. Salario variable o mixto, topes y situaciones especiales requieren revisión profesional.</p></div>
+      <div class="notice draft"><p><strong>Alcance limitado.</strong> La guía explica prestaciones fijas conocidas. Salario variable o mixto, topes y situaciones especiales requieren revisión adicional.</p></div>
 
       <h2>¿Qué es el factor de integración?</h2>
       <p>Es una proporción que incorpora determinadas prestaciones fijas al salario diario para estimar el componente fijo del Salario Base de Cotización. No es por sí solo una determinación completa de cumplimiento ante el IMSS.</p>
@@ -61,7 +61,7 @@ const schema = makeBreadcrumbSchema([
       <p>Para comparar rápidamente vacaciones y factores, consulta la <a href="/mx/tabla-factor-de-integracion/">tabla de factor de integración 2026</a>.</p>
 
       <h2>Lo que esta guía no calcula</h2>
-      <p>No calcula vacaciones proporcionales, días de descanso dentro de un periodo vacacional, UMA, topes, ausencias, reingresos, prestaciones especiales ni percepciones variables. Esos temas no se incorporan mediante frases de búsqueda hasta contar con revisión profesional específica.</p>
+      <p>No calcula vacaciones proporcionales, días de descanso dentro de un periodo vacacional, UMA, topes, ausencias, reingresos, prestaciones especiales ni percepciones variables. Esos temas quedan fuera de esta versión y deben revisarse en el contexto legal correspondiente.</p>
 
       <h2>Días proporcionales de vacaciones</h2>
       <p>Esta versión no determina el monto proporcional por tiempo trabajado ni una liquidación. La consulta solo identifica la referencia anual por antigüedad; cualquier cálculo proporcional queda fuera del alcance actual.</p>
@@ -71,7 +71,7 @@ const schema = makeBreadcrumbSchema([
 
       <h2>Fuentes y versión</h2>
       <ul class="source-list">{RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}</ul>
-      <div class="notice info"><p>Regla usada en los ejemplos: <strong>{RULE_SET.id}</strong>. Estado: {RULE_SET.status === "approved" ? "revisado" : "revisión profesional pendiente"}.</p></div>
+      <div class="notice info"><p>Regla usada en los ejemplos: <strong>{RULE_SET.id}</strong>. Estado: {RULE_SET.status === "approved" ? "aprobado en revisión interna" : "revisión interna pendiente"}.</p></div>
       <EditorialMeta change="Se separó la intención educativa de la herramienta: definición, método, dos ejemplos, un contraejemplo y límites explícitos." />
     </div>
   </section>

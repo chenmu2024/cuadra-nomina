@@ -6,14 +6,12 @@ import { RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 const contentApproved = Boolean(
-  releaseConfig.legal.reviewed
+  releaseConfig.legalReview.internalReviewed
   && releaseConfig.legal.responsibleName
   && releaseConfig.legal.responsibleAddress
   && releaseConfig.legal.privacyEmail
-  && releaseConfig.professionalReview.approved
-  && releaseConfig.professionalReview.reviewerName
-  && releaseConfig.professionalReview.credentials
-  && releaseConfig.professionalReview.reviewedAt
+  && releaseConfig.legalReview.officialSourcesChecked
+  && releaseConfig.legalReview.termsReviewed
   && releaseConfig.content.countryReviews.mx
   && releaseConfig.ruleSet.status === "approved"
   && !/DRAFT/i.test(releaseConfig.ruleSet.id),
@@ -39,7 +37,7 @@ const schema = makeBreadcrumbSchema([
 
   <section class="section compact">
     <div class="container prose">
-      {!contentApproved && <div class="notice draft"><p><strong>Contenido previo al lanzamiento.</strong> La estructura y los casos están listos, pero esta página permanece fuera del índice hasta completar la revisión profesional y lingüística.</p></div>}
+      {!contentApproved && <div class="notice draft"><p><strong>Contenido previo al lanzamiento.</strong> La estructura y los casos están listos, pero esta página permanece fuera del índice hasta completar la revisión interna y lingüística.</p></div>}
 
       <h2>Comprobación rápida antes de buscar una diferencia</h2>
       <div class="table-wrap">
@@ -69,7 +67,7 @@ const schema = makeBreadcrumbSchema([
       <p>Un factor de referencia supone determinados días de vacaciones, aguinaldo y prima. Si el contrato individual o colectivo concede una prestación mayor, vuelve a calcular con esos valores. La <a href="/mx/tabla-factor-de-integracion/">tabla de referencia</a> no es un valor universal.</p>
 
       <h2>4. Cambiar 365 por 366 en un año bisiesto</h2>
-      <p>La versión actual mantiene 365 como denominador explícito, incluso cuando la fecha de cálculo cae en 2024. Este criterio sigue marcado como parte de la versión de reglas y debe quedar incluido en la aprobación profesional.</p>
+      <p>La versión actual mantiene 365 como denominador explícito, incluso cuando la fecha de cálculo cae en 2024. Este criterio forma parte de la versión de reglas y sus casos dorados automatizados.</p>
 
       <h2>5. Redondear demasiado pronto</h2>
       <p>Conserva el factor exacto, define cuántos decimales muestras y documenta con qué valor se estima el SBC fijo. Cuadra Nómina muestra cuatro decimales y calcula el importe visible con ese factor mostrado; otra política puede producir diferencias de centavos.</p>

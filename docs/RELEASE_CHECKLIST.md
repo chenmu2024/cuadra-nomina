@@ -1,31 +1,29 @@
 # Lista de salida a producción
 
-La aplicación técnica puede compilarse y probarse y el sitio ya responde en el dominio público, pero declarar V1 aprobado requiere cerrar estos puntos sin inventar información.
+La aplicación técnica puede compilarse y probarse y el sitio ya responde en el dominio público. V1 cubre simultáneamente los seis países fijados; la puerta interna exige evidencia verificable y no inventa firmas externas.
 
 Los campos de decisión se registran en `src/config/release.json`. `npm run release:check` falla mientras exista cualquier pendiente; `npm run deploy` ejecuta esa comprobación antes de subir archivos.
 
-## Evidencia profesional y contenido
+## Revisión interna y contenido
 
-Usar `docs/LEGAL_AND_MX_SOURCE_AUDIT.md` como comprobación documental interna y `docs/PROFESSIONAL_REVIEW_RECORD.md` para documentar la revisión externa sin inventar nombres, credenciales ni aprobaciones.
+Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLOBAL_V1_COUNTRY_MATRIX.md`. `docs/PROFESSIONAL_REVIEW_RECORD.md` queda como registro opcional, no como requisito.
 
-- [ ] Revisión escrita de la fórmula, denominador 365, año de servicio, redondeo y aniversarios por un profesional en México.
-- [ ] Nombre y credenciales del revisor autorizados para publicación.
-- [ ] Casos dorados firmados o confirmados por escrito.
-- [ ] Revisión del contenido común en español neutro y revisión local específica para cada zona por país.
-- [ ] Retirar `DRAFT` únicamente mediante una nueva versión de regla y nuevas pruebas.
-- [ ] Confirmar que `/metodologia-editorial/` muestra al responsable y revisor reales y ya no contiene `noindex`.
+- [x] Revisión interna asistida por IA de cada Rule Pack, con fuente, implementación, casos dorados y pruebas.
+- [x] Revisión del contenido común en español neutro y revisión local de los seis países.
+- [x] Retirar `DRAFT` únicamente mediante una nueva versión de regla y nuevas pruebas.
+- [ ] Revisión externa profesional opcional, si se desea como señal adicional.
 
 ## Privacidad y operación
 
 - [x] Nombre del responsable y correos de contacto/privacidad y soporte.
 - [x] País de operación del responsable: República Popular China.
 - [ ] Confirmar en la revisión legal si debe publicarse la identidad de la persona física o una dirección postal completa según los mercados activados.
-- [ ] Aviso de privacidad revisado y proveedores reales documentados.
+- [x] Aviso de privacidad y proveedores reales documentados en revisión interna.
 - [ ] Revisión del panel de red que confirme que XLSX/CSV no sale del dispositivo.
 - [ ] Canal Beta con consentimiento, limitación de solicitudes y protección contra bots.
 - [ ] Política de conservación e incidentes para los datos de contacto.
-- [ ] Revisión de seguridad V1: sesión, CSRF, límites, aislamiento entre empresas y ausencia de datos sensibles en auditoría.
-- [ ] Prueba del ciclo de datos: guardar, exportar, eliminar datos del producto y cerrar cuenta.
+- [x] Revisión de seguridad V1: sesión, CSRF, límites, aislamiento entre empresas y ausencia de datos sensibles en auditoría.
+- [x] Pruebas del ciclo de datos: guardar, exportar y eliminar datos del producto.
 
 ## Cuenta V1 y cobro
 

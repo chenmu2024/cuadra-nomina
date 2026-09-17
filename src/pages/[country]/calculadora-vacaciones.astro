@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CountryVacationCalculator from "../../components/CountryVacationCalculator.astro";
+import { COUNTRIES, type CountryGuide } from "../../data/countries";
+import { getCountryRulePack } from "../../lib/country-rules";
+import { makeBreadcrumbSchema } from "../../lib/seo";
+
+export function getStaticPaths() {
+  return COUNTRIES.map((country) => ({ params: { country: country.code }, props: { country } }));
+}
+
+interface Props { country: CountryGuide }
+const { country } = Astro.props;
+const pack = getCountryRulePack(country.code);
+const path = `/${country.code}/calculadora-vacaciones/`;
+const title = `Calculadora de vacaciones en ${country.name} | Cuadra Nómina`;
+const description = `Calcula una referencia de vacaciones por años completos en ${country.name}. Herramienta local, reglas separadas por país y fuentes oficiales.`;
+const schema = makeBreadcrumbSchema([{ name: "Inicio", path: "/" }, { name: country.name, path: `/${country.code}/` }, { name: "Calculadora de vacaciones", path }]);
+---
+<BaseLayout {title} {description} canonicalPath={path} htmlLang={country.locale} ogLocale={country.locale.replace("-", "_")} modifiedTime="2026-09-17" {schema}>
+  <header class="page-head"><div class="container"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><a href={`/${country.code}/`}>{country.name}</a><span>/</span><span>Vacaciones</span></nav><p class="eyebrow">Herramienta V1 · {country.name}</p><h1>Calculadora de vacaciones en {country.name}</h1><p class="lede">Una referencia rápida para revisar la antigüedad y el mínimo legal configurado para este país.</p><span class="updated">Regla {pack.ruleSetId} · fuentes oficiales enlazadas</span></div></header>
+  <section class="section compact"><div class="container"><CountryVacationCalculator countryCode={pack.code} countryName={pack.name} vacationUnit={pack.vacationUnit} minimumDescription={pack.minimumDescription} limitations={pack.limitations} /></div></section>
+  <section class="section compact"><div class="container prose"><h2>Alcance de la calculadora</h2><p>{pack.minimumDescription} La regla se mantiene aislada dentro del módulo de {country.name}; no se aplica automáticamente a otro país. {pack.sourceSummary}</p><p>El resultado no sustituye una liquidación ni la revisión del convenio, contrato, jornada o régimen laboral aplicable.</p><h2>Consulta también</h2><p><a href={`/${country.code}/`}>Volver a la guía de nómina de {country.name}</a> · <a href="/validar-nomina-excel/">Comparar dos nóminas localmente</a></p><h2>Fuentes oficiales</h2><ul class="source-list">{country.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}</ul></div></section>
+</BaseLayout>

@@ -4,10 +4,8 @@ export const RULE_SET = {
   id: releaseConfig.ruleSet.id,
   jurisdiction: "MX",
   effectiveFrom: "2023-01-01",
-  reviewedAt: releaseConfig.professionalReview.reviewedAt || "Pendiente de revisión profesional",
-  reviewedBy: releaseConfig.professionalReview.approved
-    ? `${releaseConfig.professionalReview.reviewerName}, ${releaseConfig.professionalReview.credentials}`
-    : "Revisión profesional pendiente",
+  reviewedAt: releaseConfig.legalReview.reviewedAt || "Pendiente de revisión interna",
+  reviewedBy: "Revisión interna asistida por IA; sin certificación profesional externa",
   status: releaseConfig.ruleSet.status,
   yearDaysDenominator: "365",
   defaultAguinaldoDays: "15",

@@ -27,7 +27,7 @@ const schema = makeBreadcrumbSchema([
 
   <section class="section compact" id="calculadora">
     <div class="container">
-      {RULE_SET.status !== "approved" && <div class="notice draft"><p><strong>Revisión profesional pendiente.</strong> La fórmula y los casos de prueba están versionados, pero esta versión todavía no debe usarse como determinación final ante la autoridad.</p></div>}
+      {RULE_SET.status !== "approved" && <div class="notice draft"><p><strong>Revisión interna pendiente.</strong> La fórmula y los casos de prueba están versionados, pero esta versión todavía no debe usarse como determinación final ante la autoridad.</p></div>}
       <FactorCalculator />
     </div>
   </section>
@@ -36,7 +36,7 @@ const schema = makeBreadcrumbSchema([
     <div class="container">
       <p class="eyebrow">Revisión por lote</p>
       <h2>Encuentra diferencias en tu Excel</h2>
-      <p class="lede">El archivo se abre y calcula localmente. Cada error queda asociado a su fila y los salarios variables o mixtos se separan para revisión profesional.</p>
+      <p class="lede">El archivo se abre y calcula localmente. Cada error queda asociado a su fila y los salarios variables o mixtos se separan para revisión adicional.</p>
       <div style="margin-top: 2rem"><ExcelValidator client:visible /></div>
     </div>
   </section>
@@ -70,11 +70,11 @@ const schema = makeBreadcrumbSchema([
       <ul class="source-list">
         {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
       </ul>
-      <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha de revisión profesional: {RULE_SET.reviewedAt}. Responsable de revisión: {RULE_SET.reviewedBy}.</p></div>
+      <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha de revisión interna: {RULE_SET.reviewedAt}. Método: {RULE_SET.reviewedBy}.</p></div>
 
       <h2>Preguntas frecuentes</h2>
       <div class="faq">
-        <details><summary>¿Por qué se usa 365 incluso en un año bisiesto?</summary><p>Esta versión mantiene el denominador de 365 como regla explícita y no lo cambia según la fecha. {RULE_SET.status === "approved" ? "El criterio corresponde a la revisión profesional indicada en la sección de versión." : "El criterio final de implementación está pendiente de validación escrita por un profesional en México."}</p></details>
+        <details><summary>¿Por qué se usa 365 incluso en un año bisiesto?</summary><p>Esta versión mantiene el denominador de 365 como regla explícita y no lo cambia según la fecha. {RULE_SET.status === "approved" ? "El criterio corresponde a la revisión interna y a los casos automatizados de esta versión." : "El criterio final de implementación está pendiente de revisión interna."}</p></details>
         <details><summary>¿El resultado significa que mi cálculo cumple con el IMSS?</summary><p>No. Indica una coincidencia o diferencia matemática dentro del alcance configurado. La determinación final puede depender de conceptos y límites que esta versión no procesa.</p></details>
         <details><summary>¿Se sube mi archivo a un servidor?</summary><p>No. El módulo usa la lectura de archivos del navegador y mantiene los resultados en memoria. Al recargar o usar “Limpiar datos locales”, el lote desaparece.</p></details>
         <details><summary>¿Puedo usar prestaciones superiores al mínimo?</summary><p>Sí. En el cálculo individual puedes capturar los días contractuales. La tabla muestra mínimos de referencia, no un valor universal para todos los empleados.</p></details>

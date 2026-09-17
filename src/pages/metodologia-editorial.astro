@@ -5,17 +5,17 @@ import { RULE_SET } from "../lib/rules";
 import { makeBreadcrumbSchema } from "../lib/seo";
 
 const legal = releaseConfig.legal;
-const review = releaseConfig.professionalReview;
+const review = releaseConfig.legalReview;
 const allCountryContentReviewed = Object.values(releaseConfig.content.countryReviews).every(Boolean);
 const trustReady = Boolean(
-  legal.reviewed
+  review.internalReviewed
   && legal.responsibleName
   && legal.responsibleAddress
   && legal.privacyEmail
-  && review.approved
-  && review.reviewerName
-  && review.credentials
-  && review.reviewedAt
+  && review.officialSourcesChecked
+  && review.privacyReviewed
+  && review.termsReviewed
+  && review.billingTermsReviewed
   && releaseConfig.content.globalSpanishReviewed
   && allCountryContentReviewed
   && releaseConfig.ruleSet.status === "approved"
@@ -41,7 +41,7 @@ const schema = makeBreadcrumbSchema([
 
   <section class="section compact">
     <div class="container prose">
-      {!trustReady && <div class="notice draft"><p><strong>Página previa al lanzamiento.</strong> Permanece fuera del índice hasta publicar la identidad del responsable, completar la revisión profesional y revisar el español y el contexto de todos los países publicados.</p></div>}
+      {!trustReady && <div class="notice draft"><p><strong>Página previa al lanzamiento.</strong> Permanece fuera del índice hasta completar la revisión interna y los datos de publicación.</p></div>}
 
       <h2>Quién publica Cuadra Nómina</h2>
       {legal.responsibleName
@@ -54,16 +54,14 @@ const schema = makeBreadcrumbSchema([
         <li>Se consultan fuentes oficiales y se registran los artículos o disposiciones utilizados.</li>
         <li>Las reglas numéricas se guardan en una versión identificable y se prueban por separado del texto y del diseño.</li>
         <li>Se explican los supuestos, el redondeo, los casos admitidos y los casos que requieren revisión humana.</li>
-        <li>Antes de aprobar una regla legal, un profesional del país correspondiente revisa su alcance. El contenido también pasa una revisión lingüística y local.</li>
+        <li>Antes de aprobar una regla, se ejecuta una revisión interna asistida por IA con fuentes oficiales, casos dorados y pruebas automatizadas. El contenido también pasa una revisión lingüística y local.</li>
       </ol>
 
-      <h2>Revisión profesional</h2>
-      {review.approved
-        ? <p>Revisión realizada por <strong>{review.reviewerName}</strong>, {review.credentials}, el {review.reviewedAt}. La aprobación corresponde a la versión de reglas indicada en esta página.</p>
-        : <p>La revisión profesional está <strong>pendiente</strong>. No atribuimos el contenido a una persona ni mostramos credenciales hasta contar con autorización y evidencia escrita.</p>}
+      <h2>Revisión interna y fuentes</h2>
+      <p>La versión publicada se revisa internamente con asistencia de IA, fuentes oficiales enlazadas, casos dorados y pruebas de regresión. Esta revisión no es una certificación legal, fiscal ni contable externa.</p>
 
       <h2>Fuentes y versión de las reglas</h2>
-      <p>La versión numérica actual corresponde exclusivamente a México: <code>{RULE_SET.id}</code>, con estado <strong>{RULE_SET.status === "approved" ? "aprobado" : "preliminar"}</strong>. Las zonas de otros países no reutilizan esta fórmula. Sus páginas enlazan sus propias fuentes oficiales.</p>
+      <p>La versión numérica de México es <code>{RULE_SET.id}</code>, con estado <strong>{RULE_SET.status === "approved" ? "aprobado" : "preliminar"}</strong>. España, Colombia, Argentina, Perú y Chile mantienen Rule Packs independientes; sus páginas enlazan sus propias fuentes oficiales.</p>
       <ul class="source-list">
         {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
       </ul>
