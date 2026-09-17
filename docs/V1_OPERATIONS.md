@@ -38,3 +38,4 @@ Son límites de protección iniciales, no promesas de capacidad permanente. Los 
 - Probar Waffo Pancake en modo de prueba, verificar la firma del webhook y confirmar su idempotencia.
 - Revisar el panel de red para confirmar que el Excel no sale del dispositivo.
 - Ejecutar `npm run deploy:dry-run` y después `npm run deploy`.
+

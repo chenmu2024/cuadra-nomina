@@ -69,3 +69,4 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 - [ ] Configurar en Zaraz únicamente los eventos y propiedades permitidos.
 - [ ] Confirmar en el panel de red que no se transmiten entradas de calculadora ni contenido de archivos.
 - [ ] Revisar LCP, INP y CLS por plantilla al percentil 75 cuando exista una muestra suficiente.
+
