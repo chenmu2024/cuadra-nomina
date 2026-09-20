@@ -5,7 +5,7 @@ import { calculateFixedFactor } from "../../lib/factor";
 import { RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
-const title = "Tabla de Factor de Integración IMSS 2026 | CuadraNomina";
+const title = "Tabla de Factor de Integración IMSS 2026 | CuadraNómina";
 const description = "Consulta la tabla de Factor de Integración IMSS 2026 con días de vacaciones por antigüedad, aguinaldo, prima vacacional y descarga CSV.";
 const rows = RULE_SET.vacationBands.map((band) => ({ ...band, factor: calculateFixedFactor({ serviceYear: band.fromServiceYear, dailySalary: "1" }).displayedFactor }));
 const schema = makeBreadcrumbSchema([

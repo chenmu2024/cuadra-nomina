@@ -3,7 +3,7 @@ import { handleBillingWebhook, isBillingConfigured, MAX_WEBHOOK_BODY_BYTES } fro
 import type { Env } from "./types";
 
 describe("Waffo webhook boundary", () => {
-  it("keeps checkout closed until the Waffo prices and Spanish checkout are verified", () => {
+  it("opens checkout only with production credentials, verified prices and Spanish Checkout", () => {
     const env = {
       WAFFO_MERCHANT_ID: "merchant",
       WAFFO_PRIVATE_KEY: "private-key",
@@ -54,7 +54,7 @@ describe("Waffo webhook boundary", () => {
     expect(await response.text()).toBe("El cobro no está configurado");
   });
 
-  it("can verify webhooks while the public checkout remains closed", async () => {
+  it("can verify webhooks independently of Checkout availability", async () => {
     const env = {
       WAFFO_MERCHANT_ID: "merchant",
       WAFFO_PRIVATE_KEY: "private-key",

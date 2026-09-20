@@ -22,10 +22,16 @@ Referencia de la API utilizada: <https://developers.cloudflare.com/zaraz/web-api
 | `excel_validation_started` | `format` | Inicio de lectura local CSV o XLSX |
 | `excel_validation_completed` | `result_bucket` | Lote sin diferencias, con diferencias o con errores |
 | `export_clicked` | Ninguna | Exportación local del resultado |
+| `signup_clicked` | Ninguna | Inicio voluntario de Google OAuth |
+| `signup_completed` | Ninguna | Retorno de OAuth después del inicio iniciado desde el sitio |
+| `plan_selected` | `plan` | Selección de Profesional o Despacho |
+| `checkout_started` | `plan` | Checkout creado y redirección a Waffo Pancake |
+| `subscription_activated` | `plan` | Evento de suscripción activa, preparado desde el webhook firmado |
+| `subscription_canceled` | `plan` | Evento de suscripción cancelada, preparado desde el webhook firmado |
 | `source_link_clicked` | Ninguna | Apertura de una fuente oficial |
 | `web_vital` | `metric`, `metric_id`, `metric_value`, `rating` | Distribución real de LCP, INP y CLS |
 
-El código filtra las propiedades en tiempo de ejecución. No se permite enviar salarios, factores introducidos, SBC, fechas, referencias, número de filas, nombres de archivo, CURP, RFC, NSS, empresas ni contenido de celdas.
+Las únicas dimensiones de negocio permitidas son `country`, `tool` y `plan`; los eventos de alta y suscripción no añaden identificadores. El código filtra las propiedades en tiempo de ejecución. No se permite enviar salarios, factores introducidos, SBC, fechas, referencias, número de filas, nombres de archivo, correo, CURP, RFC, NSS, empresas ni contenido de celdas. Mientras `analytics.enabled` sea `false`, estos eventos no se transmiten; los cambios de suscripción permanecen únicamente como eventos de auditoría internos.
 
 ## Interpretación de rendimiento
 

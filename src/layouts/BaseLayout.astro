@@ -22,7 +22,7 @@ const baseSchema = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "CuadraNomina",
+    name: "CuadraNómina",
     url: new URL("/", Astro.site),
     description: "Herramientas locales para comparar archivos de nómina y recursos laborales organizados por país.",
   },
@@ -52,14 +52,14 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={ogLocale} />
-    <meta property="og:site_name" content="CuadraNomina" />
+    <meta property="og:site_name" content="CuadraNómina" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CuadraNomina: herramientas para revisar nóminas en español" />
+    <meta property="og:image:alt" content="CuadraNómina: herramientas para revisar nóminas en español" />
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={socialImage} />
@@ -69,14 +69,14 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="container nav">
-        <a class="brand" href="/" aria-label="CuadraNomina, inicio">
+        <a class="brand" href="/" aria-label="CuadraNómina, inicio">
           <span class="brand-mark" aria-hidden="true">CN</span>
-          <span>CuadraNomina</span>
+          <span>CuadraNómina</span>
         </a>
         <nav class="nav-links" aria-label="Navegación principal">
           <a href="/validar-nomina-excel/">Comparar nóminas</a>
           <a href="/#paises">Países</a>
-          <a href="/mx/factor-de-integracion-imss/">México: IMSS</a>
+          <a href="/#paises">Calculadoras</a>
           <a class="button small" href="/cuenta/">Cuenta</a>
         </nav>
       </div>
@@ -86,7 +86,7 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">CN</span>CuadraNomina</a>
+            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">CN</span>CuadraNómina</a>
             <p>Compara archivos de nómina sin subirlos y consulta recursos separados por país. Una ayuda de revisión, no un sistema de nómina.</p>
             <p><a href={`mailto:${releaseConfig.legal.supportEmail}`}>Soporte</a> · <a href={`mailto:${releaseConfig.legal.privacyEmail}`}>Contacto y privacidad</a></p>
           </div>
@@ -112,7 +112,7 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
             </div>
           </div>
         </div>
-        <div class="footer-bottom">© 2026 CuadraNomina. Herramienta informativa; no sustituye el criterio de un profesional laboral, fiscal o contable ni el de la autoridad competente.</div>
+        <div class="footer-bottom">© 2026 CuadraNómina. Herramienta informativa; no sustituye el criterio de un profesional laboral, fiscal o contable ni el de la autoridad competente.</div>
       </div>
     </footer>
     <script>

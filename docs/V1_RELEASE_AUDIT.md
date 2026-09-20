@@ -35,7 +35,7 @@ La apertura pública no cambia `paymentFlowTested` a `true`: el alta, cobro, web
 ## Optimización multipaís del 20 de septiembre de 2026
 
 - Versión de Cloudflare Worker: `046a0e62-f8e0-4c54-810e-bc4193afff28`.
-- El nombre público se normalizó como `CuadraNomina`; el dominio canónico sigue siendo `https://cuadranomina.com/`.
+- El nombre público se normalizó como `CuadraNómina`; el dominio canónico sigue siendo `https://cuadranomina.com/`.
 - La regla mexicana `MX-LFT-LSS-2026-09-2` amplía la escala legal hasta el año de servicio 100 y prueba expresamente los años 36, 40, 41, 50 y 100.
 - El Sitemap usa la revisión interna vigente y contiene 22 URL, incluidas metodología editorial, errores de Factor IMSS y modificación por aniversario.
 - Cada calculadora de vacaciones enlaza la fuente oficial específica de su Rule Pack, no las fuentes generales de la portada del país.
@@ -45,3 +45,14 @@ La apertura pública no cambia `paymentFlowTested` a `true`: el alta, cobro, web
 - Verificación técnica: 0 diagnósticos de Astro/TypeScript, 80 pruebas automatizadas y 26 páginas construidas.
 
 Límites de la auditoría visual: la pantalla posterior al inicio de sesión no se capturó porque requiere una sesión real de Google; el cobro y la cancelación siguen sin marcarse como probados.
+
+## Corrección de reglas y puerta comercial del 20 de septiembre de 2026
+
+- Versión de Cloudflare Worker publicada: `76bbef56-8870-4d81-aede-064b6cfdccc0`.
+- D1 recibió la migración aditiva `0004_organization_default_country.sql`; no quedaron migraciones pendientes.
+- La apertura de Checkout requiere credenciales de producción y verificaciones de precio e idioma. La recepción de webhooks usa el mismo límite de credenciales y firma.
+- Argentina usa `AR-LCT-2026-09-2`: la antigüedad se calcula al 31 de diciembre del año indicado en la consulta.
+- Chile usa `CL-CT-2026-09-2`: admite de 0 a 10 años anteriores reconocidos para el feriado progresivo; no verifica certificados ni la excepción de zona austral.
+- Perú conserva una referencia anual de 30 días, pero la interfaz y la fuente declaran que la jornada y el récord vacacional deben validarse por separado.
+- Las organizaciones guardan un país predeterminado, usado al abrir cálculos y recordatorios sin impedir que cada registro elija otro país.
+- La verificación de publicación pública se separó de la comercial. La comprobación comercial seguirá fallando hasta completar un ciclo real controlado de Checkout, webhook, acceso y cancelación; el indicador `paymentFlowTested` no se actualiza mediante pruebas automatizadas.

@@ -1,7 +1,7 @@
 import { toCsv } from "../lib/csv";
-import { getCompletedServiceYears, parseIsoDate } from "../lib/dates";
+import { parseIsoDate } from "../lib/dates";
 import { calculateFixedFactor } from "../lib/factor";
-import { getCountryRulePack, type CountryCode } from "../lib/country-rules";
+import { calculateCountryVacation, getCountryRulePack, type CountryCode } from "../lib/country-rules";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
 import type { SalaryType } from "../lib/rules";
 import { createAuth, isAuthConfigured } from "./auth";
@@ -30,6 +30,7 @@ interface MembershipRow {
   name: string;
   slug: string;
   role: string;
+  defaultCountry: CountryCode;
 }
 
 interface CalculationRunRow {
@@ -136,6 +137,15 @@ function readInteger(value: unknown, label: string, minimum: number, maximum: nu
   return Number(value);
 }
 
+function readOptionalInteger(value: unknown, label: string, minimum: number, maximum: number): number | undefined {
+  if (value == null || value === "") return undefined;
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(parsed) || parsed < minimum || parsed > maximum) {
+    throw new ApiError(400, `${label} debe estar entre ${minimum} y ${maximum}.`);
+  }
+  return parsed;
+}
+
 function readDate(value: unknown, label: string): string {
   const date = readText(value, label, 10);
   try {
@@ -181,7 +191,7 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
 
   const [memberships, plan, usage] = await Promise.all([
     env.DB.prepare(
-      `SELECT m.organizationId, o.name, o.slug, m.role
+      `SELECT m.organizationId, o.name, o.slug, m.role, o.defaultCountry
        FROM member m JOIN organization o ON o.id = m.organizationId
        WHERE m.userId = ? ORDER BY o.createdAt ASC`,
     ).bind(session.user.id).all<MembershipRow>(),
@@ -263,6 +273,21 @@ async function listRuns(request: Request, env: Env, userId: string) {
   return json({ runs: await getRunsForOrganization(env, organizationId) });
 }
 
+async function updateOrganizationDefaultCountry(request: Request, env: Env, userId: string, organizationId: string) {
+  const body = await readJson(request);
+  const membership = await requireMembership(env, userId, organizationId);
+  if (membership.role !== "owner") throw new ApiError(403, "Solo la persona propietaria puede cambiar el país predeterminado.");
+  const countryCode = readText(body.countryCode, "El país predeterminado", 2) as CountryCode;
+  if (!(["mx", "es", "co", "ar", "pe", "cl"] as CountryCode[]).includes(countryCode)) {
+    throw new ApiError(400, "El país no está permitido.");
+  }
+  await env.DB.batch([
+    env.DB.prepare("UPDATE organization SET defaultCountry = ? WHERE id = ?").bind(countryCode, organizationId),
+    auditStatement(env, userId, organizationId, "organization.default_country_updated", "organization", organizationId),
+  ]);
+  return json({ success: true, defaultCountry: countryCode });
+}
+
 async function saveRun(request: Request, env: Env, userId: string) {
   const body = await readJson(request);
   const organizationId = readText(body.organizationId, "La empresa", 128);
@@ -286,21 +311,36 @@ async function saveRun(request: Request, env: Env, userId: string) {
       throw new ApiError(400, "El país no está permitido.");
     }
     const startDate = readDate(body.startDate, "La fecha de ingreso");
-    const calculationDate = readDate(body.calculationDate, "La fecha de consulta");
+    const calculationDate = countryCode === "ar" ? undefined : readDate(body.calculationDate, "La fecha de consulta");
+    const vacationYear = countryCode === "ar"
+      ? readInteger(body.vacationYear, "El año de vacaciones", 1900, 2200)
+      : undefined;
     const pack = getCountryRulePack(countryCode);
-    let completedYears: number;
-    let vacationDays: number | null;
+    const previousEmployerYears = countryCode === "cl"
+      ? readOptionalInteger(body.previousEmployerYears, "Los años anteriores reconocidos", 0, 10)
+      : undefined;
+    let calculation;
     try {
-      completedYears = getCompletedServiceYears(startDate, calculationDate);
-      vacationDays = pack.getVacationDays(completedYears);
+      calculation = calculateCountryVacation({
+        countryCode,
+        startDate,
+        referenceDate: calculationDate,
+        vacationYear,
+        previousEmployerYears,
+      });
     } catch (error) {
       throw new ApiError(400, error instanceof Error ? error.message : "No se pudo calcular la referencia de vacaciones.");
     }
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     const employeeRef = readText(body.employeeRef, "La referencia", 80, false) || null;
-    const input = JSON.stringify({ startDate, calculationDate, completedYears });
-    const result = { vacationDays, vacationUnit: pack.vacationUnit };
+    const input = JSON.stringify({ startDate, calculationDate, vacationYear, previousEmployerYears, completedYears: calculation.completedYears });
+    const result = {
+      vacationDays: calculation.vacationDays,
+      vacationUnit: pack.vacationUnit,
+      referenceDateUsed: calculation.referenceDateUsed,
+      referenceDescription: calculation.referenceDescription,
+    };
     await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO countryCalculationRun
@@ -310,7 +350,7 @@ async function saveRun(request: Request, env: Env, userId: string) {
       ).bind(id, organizationId, userId, employeeRef, countryCode, input, JSON.stringify(result), pack.ruleSetId, now, now),
       auditStatement(env, userId, organizationId, "calculation.saved", "countryCalculationRun", id),
     ]);
-    return json({ id, result: { ...result, completedYears, ruleSetId: pack.ruleSetId } }, 201);
+    return json({ id, result: { ...result, completedYears: calculation.completedYears, ruleSetId: pack.ruleSetId } }, 201);
   }
   if (toolCode !== "factor-imss") throw new ApiError(400, "La herramienta no está permitida.");
   const salaryType = readText(body.salaryType, "El tipo de salario", 16) as SalaryType;
@@ -496,6 +536,10 @@ export async function handleV1Api(request: Request, env: Env): Promise<Response>
     }
     if (url.pathname === "/api/v1/runs" && request.method === "POST") {
       return await saveRun(request, env, session.user.id);
+    }
+    const organizationDefaultCountryMatch = url.pathname.match(/^\/api\/v1\/organizations\/([a-f0-9-]+)\/default-country$/i);
+    if (organizationDefaultCountryMatch && request.method === "PATCH") {
+      return await updateOrganizationDefaultCountry(request, env, session.user.id, organizationDefaultCountryMatch[1]);
     }
     const runMatch = url.pathname.match(/^\/api\/v1\/runs\/([a-f0-9-]+)$/i);
     if (runMatch && request.method === "DELETE") {

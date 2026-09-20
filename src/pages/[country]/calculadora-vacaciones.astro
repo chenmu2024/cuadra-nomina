@@ -13,7 +13,7 @@ interface Props { country: CountryGuide }
 const { country } = Astro.props;
 const pack = getCountryRulePack(country.code);
 const path = `/${country.code}/calculadora-vacaciones/`;
-const title = `Calculadora de vacaciones en ${country.name} | CuadraNomina`;
+const title = `Calculadora de vacaciones en ${country.name} | CuadraNómina`;
 const description = `Calcula una referencia de vacaciones por años completos en ${country.name}. Herramienta local, reglas separadas por país y fuentes oficiales.`;
 const schema = makeBreadcrumbSchema([{ name: "Inicio", path: "/" }, { name: country.name, path: `/${country.code}/` }, { name: "Calculadora de vacaciones", path }]);
 ---

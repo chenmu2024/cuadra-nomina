@@ -108,8 +108,8 @@ export async function createCheckout(
 
 function planFromEvent(event: WebhookEvent<WebhookEventData>): Exclude<PlanCode, "gratis"> | null {
   if (event.eventType === WebhookEventType.SubscriptionPlanChanged) {
-    if (["CuadraNomina Profesional", "CuadraNómina Profesional"].includes(event.data.productName)) return "profesional";
-    if (["CuadraNomina Despacho", "CuadraNómina Despacho"].includes(event.data.productName)) return "despacho";
+    if (event.data.productName === "CuadraNómina Profesional") return "profesional";
+    if (event.data.productName === "CuadraNómina Despacho") return "despacho";
     return null;
   }
   const plan = event.data.orderMetadata?.plan;

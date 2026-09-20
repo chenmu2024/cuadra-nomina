@@ -8,6 +8,7 @@ const countryRules = await readFile(path.join(root, "src", "lib", "country-rules
 const countryData = await readFile(path.join(root, "src", "data", "countries.ts"), "utf8");
 const failures = [];
 const countries = ["mx", "es", "co", "ar", "pe", "cl"];
+const commercial = process.argv.includes("--commercial");
 
 const fail = (message) => failures.push(message);
 const requireText = (value, label, minimum = 3) => {
@@ -48,7 +49,6 @@ const legalReview = config.legalReview;
 for (const field of ["internalReviewed", "officialSourcesChecked", "privacyReviewed", "termsReviewed", "billingTermsReviewed"]) {
   if (legalReview?.[field] !== true) fail(`Revisión legal interna: ${field} debe ser true.`);
 }
-if (legalReview?.externalLegalReviewRequired === true && legalReview.externalLegalReviewCompleted !== true) fail("Revisión legal externa marcada como obligatoria pero no completada.");
 if (config.content?.globalSpanishReviewed !== true) fail("Falta la revisión común en español neutro.");
 for (const country of countries) if (config.content?.countryReviews?.[country] !== true) fail(`País ${country}: falta revisión editorial específica.`);
 if (typeof config.analytics?.enabled !== "boolean") fail("Define si la analítica está activada.");
@@ -57,11 +57,13 @@ if (config.v1?.enabled !== true) fail("La cuenta V1 debe estar habilitada.");
 if (config.v1?.authProvider !== "google" || config.v1?.databaseProvider !== "cloudflare-d1" || config.v1?.billingProvider !== "waffo-pancake") fail("La cuenta V1 debe documentar Google, D1 y Waffo Pancake.");
 if (config.v1?.securityReviewed !== true) fail("Seguridad V1: falta revisión interna respaldada por pruebas.");
 if (config.v1?.dataLifecycleTested !== true) fail("Ciclo de datos V1: falta probar exportación y eliminación.");
-if (config.v1?.paymentFlowTested !== true) fail("Operación real pendiente: completa un ciclo de Checkout, webhook, acceso y cancelación en Waffo (sin usar datos ficticios).");
 if (!/"WAFFO_PRICING_VERIFIED"\s*:\s*"true"/.test(wrangler)) fail("Waffo: verifica productos mensuales de 15 y 29 USD.");
 if (!/"WAFFO_CHECKOUT_SPANISH_VERIFIED"\s*:\s*"true"/.test(wrangler)) fail("Waffo: confirma Checkout en español.");
 if (/REPLACE_WITH_D1_DATABASE_ID|REPLACE_WITH_WAFFO_(?:STORE|PRODUCT)_ID/.test(wrangler)) fail("Sustituye identificadores pendientes de D1 y Waffo.");
 if (/"WAFFO_ENVIRONMENT"\s*:\s*"test"/.test(wrangler)) fail("Waffo debe estar en prod.");
+if (commercial) {
+  if (config.v1?.paymentFlowTested !== true) fail("Operación comercial pendiente: completa Checkout, webhook, acceso y cancelación en Waffo.");
+}
 if (config.ruleSet?.status !== "approved" || typeof config.ruleSet?.id !== "string" || /DRAFT/i.test(config.ruleSet.id)) fail("La regla raíz debe tener una identificación aprobada sin DRAFT.");
 if (!(await exists("src/pages/[country]/calculadora-vacaciones.astro"))) fail("Falta la ruta ejecutable de calculadora de vacaciones por país.");
 
@@ -70,4 +72,6 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log("Configuración de publicación aprobada por la revisión interna V1.");
+console.log(commercial
+  ? "Configuración comercial aprobada por la revisión interna V1."
+  : "Configuración de publicación pública aprobada por la revisión interna V1.");

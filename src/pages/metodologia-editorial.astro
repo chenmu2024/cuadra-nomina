@@ -21,8 +21,8 @@ const trustReady = Boolean(
   && releaseConfig.ruleSet.status === "approved"
   && !/DRAFT/i.test(releaseConfig.ruleSet.id),
 );
-const title = "Metodología editorial y responsable | CuadraNomina";
-const description = "Conoce quién publica CuadraNomina, cómo se verifican las reglas, las fuentes oficiales y el proceso para corregir y actualizar el contenido.";
+const title = "Metodología editorial y responsable | CuadraNómina";
+const description = "Conoce quién publica CuadraNómina, cómo se verifican las reglas, las fuentes oficiales y el proceso para corregir y actualizar el contenido.";
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "Metodología editorial", path: "/metodologia-editorial/" },
@@ -34,7 +34,7 @@ const schema = makeBreadcrumbSchema([
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Metodología editorial</span></nav>
       <p class="eyebrow">Transparencia y confianza</p>
       <h1>Cómo elaboramos y revisamos el contenido</h1>
-      <p class="lede">CuadraNomina separa las fuentes legales, las reglas de cálculo y la presentación de cada página para que los cambios puedan revisarse y probarse.</p>
+      <p class="lede">CuadraNómina separa las fuentes legales, las reglas de cálculo y la presentación de cada página para que los cambios puedan revisarse y probarse.</p>
       <span class="updated">Última actualización: 14 sep 2026</span>
     </div>
   </header>
@@ -43,7 +43,7 @@ const schema = makeBreadcrumbSchema([
     <div class="container prose">
       {!trustReady && <div class="notice draft"><p><strong>Página previa al lanzamiento.</strong> Permanece fuera del índice hasta completar la revisión interna y los datos de publicación.</p></div>}
 
-      <h2>Quién publica CuadraNomina</h2>
+      <h2>Quién publica CuadraNómina</h2>
       {legal.responsibleName
         ? <p><strong>{legal.responsibleName}</strong> es responsable de la publicación y mantenimiento de este sitio.</p>
         : <p>La identidad del responsable de la publicación está <strong>pendiente de completar</strong>. La configuración de lanzamiento impide publicar mientras falte este dato.</p>}

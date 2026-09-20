@@ -2,41 +2,44 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import releaseConfig from "../config/release.json";
 const legal = releaseConfig.legal;
-const legalReady = releaseConfig.legalReview.internalReviewed && releaseConfig.legalReview.privacyReviewed && legal.responsibleName && legal.responsibleAddress && legal.privacyEmail;
 const analyticsEnabled = releaseConfig.analytics.enabled;
-const title = "Privacidad | CuadraNomina";
-const description = legalReady ? "Aviso de privacidad de CuadraNomina." : "Borrador de información de privacidad para CuadraNomina.";
+const title = "Privacidad | CuadraNómina";
+const description = "Aviso de privacidad de CuadraNómina.";
 ---
 <BaseLayout {title} {description} canonicalPath="/privacidad/" noindex>
-  <header class="page-head"><div class="container narrow"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Privacidad</span></nav><p class="eyebrow">{legalReady ? "Información de privacidad" : "Documento previo al lanzamiento"}</p><h1>Aviso de privacidad</h1><p class="lede">Cómo se tratan los archivos locales y los datos técnicos necesarios para servir este sitio.</p></div></header>
+  <header class="page-head"><div class="container narrow"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Privacidad</span></nav><p class="eyebrow">Información de privacidad</p><h1>Aviso de privacidad</h1><p class="lede">Cómo se tratan los archivos locales y los datos técnicos necesarios para servir este sitio.</p></div></header>
   <section class="section compact"><div class="container prose">
-    {!legalReady && <div class="notice draft"><p><strong>Borrador no indexable.</strong> La revisión legal internacional debe completarse antes del lanzamiento público.</p></div>}
     <h2>Responsable</h2>
-    {legalReady ? <p><strong>{legal.responsibleName}</strong>, con domicilio en {legal.responsibleAddress}, es responsable del tratamiento descrito en este aviso. Contacto de privacidad: <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>.</p> : <p><strong>{legal.responsibleName}</strong> es el nombre proporcionado para el responsable del sitio, operado desde {legal.responsibleAddress}. Contacto de privacidad: <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. La revisión jurídica sigue pendiente.</p>}
-    <h2>Archivos y cálculos</h2>
+    <p><strong>{legal.responsibleName}</strong>, operado desde {legal.responsibleAddress}, es responsable del tratamiento descrito en este aviso. Contacto de privacidad: <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>.</p>
+    <h2>Qué datos se procesan</h2>
+    <p>El sitio procesa los datos técnicos mínimos para servir las páginas y, si eliges usar una cuenta, los datos necesarios para autenticarte, organizar empresas y conservar los registros que decidas guardar. Evita introducir datos personales innecesarios: utiliza referencias internas anónimas siempre que sea suficiente.</p>
+    <h2>Archivos XLSX y CSV</h2>
     <p>El validador lee archivos XLSX y CSV mediante las funciones del navegador. El archivo completo, sus celdas y los resultados por lote permanecen en la memoria de la pestaña y no se envían a la API. Al recargar la página o usar “Limpiar datos locales”, desaparecen.</p>
-    <h2>Cuenta e historial opcional</h2>
+    <h2>Cuenta e historial</h2>
     <p>La cuenta V1 permite guardar expresamente un cálculo individual. En ese caso se envían y almacenan la empresa seleccionada, el país, la herramienta, una referencia interna opcional, los datos introducidos, el resultado, la fecha y la versión de regla. No se guarda el archivo original. También pueden almacenarse referencias internas, país y fechas de aniversario para recordatorios.</p>
-    <p>El acceso con Google y la base de datos Cloudflare D1 están configurados en producción. Si decides entrar con Google, el proveedor gestiona la autenticación y la cuenta puede conservar los datos indicados arriba. Las compras de Profesional y Despacho se inician en la cuenta y se completan en la página alojada por Waffo Pancake. La cuenta envía a Waffo tu identificador interno, correo, plan elegido y referencia del pedido para iniciar el cobro; Waffo recibe directamente los datos de pago y facturación que introduzcas en su página. CuadraNomina no recibe el número completo de la tarjeta. Este tratamiento ha pasado una revisión interna; no constituye una certificación jurídica externa.</p>
-    <h2>Datos que no se necesitan</h2>
-    <p>No incluyas nombres, documentos nacionales de identidad, números fiscales o de seguridad social, dirección, teléfono ni información bancaria. Usa una referencia anónima siempre que sea suficiente.</p>
-    <h2>Finalidades y datos técnicos</h2>
-    <p>El sitio se sirve mediante Cloudflare. Las solicitudes web pueden generar datos técnicos, como dirección IP, fecha, ruta solicitada y agente de usuario, para entregar el contenido, mantener la seguridad y diagnosticar fallos. La configuración de producción debe confirmar los registros y plazos efectivos antes del lanzamiento.</p>
-    <h2>Analítica, cookies y formularios</h2>
+    <h2>Google OAuth</h2>
+    <p>Al continuar con Google, Google gestiona la autenticación. CuadraNómina recibe los datos de cuenta necesarios para crear y mantener la sesión, como el identificador, nombre y correo que Google proporciona según el permiso concedido.</p>
+    <h2>Cloudflare</h2>
+    <p>El sitio se sirve mediante Cloudflare. Las solicitudes web pueden generar datos técnicos, como dirección IP, fecha, ruta solicitada y agente de usuario, para entregar el contenido, mantener la seguridad y diagnosticar fallos.</p>
+    <h2>Waffo Pancake</h2>
+    <p>Las compras de Profesional y Despacho se inician en la cuenta y se completan en la página alojada por Waffo Pancake. La cuenta envía a Waffo tu identificador interno, correo, plan elegido y referencia del pedido para iniciar el cobro. Waffo recibe directamente los datos de pago y facturación que introduzcas en su página; CuadraNómina no recibe el número completo de la tarjeta.</p>
+    <h2>Analítica y cookies</h2>
     {analyticsEnabled
-      ? <p>La configuración de producción utiliza Cloudflare Zaraz para registrar eventos operativos anónimos y métricas de rendimiento. Solo se envían nombres de evento, formato de archivo, categorías generales de resultado y métricas esenciales de rendimiento web; no se envían salarios, fechas capturadas, referencias, nombres de archivo ni contenido de celdas. La revisión legal debe confirmar la configuración real, conservación, cookies y opciones aplicables antes del lanzamiento.</p>
-      : <p>No están activos la analítica ni los píxeles publicitarios. Existe una integración inactiva para eventos anónimos y métricas esenciales de rendimiento web; no transmite nada mientras permanezca desactivada. El acceso V1 con Google utiliza una cookie de sesión estrictamente necesaria al iniciar sesión. Antes de activar cualquier otra integración, esta página y la revisión legal deben confirmar proveedor, finalidad, conservación, cookies y opciones aplicables.</p>}
-    <h2>Conservación, exportación y eliminación</h2>
-    <p>La persona autenticada puede exportar su historial por empresa y eliminar los cálculos y recordatorios que haya creado. La política definitiva debe fijar plazos de conservación, tratamiento de respaldos, cierre de cuenta, obligaciones fiscales y conservación de eventos de seguridad.</p>
-    <h2>Opciones y derechos de privacidad</h2>
-    <p>{legalReady ? <>Puedes solicitar acceso, corrección o eliminación de tus datos y ejercer los demás derechos que correspondan en tu jurisdicción escribiendo a <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. Indica la solicitud, los datos relacionados y un medio para recibir respuesta; podrá solicitarse información suficiente para acreditar identidad y representación.</> : <>Aunque este aviso aún está pendiente de revisión legal, puedes enviar solicitudes de privacidad a <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. La identidad y el alcance de la solicitud deberán verificarse antes de atenderla.</>}</p>
+      ? <p>La configuración activa utiliza Cloudflare Zaraz para eventos anónimos y métricas de rendimiento. Solo se envían los eventos y dimensiones documentados; no se envían salarios, fechas capturadas, referencias, correos, nombres de archivo ni contenido de celdas.</p>
+      : <p>La analítica y los píxeles publicitarios están desactivados. La integración preparada no transmite eventos mientras permanezca desactivada. El acceso con Google usa una cookie de sesión estrictamente necesaria al iniciar sesión.</p>}
+    <h2>Conservación</h2>
+    <p>Los datos de cuenta y los registros que guardes se conservan mientras mantengas la cuenta o hasta que solicites su eliminación, salvo los respaldos técnicos temporales, la prevención de fraude o una obligación de conservación aplicable.</p>
+    <h2>Exportación y eliminación</h2>
+    <p>La persona autenticada puede exportar su historial por empresa y eliminar los cálculos y recordatorios que haya creado. También puede iniciar la eliminación de su cuenta desde el área privada, tras resolver las suscripciones y empresas compartidas indicadas en la interfaz.</p>
+    <h2>Derechos y contacto</h2>
+    <p>Puedes solicitar acceso, corrección o eliminación de tus datos y ejercer los demás derechos que correspondan en tu jurisdicción escribiendo a <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. Indica la solicitud, los datos relacionados y un medio para recibir respuesta; podrá solicitarse información suficiente para acreditar identidad y representación.</p>
+    <h2>Seguridad</h2>
+    <p>Se aplican controles de sesión, comprobaciones de acceso por empresa, límites de solicitudes y validación de entradas. Ninguna medida elimina por completo los riesgos de Internet; no envíes información de pago, documentos de identidad ni archivos con datos personales innecesarios.</p>
     <h2>Cambios a este aviso</h2>
-    <p>Los cambios se comunicarán mediante esta misma página, indicando la fecha de actualización. Antes de activar analítica, formularios, correo u otro tratamiento, se actualizará el aviso y se aplicarán las opciones o el consentimiento que correspondan.</p>
-    <h2>Marco legal pendiente de confirmar</h2>
-    <p>El marco aplicable depende del domicilio del responsable, la ubicación de las personas usuarias y la configuración real de los proveedores. Este borrador no atribuye una ley única a todo el público hispanohablante; debe revisarse para los mercados atendidos antes de publicarse.</p>
-    <h2>Pendientes previos a producción</h2>
-    <ul class="legal-list"><li>Confirmar durante la revisión legal si algún mercado atendido exige identificar también a la persona física o publicar una dirección postal completa.</li><li>Documentar la configuración real de Cloudflare, Google y Waffo Pancake.</li><li>Definir conservación, respaldos, cierre de cuenta, retiro de consentimiento y respuesta a incidentes.</li><li>Realizar una revisión legal para los países donde se ofrecerá el servicio y una revisión de red del flujo local.</li></ul>
-    <p><strong>Última actualización:</strong> 17 de septiembre de 2026.</p>
+    <p>Los cambios se comunicarán mediante esta misma página, indicando la fecha de actualización. Si cambia un tratamiento material, se actualizará este aviso y se aplicarán las opciones o el consentimiento que correspondan.</p>
+    <h2>Limitaciones conocidas</h2>
+    <p>Este aviso se ofrece para un sitio dirigido a personas usuarias de habla hispana. Los derechos concretos, los plazos de respuesta y las obligaciones de conservación pueden variar según la jurisdicción, el servicio utilizado y la naturaleza de la solicitud.</p>
+    <p><strong>Última actualización:</strong> 21 de septiembre de 2026.</p>
   </div></section>
 </BaseLayout>
 

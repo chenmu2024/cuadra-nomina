@@ -7,9 +7,9 @@
 | México | `MX-LFT-LSS-2026-09-2` | Factor IMSS, vacaciones y comparador | LFT arts. 76/80; LSS art. 27 | 1 año: 12 días; 36–40: 34 días; factor 1.0493 con datos mínimos | Variable/mixto, topes y proporcionalidad requieren revisión adicional | Aprobado internamente |
 | España | `ES-ET-2026-09-1` | `/es/calculadora-vacaciones/` | ET art. 38, BOE | 1 año: 30 días naturales | Convenio/contrato puede mejorar el mínimo | Aprobado internamente |
 | Colombia | `CO-CST-2026-09-1` | `/co/calculadora-vacaciones/` | CST art. 186, Gestor Normativo | 1 año: 15 días hábiles | No cubre fracciones, compensación ni sector público | Aprobado internamente |
-| Argentina | `AR-LCT-2026-09-1` | `/ar/calculadora-vacaciones/` | LCT art. 150, Argentina.gob.ar | 6 años: 21 días corridos | Antigüedad se determina al 31 de diciembre; convenios aparte | Aprobado internamente |
-| Perú | `PE-DL713-2026-09-1` | `/pe/calculadora-vacaciones/` | SUNAFIL/MTPE, régimen privado | 1 año: 30 días calendario | Jornada y récord vacacional no se verifican | Aprobado internamente |
-| Chile | `CL-CT-2026-09-1` | `/cl/calculadora-vacaciones/` | Código del Trabajo arts. 67–70, LeyChile | 1 año: 15 días hábiles; 13 años: 16 | No cubre zona austral ni años de empleadores anteriores | Aprobado internamente |
+| Argentina | `AR-LCT-2026-09-2` | `/ar/calculadora-vacaciones/` | LCT art. 150, Argentina.gob.ar | 6 años: 21 días corridos | Antigüedad al 31 de diciembre; convenios aparte | Aprobado internamente |
+| Perú | `PE-DL713-2026-09-1` | `/pe/calculadora-vacaciones/` | Guía oficial de descanso vacacional, régimen privado | 1 año: referencia de 30 días calendario | Jornada y récord vacacional no se verifican | Aprobado internamente |
+| Chile | `CL-CT-2026-09-2` | `/cl/calculadora-vacaciones/` | Código del Trabajo arts. 67–70, LeyChile | 1 año: 15 días hábiles; 13 años reconocidos: 16 | No cubre zona austral ni verifica antigüedad previa | Aprobado internamente |
 
 ## Contrato B2B mínimo
 

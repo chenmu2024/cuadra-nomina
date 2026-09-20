@@ -20,7 +20,7 @@ export const COUNTRIES: CountryGuide[] = [
     locale: "es-MX",
     payrollTerm: "nómina y recibo de nómina",
     summary: "Recursos para revisar nómina, CFDI, prestaciones y el componente fijo del salario base de cotización.",
-    focus: "La zona de México incluye las herramientas legales disponibles hoy en CuadraNomina. Sus reglas no se reutilizan en otros países.",
+    focus: "La zona de México incluye las herramientas legales disponibles hoy en CuadraNómina. Sus reglas no se reutilizan en otros países.",
     documentContext: "El recibo fiscal de nómina se emite como CFDI. La revisión del pago y la del salario registrado ante el IMSS son controles relacionados, pero no equivalentes: una coincidencia del neto no valida por sí sola el salario base de cotización.",
     reviewOrder: "Primero cruza periodo, persona y conceptos del CFDI; después revisa las prestaciones que alimentan el factor; por último separa cualquier componente variable antes de comparar con el SBC registrado.",
     checks: [
@@ -41,7 +41,7 @@ export const COUNTRIES: CountryGuide[] = [
     locale: "es-ES",
     payrollTerm: "nómina",
     summary: "Punto de partida para revisar nóminas, bases de cotización y diferencias entre periodos en España.",
-    focus: "La revisión debe distinguir devengos, deducciones, líquido y bases. CuadraNomina no calcula cotizaciones españolas en esta versión.",
+    focus: "La revisión debe distinguir devengos, deducciones, líquido y bases. CuadraNómina no calcula cotizaciones españolas en esta versión.",
     documentContext: "Una nómina española reúne importes devengados, deducciones y líquido, mientras las bases de cotización sirven para controles distintos del pago neto. Por eso conviene comparar cada bloque por separado y no limitarse a una sola cifra final.",
     reviewOrder: "Empieza por periodo, contrato y jornada; continúa con cada devengo y deducción; termina contrastando bases y cotización en la fuente oficial correspondiente al régimen de la persona trabajadora.",
     checks: [
@@ -103,7 +103,7 @@ export const COUNTRIES: CountryGuide[] = [
     locale: "es-PE",
     payrollTerm: "planilla de pagos",
     summary: "Punto de partida para revisar planillas, T-Registro, PLAME y diferencias de pago en Perú.",
-    focus: "La Planilla Electrónica reúne registros con obligaciones concretas. CuadraNomina no presenta T-Registro ni PLAME; solo ayuda a comparar archivos localmente.",
+    focus: "La Planilla Electrónica reúne registros con obligaciones concretas. CuadraNómina no presenta T-Registro ni PLAME; solo ayuda a comparar archivos localmente.",
     documentContext: "SUNAT separa la Planilla Electrónica en T-Registro, que contiene información laboral, y PLAME, que reúne información mensual de pagos, seguridad social y otros datos. Una diferencia puede provenir de cualquiera de esos dos niveles.",
     reviewOrder: "Comprueba primero la situación laboral en T-Registro; contrasta luego ingresos, descuentos y aportes del mes; finalmente revisa PLAME y el cronograma aplicable antes de rectificar.",
     checks: [

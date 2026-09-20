@@ -13,7 +13,7 @@ const socialSvg = `
   <circle cx="110" cy="650" r="260" fill="#eadfc8"/>
   <rect x="88" y="86" width="92" height="92" rx="22" fill="#173b2e"/>
   <text x="134" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="39" font-weight="700" fill="#ffffff">CN</text>
-  <text x="207" y="151" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#173b2e">CuadraNomina</text>
+  <text x="207" y="151" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#173b2e">CuadraNómina</text>
   <text x="88" y="315" font-family="Arial, sans-serif" font-size="70" font-weight="700" fill="#17251f">Compara nóminas</text>
   <text x="88" y="397" font-family="Arial, sans-serif" font-size="70" font-weight="700" fill="#17251f">sin mezclar países</text>
   <text x="92" y="482" font-family="Arial, sans-serif" font-size="32" fill="#4d5b55">Excel y CSV procesados en tu navegador.</text>

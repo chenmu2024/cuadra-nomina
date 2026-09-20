@@ -2,7 +2,7 @@
 
 La aplicación técnica puede compilarse y probarse y el sitio ya responde en el dominio público. V1 cubre simultáneamente los seis países fijados; la puerta interna exige evidencia verificable y no inventa firmas externas.
 
-Los campos de decisión se registran en `src/config/release.json`. `npm run release:check` falla mientras exista cualquier pendiente; `npm run deploy` ejecuta esa comprobación antes de subir archivos.
+Los campos de decisión se registran en `src/config/release.json`. `npm run public-release-check` protege la publicación pública; `npm run commercial-release-check` protege el cobro real. `npm run deploy` ejecuta solo la puerta pública antes de subir archivos.
 
 ## Revisión interna y contenido
 
@@ -38,7 +38,7 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 - [x] Confirmar el idioma español de la página de pago alojada; `WAFFO_CHECKOUT_SPANISH_VERIFIED` está en `true`.
 - [x] Registrar `https://cuadranomina.com/api/v1/billing/webhook` para los eventos de suscripción en producción.
 - [x] Configurar el retorno de ambos productos a `https://cuadranomina.com/cuenta/`.
-- [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor en modo de prueba.
+- [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor con una operación controlada. La evidencia se registra en `paymentFlowTested` solo después de completar el ciclo real.
 - [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
 - [ ] Confirmar que la tienda y el Checkout de Waffo mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
 - [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.
@@ -58,7 +58,7 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 ## Google Search
 
 - [x] Verificar el dominio en Search Console mediante DNS de Cloudflare.
-- [ ] Enviar `https://cuadranomina.com/sitemap-index.xml`.
+- [x] Enviar `https://cuadranomina.com/sitemap-index.xml` (confirmado por la persona operadora); observar la aceptación y cobertura sigue pendiente.
 - [ ] Inspeccionar las cinco páginas objetivo y confirmar el HTML renderizado.
 - [ ] Validar datos estructurados y Core Web Vitals.
 - [ ] No volver a declarar `SoftwareApplication` hasta disponer de una oferta real y reseñas auténticas que cumplan los requisitos de Google.

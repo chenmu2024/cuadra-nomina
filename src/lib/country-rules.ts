@@ -1,4 +1,5 @@
 import { getStatutoryVacationDays } from "./rules";
+import { getCompletedServiceYears } from "./dates";
 
 export type CountryCode = "mx" | "es" | "co" | "ar" | "pe" | "cl";
 
@@ -12,6 +13,22 @@ export interface CountryRulePack {
   sources: Array<{ title: string; url: string; article: string }>;
   limitations: string[];
   getVacationDays: (completedYears: number) => number | null;
+}
+
+export interface CountryVacationInput {
+  countryCode: CountryCode;
+  startDate: string;
+  referenceDate?: string;
+  vacationYear?: number;
+  previousEmployerYears?: number;
+}
+
+export interface CountryVacationResult {
+  completedYears: number;
+  vacationDays: number | null;
+  vacationUnit: CountryRulePack["vacationUnit"];
+  referenceDateUsed: string;
+  referenceDescription: string;
 }
 
 const validYears = (completedYears: number) => {
@@ -66,7 +83,7 @@ export const COUNTRY_RULE_PACKS: Record<CountryCode, CountryRulePack> = {
   ar: {
     code: "ar",
     name: "Argentina",
-    ruleSetId: "AR-LCT-2026-09-1",
+    ruleSetId: "AR-LCT-2026-09-2",
     vacationUnit: "días corridos",
     minimumDescription: "La Ley de Contrato de Trabajo aplica tramos de 14, 21, 28 y 35 días corridos.",
     sourceSummary: "Ley 20.744, artículo 150, texto actualizado en Argentina.gob.ar.",
@@ -87,9 +104,9 @@ export const COUNTRY_RULE_PACKS: Record<CountryCode, CountryRulePack> = {
     ruleSetId: "PE-DL713-2026-09-1",
     vacationUnit: "días calendario",
     minimumDescription: "La actividad privada reconoce 30 días calendario por cada año completo, sujeto al récord vacacional.",
-    sourceSummary: "SUNAFIL y MTPE: descanso vacacional de 30 días calendario en el régimen privado.",
-    sources: [{ title: "Decreto Legislativo 713", url: "https://www.mef.gob.pe/contenidos/tribu_fisc/jurisprude/acuer_sala/2005/acuerdo/35-2005.pdf", article: "Artículo 10" }],
-    limitations: ["No verifica jornada, récord vacacional, fraccionamiento ni regímenes laborales especiales."],
+    sourceSummary: "Guía oficial de descanso vacacional: 30 días calendario en el régimen privado, sujeto al récord vacacional.",
+    sources: [{ title: "Guía para el descanso vacacional", url: "https://cdn.www.gob.pe/uploads/document/file/2925494/guia_para_el_descanso_vacacional.pdf", article: "Récord vacacional" }],
+    limitations: ["La duración anual es una referencia. El derecho efectivo requiere comprobar la jornada, el récord vacacional, el fraccionamiento y el régimen aplicable."],
     getVacationDays: (completedYears) => {
       validYears(completedYears);
       return completedYears === 0 ? null : 30;
@@ -98,12 +115,12 @@ export const COUNTRY_RULE_PACKS: Record<CountryCode, CountryRulePack> = {
   cl: {
     code: "cl",
     name: "Chile",
-    ruleSetId: "CL-CT-2026-09-1",
+    ruleSetId: "CL-CT-2026-09-2",
     vacationUnit: "días hábiles",
     minimumDescription: "El Código del Trabajo fija 15 días hábiles tras más de un año de servicio.",
     sourceSummary: "Código del Trabajo, artículos 67 a 70, LeyChile (BCN).",
     sources: [{ title: "Código del Trabajo", url: "https://www.bcn.cl/leychile/navegar?idNorma=207436", article: "Artículos 67 a 70" }],
-    limitations: ["No aplica feriado progresivo de empleadores anteriores ni la zona austral de 20 días."],
+    limitations: ["Permite incorporar hasta 10 años anteriores reconocidos para el feriado progresivo. No aplica la zona austral de 20 días ni situaciones especiales."],
     getVacationDays: (completedYears) => {
       validYears(completedYears);
       if (completedYears === 0) return null;
@@ -114,4 +131,55 @@ export const COUNTRY_RULE_PACKS: Record<CountryCode, CountryRulePack> = {
 
 export function getCountryRulePack(code: CountryCode): CountryRulePack {
   return COUNTRY_RULE_PACKS[code];
+}
+
+function getRecognizedPreviousEmployerYears(value: number | undefined): number {
+  if (value == null) return 0;
+  if (!Number.isInteger(value) || value < 0 || value > 10) {
+    throw new Error("Los años anteriores reconocidos deben ser un entero entre 0 y 10.");
+  }
+  return value;
+}
+
+export function calculateArgentinaVacation(input: Pick<CountryVacationInput, "startDate" | "vacationYear">): CountryVacationResult {
+  if (!Number.isInteger(input.vacationYear) || input.vacationYear! < 1900 || input.vacationYear! > 2200) {
+    throw new Error("El año de vacaciones debe estar entre 1900 y 2200.");
+  }
+  const referenceDateUsed = `${input.vacationYear}-12-31`;
+  const completedYears = getCompletedServiceYears(input.startDate, referenceDateUsed);
+  const pack = getCountryRulePack("ar");
+  return {
+    completedYears,
+    vacationDays: pack.getVacationDays(completedYears),
+    vacationUnit: pack.vacationUnit,
+    referenceDateUsed,
+    referenceDescription: `Antigüedad calculada al 31 de diciembre de ${input.vacationYear}.`,
+  };
+}
+
+export function calculateCountryVacation(input: CountryVacationInput): CountryVacationResult {
+  if (input.countryCode === "ar") return calculateArgentinaVacation(input);
+  const pack = getCountryRulePack(input.countryCode);
+  if (!input.referenceDate) throw new Error("La fecha de consulta es obligatoria.");
+  const referenceDateUsed = input.referenceDate;
+  const completedYears = getCompletedServiceYears(input.startDate, referenceDateUsed);
+  const vacationDays = input.countryCode === "cl"
+    ? (() => {
+        const previousEmployerYears = getRecognizedPreviousEmployerYears(input.previousEmployerYears);
+        if (completedYears === 0) return null;
+        return 15 + Math.floor(Math.max(0, completedYears + previousEmployerYears - 10) / 3);
+      })()
+    : pack.getVacationDays(completedYears);
+
+  return {
+    completedYears,
+    vacationDays,
+    vacationUnit: pack.vacationUnit,
+    referenceDateUsed,
+    referenceDescription: input.countryCode === "pe"
+      ? "Duración anual de referencia; el derecho efectivo requiere validar jornada, récord vacacional y régimen aplicable."
+      : input.countryCode === "cl" && (input.previousEmployerYears || 0) > 0
+        ? `Incluye ${getRecognizedPreviousEmployerYears(input.previousEmployerYears)} año(s) anterior(es) reconocido(s).`
+        : "Antigüedad calculada a la fecha de consulta.",
+  };
 }

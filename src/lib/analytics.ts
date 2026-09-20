@@ -7,6 +7,12 @@ export type AnalyticsEventName =
   | "excel_validation_started"
   | "excel_validation_completed"
   | "export_clicked"
+  | "signup_clicked"
+  | "signup_completed"
+  | "plan_selected"
+  | "checkout_started"
+  | "subscription_activated"
+  | "subscription_canceled"
   | "source_link_clicked"
   | "web_vital";
 
@@ -17,6 +23,9 @@ type SafeAnalyticsProperties = Partial<{
   metric_id: string;
   metric_value: number;
   rating: "good" | "needs-improvement" | "poor";
+  country: "mx" | "es" | "co" | "ar" | "pe" | "cl";
+  tool: "factor-imss" | "vacaciones" | "excel-validator" | "payroll-compare";
+  plan: "profesional" | "despacho";
 }>;
 
 declare global {
@@ -28,7 +37,7 @@ declare global {
 }
 
 const enabled = releaseConfig.analytics.enabled && releaseConfig.analytics.provider === "cloudflare-zaraz";
-const allowedKeys = new Set(["format", "result_bucket", "metric", "metric_id", "metric_value", "rating"]);
+const allowedKeys = new Set(["format", "result_bucket", "metric", "metric_id", "metric_value", "rating", "country", "tool", "plan"]);
 
 export function trackEvent(name: AnalyticsEventName, properties: SafeAnalyticsProperties = {}): void {
   if (!enabled || typeof window === "undefined" || !window.zaraz?.track) return;

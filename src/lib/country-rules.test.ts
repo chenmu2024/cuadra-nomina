@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCountryRulePack } from "./country-rules";
+import { calculateArgentinaVacation, calculateCountryVacation, getCountryRulePack } from "./country-rules";
 import { getCompletedServiceYears } from "./dates";
 
 describe("reglas de vacaciones por país", () => {
@@ -38,6 +38,53 @@ describe("reglas de vacaciones por país", () => {
       const days = getCountryRulePack(code).getVacationDays(1);
       expect(Number.isInteger(days)).toBe(true);
     }
+  });
+
+  it("calcula Argentina exclusivamente al 31 de diciembre del año de vacaciones", () => {
+    const startDate = "2021-12-31";
+    expect(calculateCountryVacation({ countryCode: "ar", startDate, vacationYear: 2026 }))
+      .toMatchObject({ completedYears: 5, vacationDays: 14, referenceDateUsed: "2026-12-31" });
+    expect(calculateArgentinaVacation({ startDate, vacationYear: 2026 })).toMatchObject({ completedYears: 5, vacationDays: 14, referenceDateUsed: "2026-12-31" });
+    expect(calculateArgentinaVacation({ startDate, vacationYear: 2027 })).toMatchObject({ completedYears: 6, vacationDays: 21, referenceDateUsed: "2027-12-31" });
+    expect(calculateArgentinaVacation({ startDate: "2016-12-31", vacationYear: 2026 })).toMatchObject({ completedYears: 10, vacationDays: 21 });
+    expect(calculateArgentinaVacation({ startDate: "2015-12-31", vacationYear: 2026 })).toMatchObject({ completedYears: 11, vacationDays: 28 });
+    expect(calculateArgentinaVacation({ startDate: "2006-12-31", vacationYear: 2026 })).toMatchObject({ completedYears: 20, vacationDays: 28 });
+    expect(calculateArgentinaVacation({ startDate: "2005-12-31", vacationYear: 2026 })).toMatchObject({ completedYears: 21, vacationDays: 35 });
+    expect(() => calculateArgentinaVacation({ startDate, vacationYear: 1800 })).toThrow();
+  });
+
+  it("incorpora solo los años anteriores reconocibles de Chile al feriado progresivo", () => {
+    expect(calculateCountryVacation({
+      countryCode: "cl", startDate: "2025-01-01", referenceDate: "2026-01-01",
+    })).toMatchObject({ completedYears: 1, vacationDays: 15 });
+    expect(calculateCountryVacation({
+      countryCode: "cl", startDate: "2016-01-01", referenceDate: "2026-01-01",
+    })).toMatchObject({ completedYears: 10, vacationDays: 15 });
+    expect(calculateCountryVacation({
+      countryCode: "cl", startDate: "2013-01-01", referenceDate: "2026-01-01",
+    })).toMatchObject({ completedYears: 13, vacationDays: 16 });
+    expect(calculateCountryVacation({
+      countryCode: "cl", startDate: "2023-01-01", referenceDate: "2026-01-01", previousEmployerYears: 10,
+    })).toMatchObject({ completedYears: 3, vacationDays: 16 });
+    expect(calculateCountryVacation({
+      countryCode: "cl", startDate: "2025-01-01", referenceDate: "2026-01-01", previousEmployerYears: 10,
+    })).toMatchObject({ completedYears: 1, vacationDays: 15 });
+    expect(() => calculateCountryVacation({
+      countryCode: "cl", startDate: "2026-01-02", referenceDate: "2026-01-01", previousEmployerYears: -1,
+    })).toThrow();
+    expect(() => calculateCountryVacation({
+      countryCode: "cl", startDate: "2023-01-01", referenceDate: "2026-01-01", previousEmployerYears: 11,
+    })).toThrow();
+  });
+
+  it("trata Perú como referencia anual y no como validación de elegibilidad", () => {
+    expect(calculateCountryVacation({
+      countryCode: "pe", startDate: "2025-01-01", referenceDate: "2026-01-01",
+    })).toMatchObject({
+      vacationDays: 30,
+      vacationUnit: "días calendario",
+      referenceDescription: expect.stringContaining("referencia"),
+    });
   });
 });
 

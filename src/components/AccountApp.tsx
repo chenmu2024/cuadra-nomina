@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
 import { authClient } from "../lib/auth-client";
+import { trackEvent } from "../lib/analytics";
 import { toLocalIsoDate } from "../lib/dates";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
 
@@ -14,6 +15,7 @@ interface Company {
   name: string;
   slug: string;
   role: string;
+  defaultCountry: CountryCode;
 }
 
 interface BootstrapData {
@@ -81,6 +83,8 @@ export default function AccountApp() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [countryCode, setCountryCode] = useState<CountryCode>("mx");
+  const [reminderCountry, setReminderCountry] = useState<CountryCode>("mx");
+  const [newCompanyCountry, setNewCompanyCountry] = useState<CountryCode>("mx");
   const [toolCode, setToolCode] = useState<"factor-imss" | "vacaciones">("factor-imss");
 
   const refreshBootstrap = useCallback(async () => {
@@ -109,6 +113,12 @@ export default function AccountApp() {
   }, [refreshBootstrap]);
 
   useEffect(() => {
+    if (!bootstrap?.session || sessionStorage.getItem("cn-signup-intent") !== "1") return;
+    sessionStorage.removeItem("cn-signup-intent");
+    trackEvent("signup_completed");
+  }, [bootstrap?.session]);
+
+  useEffect(() => {
     if (!bootstrap?.session) return;
     refreshCompanyData(activeCompanyId).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
   }, [activeCompanyId, bootstrap?.session, refreshCompanyData]);
@@ -118,8 +128,16 @@ export default function AccountApp() {
     [activeCompanyId, bootstrap?.companies],
   );
 
+  useEffect(() => {
+    if (!activeCompany) return;
+    setCountryCode(activeCompany.defaultCountry);
+    setReminderCountry(activeCompany.defaultCountry);
+  }, [activeCompany]);
+
   async function signIn() {
     setMessage("");
+    sessionStorage.setItem("cn-signup-intent", "1");
+    trackEvent("signup_clicked");
     await authClient.signIn.social({ provider: "google", callbackURL: "/cuenta/" });
   }
 
@@ -140,11 +158,38 @@ export default function AccountApp() {
     try {
       const result = await authClient.organization.create({ name, slug: `${slugify(name)}-${Date.now().toString(36)}` });
       if (result.error) throw new Error(result.error.message || "No se pudo crear la empresa.");
+      if (!result.data?.id) throw new Error("No se recibió la empresa creada.");
+      await api(`/api/v1/organizations/${result.data.id}/default-country`, {
+        method: "PATCH",
+        body: JSON.stringify({ countryCode: newCompanyCountry }),
+      });
+      setActiveCompanyId(result.data.id);
       event.currentTarget.reset();
       await refreshBootstrap();
       setMessage("Empresa creada.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo crear la empresa.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateCompanyDefaultCountry(next: CountryCode) {
+    if (!activeCompanyId) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api(`/api/v1/organizations/${activeCompanyId}/default-country`, {
+        method: "PATCH",
+        body: JSON.stringify({ countryCode: next }),
+      });
+      setBootstrap((current) => current ? {
+        ...current,
+        companies: current.companies?.map((company) => company.organizationId === activeCompanyId ? { ...company, defaultCountry: next } : company),
+      } : current);
+      setMessage("País predeterminado actualizado.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo actualizar el país predeterminado.");
     } finally {
       setBusy(false);
     }
@@ -168,7 +213,9 @@ export default function AccountApp() {
         ? {
             ...common,
             startDate: String(form.get("startDate")),
-            calculationDate: String(form.get("calculationDate")),
+            calculationDate: countryCode === "ar" ? undefined : String(form.get("calculationDate")),
+            vacationYear: countryCode === "ar" ? Number(form.get("vacationYear")) : undefined,
+            previousEmployerYears: countryCode === "cl" ? Number(form.get("previousEmployerYears") || 0) : undefined,
           }
         : {
             ...common,
@@ -237,10 +284,12 @@ export default function AccountApp() {
     setBusy(true);
     setMessage("");
     try {
+      trackEvent("plan_selected", { plan });
       const result = await api<{ checkoutUrl: string }>("/api/v1/billing/checkout", {
         method: "POST",
         body: JSON.stringify({ plan }),
       });
+      trackEvent("checkout_started", { plan });
       window.location.assign(result.checkoutUrl);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo abrir el pago.");
@@ -314,16 +363,21 @@ export default function AccountApp() {
           <form className="inline-form" onSubmit={createCompany}>
             <label className="sr-only" htmlFor="company-name">Nombre de la empresa</label>
             <input id="company-name" name="companyName" maxLength={80} placeholder="Nueva empresa" required />
+            <label className="sr-only" htmlFor="company-country">País predeterminado</label>
+            <select id="company-country" value={newCompanyCountry} onChange={(event) => setNewCompanyCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select>
             <button className="button small" disabled={busy} type="submit">Agregar</button>
           </form>
         </div>
         {(bootstrap.companies?.length || 0) > 0 ? (
-          <label className="field account-company-select">
-            <span>Empresa activa</span>
-            <select value={activeCompanyId} onChange={(event) => setActiveCompanyId(event.target.value)}>
-              {bootstrap.companies?.map((company) => <option key={company.organizationId} value={company.organizationId}>{company.name}</option>)}
-            </select>
-          </label>
+          <>
+            <label className="field account-company-select">
+              <span>Empresa activa</span>
+              <select value={activeCompanyId} onChange={(event) => setActiveCompanyId(event.target.value)}>
+                {bootstrap.companies?.map((company) => <option key={company.organizationId} value={company.organizationId}>{company.name}</option>)}
+              </select>
+            </label>
+            {activeCompany?.role === "owner" && <label className="field account-company-select"><span>País predeterminado</span><select value={activeCompany.defaultCountry} disabled={busy} onChange={(event) => void updateCompanyDefaultCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select><small>Se aplica al abrir los cálculos y recordatorios de esta empresa; cada registro puede usar otro país.</small></label>}
+          </>
         ) : <p>Crea una empresa para organizar tus revisiones.</p>}
       </section>
 
@@ -333,12 +387,16 @@ export default function AccountApp() {
             <h3>Guardar cálculo</h3>
             <p>Elige el país y la herramienta. Los datos se vuelven a calcular en el servidor con la versión de regla correspondiente.</p>
             <form className="form-grid" onSubmit={saveCalculation}>
-              <label className="field"><span>País</span><select value={countryCode} onChange={(event) => { const next = event.target.value as CountryCode; setCountryCode(next); if (next !== "mx") setToolCode("vacaciones"); }}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+              <label className="field"><span>País</span><select value={countryCode} onChange={(event) => { const next = event.target.value as CountryCode; setCountryCode(next); setReminderCountry(next); if (next !== "mx") setToolCode("vacaciones"); }}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
               <label className="field"><span>Herramienta</span><select value={toolCode} onChange={(event) => setToolCode(event.target.value as "factor-imss" | "vacaciones")}><option value="vacaciones">Vacaciones</option>{countryCode === "mx" && <option value="factor-imss">Factor de Integración IMSS</option>}</select></label>
               <label className="field"><span>Referencia anónima</span><input name="employeeRef" maxLength={80} placeholder="EMP-001" /></label>
               {toolCode === "vacaciones" ? <>
                 <label className="field"><span>Fecha de ingreso</span><input name="startDate" type="date" required /></label>
-                <label className="field"><span>Fecha de consulta</span><input name="calculationDate" type="date" defaultValue={toLocalIsoDate()} required /></label>
+                {countryCode === "ar"
+                  ? <label className="field"><span>Año de vacaciones</span><input name="vacationYear" type="number" min="1900" max="2200" defaultValue={new Date().getFullYear()} required /><small>La antigüedad se calcula al 31 de diciembre de ese año.</small></label>
+                  : <label className="field"><span>Fecha de consulta</span><input name="calculationDate" type="date" defaultValue={toLocalIsoDate()} required /></label>}
+                {countryCode === "cl" && <label className="field"><span>Años anteriores reconocidos</span><input name="previousEmployerYears" type="number" min="0" max="10" defaultValue="0" required /><small>Hasta 10 años acreditados con empleadores anteriores.</small></label>}
+                {countryCode === "pe" && <p className="notice info">La referencia de 30 días no verifica jornada, récord vacacional ni regímenes especiales.</p>}
               </> : <>
                 <label className="field"><span>Año de servicio</span><input name="serviceYear" type="number" min="1" max="100" defaultValue="1" required /></label>
                 <label className="field"><span>Tipo de salario</span><select name="salaryType" defaultValue="fijo"><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
@@ -356,7 +414,7 @@ export default function AccountApp() {
             <h3>Recordatorio de aniversario</h3>
             <p>Usa solo una referencia interna anónima.</p>
             <form className="form-grid" onSubmit={addReminder}>
-              <label className="field"><span>País</span><select name="reminderCountry" defaultValue={countryCode}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+              <label className="field"><span>País</span><select name="reminderCountry" value={reminderCountry} onChange={(event) => setReminderCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
               <label className="field"><span>Referencia</span><input name="reminderRef" maxLength={80} placeholder="EMP-001" required /></label>
               <label className="field"><span>Fecha</span><input name="dueDate" type="date" required /></label>
               <button className="button" disabled={busy || limits.reminderLimit === 0} type="submit">Crear recordatorio</button>
@@ -397,7 +455,10 @@ export default function AccountApp() {
         <div className="plan-grid">
           {(["profesional", "despacho"] as const).map((code) => {
             const option = PLAN_LIMITS[code];
-            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p><button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy || plan === code} onClick={() => upgrade(code)}>{plan === code ? "Plan actual" : "Elegir plan"}</button></article>;
+            const value = code === "profesional"
+              ? "Historial, cálculos guardados, empresas, recordatorios, versión de regla y exportación por empresa."
+              : "Límites más altos para gestionar varias empresas o clientes, con historial, recordatorios, versión de regla y exportación por empresa.";
+            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p><button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy || plan === code} onClick={() => upgrade(code)}>{plan === code ? "Plan actual" : "Elegir plan"}</button></article>;
           })}
         </div>
         {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al verificar que los productos de Waffo Pancake coincidan con estos precios.</p>}

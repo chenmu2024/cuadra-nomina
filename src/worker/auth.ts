@@ -13,7 +13,7 @@ export function createAuth(env: Env, requestOrigin: string) {
   const baseURL = env.BETTER_AUTH_URL || requestOrigin;
 
   return betterAuth({
-    appName: "CuadraNomina",
+    appName: "CuadraNómina",
     database: env.DB,
     secret: env.BETTER_AUTH_SECRET || "local-configuration-missing-use-dev-vars",
     baseURL,

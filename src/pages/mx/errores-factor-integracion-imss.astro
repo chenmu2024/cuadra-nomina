@@ -16,7 +16,7 @@ const contentApproved = Boolean(
   && releaseConfig.ruleSet.status === "approved"
   && !/DRAFT/i.test(releaseConfig.ruleSet.id),
 );
-const title = "Errores al calcular el Factor de Integración IMSS | CuadraNomina";
+const title = "Errores al calcular el Factor de Integración IMSS | CuadraNómina";
 const description = "Revisa los errores frecuentes del Factor de Integración IMSS: antigüedad, vacaciones, prestaciones, redondeo, salarios variables y archivos Excel.";
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
@@ -70,7 +70,7 @@ const schema = makeBreadcrumbSchema([
       <p>La versión actual mantiene 365 como denominador explícito, incluso cuando la fecha de cálculo cae en 2024. Este criterio forma parte de la versión de reglas y sus casos dorados automatizados.</p>
 
       <h2>5. Redondear demasiado pronto</h2>
-      <p>Conserva el factor exacto, define cuántos decimales muestras y documenta con qué valor se estima el SBC fijo. CuadraNomina muestra cuatro decimales y calcula el importe visible con ese factor mostrado; otra política puede producir diferencias de centavos.</p>
+      <p>Conserva el factor exacto, define cuántos decimales muestras y documenta con qué valor se estima el SBC fijo. CuadraNómina muestra cuatro decimales y calcula el importe visible con ese factor mostrado; otra política puede producir diferencias de centavos.</p>
 
       <h2>6. Tratar salario variable o mixto como si fuera fijo</h2>
       <p>La fórmula de prestaciones fijas no resuelve por sí sola los componentes variables. El validador separa esos registros como <strong>REQUIERE_REVISION</strong> y no emite un SBC fijo como conclusión completa.</p>
