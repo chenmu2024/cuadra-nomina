@@ -1,5 +1,18 @@
 import releaseConfig from "../config/release.json" with { type: "json" };
 
+const vacationBands = [
+  { fromServiceYear: 1, toServiceYear: 1, days: 12 },
+  { fromServiceYear: 2, toServiceYear: 2, days: 14 },
+  { fromServiceYear: 3, toServiceYear: 3, days: 16 },
+  { fromServiceYear: 4, toServiceYear: 4, days: 18 },
+  { fromServiceYear: 5, toServiceYear: 5, days: 20 },
+  ...Array.from({ length: 19 }, (_, index) => ({
+    fromServiceYear: 6 + index * 5,
+    toServiceYear: Math.min(10 + index * 5, 100),
+    days: 22 + index * 2,
+  })),
+];
+
 export const RULE_SET = {
   id: releaseConfig.ruleSet.id,
   jurisdiction: "MX",
@@ -10,19 +23,7 @@ export const RULE_SET = {
   yearDaysDenominator: "365",
   defaultAguinaldoDays: "15",
   defaultVacationPremiumPct: "25",
-  vacationBands: [
-    { fromServiceYear: 1, toServiceYear: 1, days: 12 },
-    { fromServiceYear: 2, toServiceYear: 2, days: 14 },
-    { fromServiceYear: 3, toServiceYear: 3, days: 16 },
-    { fromServiceYear: 4, toServiceYear: 4, days: 18 },
-    { fromServiceYear: 5, toServiceYear: 5, days: 20 },
-    { fromServiceYear: 6, toServiceYear: 10, days: 22 },
-    { fromServiceYear: 11, toServiceYear: 15, days: 24 },
-    { fromServiceYear: 16, toServiceYear: 20, days: 26 },
-    { fromServiceYear: 21, toServiceYear: 25, days: 28 },
-    { fromServiceYear: 26, toServiceYear: 30, days: 30 },
-    { fromServiceYear: 31, toServiceYear: 35, days: 32 },
-  ],
+  vacationBands,
   sources: [
     {
       title: "Ley Federal del Trabajo, artículos 76, 80 y 87",
@@ -38,8 +39,8 @@ export const RULE_SET = {
 export type SalaryType = "fijo" | "variable" | "mixto";
 
 export function getStatutoryVacationDays(serviceYear: number): number {
-  if (!Number.isInteger(serviceYear) || serviceYear < 1 || serviceYear > 35) {
-    throw new Error("El año de servicio debe ser un entero entre 1 y 35.");
+  if (!Number.isInteger(serviceYear) || serviceYear < 1 || serviceYear > 100) {
+    throw new Error("El año de servicio debe ser un entero entre 1 y 100.");
   }
 
   const band = RULE_SET.vacationBands.find(

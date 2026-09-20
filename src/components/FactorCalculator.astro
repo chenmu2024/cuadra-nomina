@@ -14,7 +14,7 @@
         </div>
         <div class="field">
           <label for="anio-servicio">Año de servicio aplicable</label>
-          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="35" step="1" value="2" required />
+          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="100" step="1" value="2" required />
           <small>Confirma este dato si existe una situación especial.</small>
         </div>
         <div class="field">
@@ -179,7 +179,7 @@
     copyButton.addEventListener("click", async () => {
       if (!lastResult) return;
       const text = [
-        "Detalle de cálculo — Cuadra Nómina",
+        "Detalle de cálculo — CuadraNomina",
         `Año de servicio aplicable: ${serviceYear.value}`,
         `Salario diario: $${dailySalary.value}`,
         `Vacaciones mínimas/usadas: ${lastResult.statutoryVacationDays}/${lastResult.vacationDaysUsed}`,

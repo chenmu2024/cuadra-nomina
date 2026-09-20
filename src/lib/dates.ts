@@ -31,8 +31,8 @@ export function parseIsoDate(value: string): Date {
 export function inferServiceYear(startDate: string, calculationDate: string): number {
   const completedYears = getCompletedServiceYears(startDate, calculationDate);
   const serviceYear = completedYears + 1;
-  if (serviceYear > 35) {
-    throw new Error("La versión actual admite hasta el año de servicio 35.");
+  if (serviceYear > 100) {
+    throw new Error("La versión actual admite hasta el año de servicio 100.");
   }
   return serviceYear;
 }

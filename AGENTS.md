@@ -1,5 +1,11 @@
 # CuadraNomina project rules
 
+## Brand and canonical domain
+
+- The only public brand spelling is `CuadraNomina` (no space and no accent).
+- The canonical production domain is `https://cuadranomina.com/`.
+- Do not publish `Cuadra Nómina`, `CuadraNómina`, `LaboraFacil` or any other legacy spelling in website-authored content.
+
 ## Product audience
 
 - CuadraNomina is for Spanish-speaking users globally. It is not a Mexico-only website.

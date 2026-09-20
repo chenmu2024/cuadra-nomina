@@ -8,11 +8,12 @@ describe("tabla legal configurada", () => {
     [1, 12], [2, 14], [3, 16], [4, 18], [5, 20],
     [6, 22], [7, 22], [10, 22], [11, 24], [15, 24],
     [16, 26], [20, 26], [21, 28], [25, 28], [26, 30], [30, 30], [31, 32], [35, 32],
+    [36, 34], [40, 34], [41, 36], [45, 36], [46, 38], [50, 38], [100, 58],
   ])("año %i usa %i días", (year, days) => {
     expect(getStatutoryVacationDays(year)).toBe(days);
   });
 
-  it.each([0, -1, 1.5, 36])("rechaza el año %s", (year) => {
+  it.each([0, -1, 1.5, 101])("rechaza el año %s", (year) => {
     expect(() => getStatutoryVacationDays(year)).toThrow();
   });
 });
@@ -54,6 +55,12 @@ describe("cálculo de factor fijo", () => {
   it("advierte vacaciones contractuales inferiores", () => {
     const result = calculateFixedFactor({ serviceYear: 5, dailySalary: "250", contractualVacationDays: 12 });
     expect(result.warnings).toHaveLength(1);
+  });
+
+  it("mantiene el factor legal después de 35 años", () => {
+    const result = calculateFixedFactor({ serviceYear: 36, dailySalary: "250" });
+    expect(result.statutoryVacationDays).toBe(34);
+    expect(result.displayedFactor).toBe("1.0644");
   });
 });
 

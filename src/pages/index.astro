@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { COUNTRIES } from "../data/countries";
 import { PLAN_LIMITS } from "../lib/plans";
 
-const title = "Cuadra Nómina | Compara nóminas en Excel y revisa por país";
+const title = "CuadraNomina | Compara nóminas en Excel y revisa por país";
 const description = "Compara archivos de nómina localmente y consulta recursos de México, España, Colombia, Argentina, Perú y Chile sin mezclar sus reglas.";
 ---
 <BaseLayout {title} {description} canonicalPath="/">
@@ -18,7 +18,7 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
           <a class="button secondary" href="#paises">Elegir país</a>
         </div>
       </div>
-      <aside class="hero-card" aria-label="Qué hace Cuadra Nómina">
+      <aside class="hero-card" aria-label="Qué hace CuadraNomina">
         <p class="eyebrow">Una segunda revisión</p>
         <div class="metric"><strong>01</strong><span>Elige dos archivos y las columnas comparables</span></div>
         <div class="metric"><strong>02</strong><span>Procesa los datos dentro de tu navegador</span></div>
@@ -65,11 +65,21 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
   </section>
 
   <section class="section compact">
-    <div class="container band">
-      <p class="eyebrow">México: herramientas especializadas</p>
-      <h2>Factor de Integración IMSS y vacaciones</h2>
-      <p>La calculadora y el validador legal existente ahora viven dentro de la zona de México, con su alcance explícito y sin proyectar esas reglas al resto del sitio.</p>
-      <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/">Abrir herramientas de México →</a></div>
+    <div class="container">
+      <p class="eyebrow">Herramientas por país</p>
+      <h2>Una regla local para cada nómina</h2>
+      <p class="lede">Cada calculadora aplica únicamente la regla del país indicado y enlaza la fuente oficial que la respalda.</p>
+      <div class="country-grid">
+        {COUNTRIES.map((country) => (
+          <article class="card country-card">
+            <span class="country-code">{country.code.toLocaleUpperCase("es")}</span>
+            <h3>{country.name}</h3>
+            <p>{country.code === "mx" ? "Vacaciones y Factor de Integración IMSS." : "Vacaciones por antigüedad."}</p>
+            <a class="card-link" href={country.vacationToolPath}>Calcular vacaciones en {country.name} →</a>
+            {country.code === "mx" && <a class="card-link" href="/mx/factor-de-integracion-imss/">Calcular Factor IMSS →</a>}
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -77,7 +87,7 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
     <div class="container">
       <p class="eyebrow">Planes y precios</p>
       <h2>Compara gratis; guarda solo lo que necesites</h2>
-      <p class="lede">La comparación de archivos y los recursos por país son gratuitos. Los planes de pago amplían empresas, historial y recordatorios; los cálculos guardados actualmente pertenecen al módulo de México.</p>
+      <p class="lede">La comparación de archivos y los recursos por país son gratuitos. Los planes de pago amplían empresas, historial y recordatorios separados por país y versión de regla.</p>
       <div class="grid-3">
         {Object.values(PLAN_LIMITS).map((plan) => (
           <article class="card">

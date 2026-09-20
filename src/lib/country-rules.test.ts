@@ -21,12 +21,14 @@ describe("reglas de vacaciones por país", () => {
     expect(getCountryRulePack("ar").getVacationDays(21)).toBe(35);
     expect(getCountryRulePack("cl").getVacationDays(10)).toBe(15);
     expect(getCountryRulePack("cl").getVacationDays(13)).toBe(16);
+    expect(getCountryRulePack("mx").getVacationDays(36)).toBe(34);
+    expect(getCountryRulePack("mx").getVacationDays(50)).toBe(38);
   });
 
   it("rechaza antigüedad ambigua o fuera de alcance", () => {
     expect(() => getCountryRulePack("pe").getVacationDays(-1)).toThrow();
     expect(() => getCountryRulePack("es").getVacationDays(1.5)).toThrow();
-    expect(() => getCountryRulePack("co").getVacationDays(51)).toThrow();
+    expect(() => getCountryRulePack("co").getVacationDays(101)).toThrow();
   });
 
   it("calcula años completos sin cambiar por año bisiesto", () => {

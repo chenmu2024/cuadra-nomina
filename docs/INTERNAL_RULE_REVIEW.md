@@ -1,6 +1,6 @@
 # Revisión interna de reglas V1
 
-Método: AI-assisted internal review. Fecha: 17 de septiembre de 2026. Esta revisión comprueba trazabilidad entre fuente oficial, implementación, UI y pruebas; no es certificación legal, fiscal ni contable externa.
+Método: AI-assisted internal review. Fecha: 20 de septiembre de 2026. Esta revisión comprueba trazabilidad entre fuente oficial, implementación, UI y pruebas; no es certificación legal, fiscal ni contable externa.
 
 ## Criterios de aprobación
 
@@ -13,7 +13,7 @@ Método: AI-assisted internal review. Fecha: 17 de septiembre de 2026. Esta revi
 
 ## Resultado por módulo
 
-- México: factor de integración IMSS y vacaciones auditados; `MX-LFT-LSS-2026-09-1`.
+- México: factor de integración IMSS y vacaciones auditados hasta el año de servicio 100; `MX-LFT-LSS-2026-09-2`.
 - España: mínimo de 30 días naturales por año; `ES-ET-2026-09-1`.
 - Colombia: 15 días hábiles por año; `CO-CST-2026-09-1`.
 - Argentina: tramos 14/21/28/35 según antigüedad; `AR-LCT-2026-09-1`.

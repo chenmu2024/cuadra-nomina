@@ -1,8 +1,9 @@
 import { toCsv } from "../lib/csv";
-import { parseIsoDate } from "../lib/dates";
+import { getCompletedServiceYears, parseIsoDate } from "../lib/dates";
 import { calculateFixedFactor } from "../lib/factor";
+import { getCountryRulePack, type CountryCode } from "../lib/country-rules";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
-import { RULE_SET, type SalaryType } from "../lib/rules";
+import type { SalaryType } from "../lib/rules";
 import { createAuth, isAuthConfigured } from "./auth";
 import {
   BillingConflictError,
@@ -43,6 +44,32 @@ interface CalculationRunRow {
   vacationDays: number;
   displayedFactor: string;
   estimatedFixedSbc: string | null;
+  resultStatus: string;
+  ruleSetId: string;
+  calculatedAt: string;
+  createdAt: string;
+}
+
+interface CountryCalculationRunRow {
+  id: string;
+  organizationId: string;
+  employeeRef: string | null;
+  countryCode: CountryCode;
+  toolCode: "vacaciones";
+  inputJson: string;
+  resultJson: string;
+  ruleSetId: string;
+  calculatedAt: string;
+  createdAt: string;
+}
+
+interface AccountRun {
+  id: string;
+  employeeRef: string | null;
+  countryCode: CountryCode;
+  toolCode: "factor-imss" | "vacaciones";
+  serviceYear: number | null;
+  resultSummary: string;
   resultStatus: string;
   ruleSetId: string;
   calculatedAt: string;
@@ -161,9 +188,10 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
     getUserPlan(env, session.user.id),
     env.DB.prepare(
       `SELECT
-        (SELECT COUNT(*) FROM calculationRun WHERE createdBy = ?) AS savedRuns,
+        ((SELECT COUNT(*) FROM calculationRun WHERE createdBy = ?)
+          + (SELECT COUNT(*) FROM countryCalculationRun WHERE createdBy = ?)) AS savedRuns,
         (SELECT COUNT(*) FROM anniversaryReminder WHERE createdBy = ?) AS reminders`,
-    ).bind(session.user.id, session.user.id).first<{ savedRuns: number; reminders: number }>(),
+    ).bind(session.user.id, session.user.id, session.user.id).first<{ savedRuns: number; reminders: number }>(),
   ]);
 
   return json({
@@ -180,17 +208,59 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
   });
 }
 
-async function listRuns(request: Request, env: Env, userId: string) {
-  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
-  await requireMembership(env, userId, organizationId);
-  const runs = await env.DB.prepare(
+async function getRunsForOrganization(env: Env, organizationId: string): Promise<AccountRun[]> {
+  const [legacy, countryRuns] = await Promise.all([
+    env.DB.prepare(
     `SELECT id, organizationId, employeeRef, serviceYear, salaryType, dailySalary,
       aguinaldoDays, vacationPremiumPct, vacationDays, displayedFactor,
       estimatedFixedSbc, resultStatus, ruleSetId, calculatedAt, createdAt
      FROM calculationRun WHERE organizationId = ?
      ORDER BY createdAt DESC LIMIT 100`,
-  ).bind(organizationId).all<CalculationRunRow>();
-  return json({ runs: runs.results });
+    ).bind(organizationId).all<CalculationRunRow>(),
+    env.DB.prepare(
+      `SELECT id, organizationId, employeeRef, countryCode, toolCode, inputJson,
+        resultJson, ruleSetId, calculatedAt, createdAt
+       FROM countryCalculationRun WHERE organizationId = ?
+       ORDER BY createdAt DESC LIMIT 100`,
+    ).bind(organizationId).all<CountryCalculationRunRow>(),
+  ]);
+  const normalizedLegacy: AccountRun[] = legacy.results.map((run) => ({
+    id: run.id,
+    employeeRef: run.employeeRef,
+    countryCode: "mx",
+    toolCode: "factor-imss",
+    serviceYear: run.serviceYear,
+    resultSummary: run.estimatedFixedSbc ? `Factor ${run.displayedFactor} · SBC ${run.estimatedFixedSbc}` : `Factor ${run.displayedFactor}`,
+    resultStatus: run.resultStatus,
+    ruleSetId: run.ruleSetId,
+    calculatedAt: run.calculatedAt,
+    createdAt: run.createdAt,
+  }));
+  const normalizedCountry: AccountRun[] = countryRuns.results.map((run) => {
+    const input = JSON.parse(run.inputJson) as { completedYears?: number };
+    const result = JSON.parse(run.resultJson) as { vacationDays?: number | null; vacationUnit?: string };
+    return {
+      id: run.id,
+      employeeRef: run.employeeRef,
+      countryCode: run.countryCode,
+      toolCode: run.toolCode,
+      serviceYear: typeof input.completedYears === "number" ? input.completedYears : null,
+      resultSummary: result.vacationDays == null ? "Aún no corresponde el mínimo anual" : `${result.vacationDays} ${result.vacationUnit || "días"}`,
+      resultStatus: "CALCULADO",
+      ruleSetId: run.ruleSetId,
+      calculatedAt: run.calculatedAt,
+      createdAt: run.createdAt,
+    };
+  });
+  return [...normalizedLegacy, ...normalizedCountry]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 100);
+}
+
+async function listRuns(request: Request, env: Env, userId: string) {
+  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  return json({ runs: await getRunsForOrganization(env, organizationId) });
 }
 
 async function saveRun(request: Request, env: Env, userId: string) {
@@ -202,12 +272,47 @@ async function saveRun(request: Request, env: Env, userId: string) {
   const limits = PLAN_LIMITS[plan];
   if (limits.savedRunLimit === 0) return json({ error: "paid_plan_required" }, 402);
   const usage = await env.DB.prepare(
-    "SELECT COUNT(*) AS count FROM calculationRun WHERE createdBy = ?",
-  ).bind(userId).first<{ count: number }>();
+    `SELECT ((SELECT COUNT(*) FROM calculationRun WHERE createdBy = ?)
+      + (SELECT COUNT(*) FROM countryCalculationRun WHERE createdBy = ?)) AS count`,
+  ).bind(userId, userId).first<{ count: number }>();
   if (Number(usage?.count || 0) >= limits.savedRunLimit) {
     return json({ error: "saved_run_limit_reached", limit: limits.savedRunLimit }, 409);
   }
 
+  const toolCode = readText(body.toolCode, "La herramienta", 32, false) || "factor-imss";
+  if (toolCode === "vacaciones") {
+    const countryCode = readText(body.countryCode, "El país", 2) as CountryCode;
+    if (!("mx es co ar pe cl".split(" ") as CountryCode[]).includes(countryCode)) {
+      throw new ApiError(400, "El país no está permitido.");
+    }
+    const startDate = readDate(body.startDate, "La fecha de ingreso");
+    const calculationDate = readDate(body.calculationDate, "La fecha de consulta");
+    const pack = getCountryRulePack(countryCode);
+    let completedYears: number;
+    let vacationDays: number | null;
+    try {
+      completedYears = getCompletedServiceYears(startDate, calculationDate);
+      vacationDays = pack.getVacationDays(completedYears);
+    } catch (error) {
+      throw new ApiError(400, error instanceof Error ? error.message : "No se pudo calcular la referencia de vacaciones.");
+    }
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const employeeRef = readText(body.employeeRef, "La referencia", 80, false) || null;
+    const input = JSON.stringify({ startDate, calculationDate, completedYears });
+    const result = { vacationDays, vacationUnit: pack.vacationUnit };
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO countryCalculationRun
+          (id, organizationId, createdBy, employeeRef, countryCode, toolCode, inputJson,
+           resultJson, ruleSetId, calculatedAt, createdAt)
+         VALUES (?, ?, ?, ?, ?, 'vacaciones', ?, ?, ?, ?, ?)`,
+      ).bind(id, organizationId, userId, employeeRef, countryCode, input, JSON.stringify(result), pack.ruleSetId, now, now),
+      auditStatement(env, userId, organizationId, "calculation.saved", "countryCalculationRun", id),
+    ]);
+    return json({ id, result: { ...result, completedYears, ruleSetId: pack.ruleSetId } }, 201);
+  }
+  if (toolCode !== "factor-imss") throw new ApiError(400, "La herramienta no está permitida.");
   const salaryType = readText(body.salaryType, "El tipo de salario", 16) as SalaryType;
   if (!(["fijo", "variable", "mixto"] as const).includes(salaryType)) {
     throw new ApiError(400, "El tipo de salario no está permitido.");
@@ -257,6 +362,7 @@ async function deleteRun(request: Request, env: Env, userId: string, id: string)
   await requireMembership(env, userId, organizationId);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM calculationRun WHERE id = ? AND organizationId = ?").bind(id, organizationId),
+    env.DB.prepare("DELETE FROM countryCalculationRun WHERE id = ? AND organizationId = ?").bind(id, organizationId),
     auditStatement(env, userId, organizationId, "calculation.deleted", "calculationRun", id),
   ]);
   return json({ success: true });
@@ -266,7 +372,7 @@ async function listReminders(request: Request, env: Env, userId: string) {
   const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
   const reminders = await env.DB.prepare(
-    `SELECT id, employeeRef, dueDate, status, ruleSetId, createdAt, updatedAt
+    `SELECT id, employeeRef, dueDate, status, countryCode, ruleSetId, createdAt, updatedAt
      FROM anniversaryReminder WHERE organizationId = ?
      ORDER BY status ASC, dueDate ASC LIMIT 200`,
   ).bind(organizationId).all();
@@ -288,16 +394,21 @@ async function saveReminder(request: Request, env: Env, userId: string) {
   }
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
+  const countryCode = readText(body.countryCode, "El país", 2) as CountryCode;
+  if (!("mx es co ar pe cl".split(" ") as CountryCode[]).includes(countryCode)) {
+    throw new ApiError(400, "El país no está permitido.");
+  }
+  const ruleSetId = getCountryRulePack(countryCode).ruleSetId;
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO anniversaryReminder
-        (id, organizationId, createdBy, employeeRef, dueDate, status, ruleSetId, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+        (id, organizationId, createdBy, employeeRef, dueDate, status, ruleSetId, createdAt, updatedAt, countryCode)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)`,
     ).bind(
       id, organizationId, userId,
       readText(body.employeeRef, "La referencia", 80),
       readDate(body.dueDate, "La fecha de aniversario"),
-      RULE_SET.id, now, now,
+      ruleSetId, now, now, countryCode,
     ),
     auditStatement(env, userId, organizationId, "reminder.created", "anniversaryReminder", id),
   ]);
@@ -320,25 +431,16 @@ async function completeReminder(request: Request, env: Env, userId: string, id: 
 async function exportRuns(request: Request, env: Env, userId: string) {
   const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
-  const result = await env.DB.prepare(
-    `SELECT employeeRef, serviceYear, salaryType, dailySalary, aguinaldoDays,
-      vacationPremiumPct, vacationDays, displayedFactor, estimatedFixedSbc,
-      resultStatus, ruleSetId, calculatedAt
-     FROM calculationRun WHERE organizationId = ? ORDER BY createdAt DESC`,
-  ).bind(organizationId).all<Omit<CalculationRunRow, "id" | "organizationId" | "createdAt">>();
+  const result = await getRunsForOrganization(env, organizationId);
   const rows = [
-    ["empleado_ref", "anio_servicio", "tipo_salario", "salario_diario", "dias_aguinaldo", "prima_vacacional_pct", "dias_vacaciones", "factor", "sbc_fijo", "estado", "regla", "fecha_calculo"],
-    ...result.results.map((row) => [
-      row.employeeRef, row.serviceYear, row.salaryType, row.dailySalary, row.aguinaldoDays,
-      row.vacationPremiumPct, row.vacationDays, row.displayedFactor, row.estimatedFixedSbc,
-      row.resultStatus, row.ruleSetId, row.calculatedAt,
-    ]),
+    ["referencia", "pais", "herramienta", "antiguedad", "resultado", "estado", "regla", "fecha_calculo"],
+    ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),
   ];
   await auditStatement(env, userId, organizationId, "calculations.exported", "organization", organizationId).run();
   return new Response(`\uFEFF${toCsv(rows)}`, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": "attachment; filename=historial-factor-imss.csv",
+      "content-disposition": "attachment; filename=historial-cuadranomina.csv",
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
     },
@@ -348,6 +450,7 @@ async function exportRuns(request: Request, env: Env, userId: string) {
 async function deleteMyProductData(env: Env, userId: string) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM calculationRun WHERE createdBy = ?").bind(userId),
+    env.DB.prepare("DELETE FROM countryCalculationRun WHERE createdBy = ?").bind(userId),
     env.DB.prepare("DELETE FROM anniversaryReminder WHERE createdBy = ?").bind(userId),
     env.DB.prepare("DELETE FROM auditEvent WHERE userId = ?").bind(userId),
   ]);

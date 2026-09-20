@@ -1,4 +1,4 @@
-# Cuadra Nómina
+# CuadraNomina
 
 Sitio en español para comparar archivos de nómina y consultar recursos separados por país. El contenido SEO se genera como HTML estático con Astro; las herramientas de Excel son islas React que se ejecutan en el navegador y la cuenta V1 usa Cloudflare Workers.
 

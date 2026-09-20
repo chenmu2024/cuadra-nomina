@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
 import { authClient } from "../lib/auth-client";
+import { toLocalIsoDate } from "../lib/dates";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
+
+const COUNTRY_OPTIONS = [
+  ["mx", "México"], ["es", "España"], ["co", "Colombia"],
+  ["ar", "Argentina"], ["pe", "Perú"], ["cl", "Chile"],
+] as const;
+type CountryCode = (typeof COUNTRY_OPTIONS)[number][0];
 
 interface Company {
   organizationId: string;
@@ -22,10 +29,10 @@ interface BootstrapData {
 interface Run {
   id: string;
   employeeRef: string | null;
-  serviceYear: number;
-  salaryType: string;
-  displayedFactor: string;
-  estimatedFixedSbc: string | null;
+  serviceYear: number | null;
+  countryCode: CountryCode;
+  toolCode: "factor-imss" | "vacaciones";
+  resultSummary: string;
   resultStatus: string;
   ruleSetId: string;
   calculatedAt: string;
@@ -36,6 +43,7 @@ interface Reminder {
   employeeRef: string;
   dueDate: string;
   status: string;
+  countryCode: CountryCode;
   ruleSetId: string;
 }
 
@@ -72,6 +80,8 @@ export default function AccountApp() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [countryCode, setCountryCode] = useState<CountryCode>("mx");
+  const [toolCode, setToolCode] = useState<"factor-imss" | "vacaciones">("factor-imss");
 
   const refreshBootstrap = useCallback(async () => {
     const data = await api<BootstrapData>("/api/v1/bootstrap");
@@ -148,18 +158,30 @@ export default function AccountApp() {
     setBusy(true);
     setMessage("");
     try {
+      const common = {
+        organizationId: activeCompanyId,
+        employeeRef: String(form.get("employeeRef") || ""),
+        countryCode,
+        toolCode,
+      };
+      const payload = toolCode === "vacaciones"
+        ? {
+            ...common,
+            startDate: String(form.get("startDate")),
+            calculationDate: String(form.get("calculationDate")),
+          }
+        : {
+            ...common,
+            serviceYear: Number(form.get("serviceYear")),
+            salaryType: String(form.get("salaryType")),
+            dailySalary: String(form.get("dailySalary")),
+            aguinaldoDays: String(form.get("aguinaldoDays")),
+            vacationPremiumPct: String(form.get("vacationPremiumPct")),
+            contractualVacationDays: form.get("vacationDays") ? Number(form.get("vacationDays")) : null,
+          };
       await api("/api/v1/runs", {
         method: "POST",
-        body: JSON.stringify({
-          organizationId: activeCompanyId,
-          employeeRef: String(form.get("employeeRef") || ""),
-          serviceYear: Number(form.get("serviceYear")),
-          salaryType: String(form.get("salaryType")),
-          dailySalary: String(form.get("dailySalary")),
-          aguinaldoDays: String(form.get("aguinaldoDays")),
-          vacationPremiumPct: String(form.get("vacationPremiumPct")),
-          contractualVacationDays: form.get("vacationDays") ? Number(form.get("vacationDays")) : null,
-        }),
+        body: JSON.stringify(payload),
       });
       formElement.reset();
       await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
@@ -185,6 +207,7 @@ export default function AccountApp() {
           organizationId: activeCompanyId,
           employeeRef: String(form.get("reminderRef")),
           dueDate: String(form.get("dueDate")),
+          countryCode: String(form.get("reminderCountry")),
         }),
       });
       formElement.reset();
@@ -308,15 +331,22 @@ export default function AccountApp() {
         <div className="account-columns">
           <section className="account-card">
             <h3>Guardar cálculo</h3>
-            <p>Los datos se vuelven a calcular en el servidor; nunca se acepta un factor enviado por el navegador.</p>
+            <p>Elige el país y la herramienta. Los datos se vuelven a calcular en el servidor con la versión de regla correspondiente.</p>
             <form className="form-grid" onSubmit={saveCalculation}>
+              <label className="field"><span>País</span><select value={countryCode} onChange={(event) => { const next = event.target.value as CountryCode; setCountryCode(next); if (next !== "mx") setToolCode("vacaciones"); }}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+              <label className="field"><span>Herramienta</span><select value={toolCode} onChange={(event) => setToolCode(event.target.value as "factor-imss" | "vacaciones")}><option value="vacaciones">Vacaciones</option>{countryCode === "mx" && <option value="factor-imss">Factor de Integración IMSS</option>}</select></label>
               <label className="field"><span>Referencia anónima</span><input name="employeeRef" maxLength={80} placeholder="EMP-001" /></label>
-              <label className="field"><span>Año de servicio</span><input name="serviceYear" type="number" min="1" max="100" defaultValue="1" required /></label>
-              <label className="field"><span>Tipo de salario</span><select name="salaryType" defaultValue="fijo"><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
-              <label className="field"><span>Salario diario</span><input name="dailySalary" inputMode="decimal" defaultValue="250.00" required /></label>
-              <label className="field"><span>Aguinaldo</span><input name="aguinaldoDays" inputMode="decimal" defaultValue="15" required /></label>
-              <label className="field"><span>Prima vacacional (%)</span><input name="vacationPremiumPct" inputMode="decimal" defaultValue="25" required /></label>
-              <label className="field"><span>Vacaciones contractuales</span><input name="vacationDays" type="number" min="0" max="365" placeholder="Usar mínimo" /></label>
+              {toolCode === "vacaciones" ? <>
+                <label className="field"><span>Fecha de ingreso</span><input name="startDate" type="date" required /></label>
+                <label className="field"><span>Fecha de consulta</span><input name="calculationDate" type="date" defaultValue={toLocalIsoDate()} required /></label>
+              </> : <>
+                <label className="field"><span>Año de servicio</span><input name="serviceYear" type="number" min="1" max="100" defaultValue="1" required /></label>
+                <label className="field"><span>Tipo de salario</span><select name="salaryType" defaultValue="fijo"><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
+                <label className="field"><span>Salario diario</span><input name="dailySalary" inputMode="decimal" defaultValue="250.00" required /></label>
+                <label className="field"><span>Aguinaldo</span><input name="aguinaldoDays" inputMode="decimal" defaultValue="15" required /></label>
+                <label className="field"><span>Prima vacacional (%)</span><input name="vacationPremiumPct" inputMode="decimal" defaultValue="25" required /></label>
+                <label className="field"><span>Vacaciones contractuales</span><input name="vacationDays" type="number" min="0" max="365" placeholder="Usar mínimo" /></label>
+              </>}
               <button className="button" disabled={busy || limits.savedRunLimit === 0} type="submit">Guardar cálculo</button>
             </form>
             {limits.savedRunLimit === 0 && <p className="account-lock">El historial en la nube requiere Profesional o Despacho.</p>}
@@ -326,6 +356,7 @@ export default function AccountApp() {
             <h3>Recordatorio de aniversario</h3>
             <p>Usa solo una referencia interna anónima.</p>
             <form className="form-grid" onSubmit={addReminder}>
+              <label className="field"><span>País</span><select name="reminderCountry" defaultValue={countryCode}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
               <label className="field"><span>Referencia</span><input name="reminderRef" maxLength={80} placeholder="EMP-001" required /></label>
               <label className="field"><span>Fecha</span><input name="dueDate" type="date" required /></label>
               <button className="button" disabled={busy || limits.reminderLimit === 0} type="submit">Crear recordatorio</button>
@@ -334,7 +365,7 @@ export default function AccountApp() {
             <div className="account-list">
               {reminders.map((reminder) => (
                 <div className="account-list-row" key={reminder.id}>
-                  <div><strong>{reminder.employeeRef}</strong><span>{reminder.dueDate} · {reminder.status === "pending" ? "Pendiente" : reminder.status === "completed" ? "Completado" : "Estado desconocido"}</span></div>
+                  <div><strong>{reminder.employeeRef}</strong><span>{reminder.countryCode.toUpperCase()} · {reminder.dueDate} · {reminder.status === "pending" ? "Pendiente" : reminder.status === "completed" ? "Completado" : "Estado desconocido"}</span></div>
                   {reminder.status === "pending" && <button type="button" disabled={busy} onClick={() => completeReminder(reminder.id)}>Completar</button>}
                 </div>
               ))}
@@ -351,9 +382,9 @@ export default function AccountApp() {
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Referencia</th><th>Año</th><th>Factor</th><th>SBC fijo</th><th>Estado</th><th>Regla</th></tr></thead>
+            <thead><tr><th>Referencia</th><th>País</th><th>Herramienta</th><th>Antigüedad</th><th>Resultado</th><th>Regla</th></tr></thead>
             <tbody>
-              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.serviceYear}</td><td>{run.displayedFactor}</td><td>{run.estimatedFixedSbc || "—"}</td><td>{run.resultStatus}</td><td>{run.ruleSetId}</td></tr>)}
+              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td></tr>)}
               {runs.length === 0 && <tr><td colSpan={6}>No hay cálculos guardados para esta empresa.</td></tr>}
             </tbody>
           </table>
@@ -362,7 +393,7 @@ export default function AccountApp() {
 
       <section className="account-card">
         <h3>Planes y precios</h3>
-        <p>La comparación universal es gratuita. Los cálculos guardados y recordatorios actuales corresponden al módulo de México.</p>
+        <p>La comparación universal es gratuita. Los planes de pago guardan cálculos y recordatorios separados por país y versión de regla.</p>
         <div className="plan-grid">
           {(["profesional", "despacho"] as const).map((code) => {
             const option = PLAN_LIMITS[code];

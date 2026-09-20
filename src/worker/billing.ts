@@ -101,15 +101,15 @@ export async function createCheckout(
     // Waffo documents "es" for neutral Spanish; the published SDK type still lists only regional variants.
     language: "es" as CashierLanguage,
     metadata: { plan },
-    orderMerchantExternalId: `lf-${crypto.randomUUID()}`,
+    orderMerchantExternalId: `cn-${crypto.randomUUID()}`,
   });
   return result.checkoutUrl;
 }
 
 function planFromEvent(event: WebhookEvent<WebhookEventData>): Exclude<PlanCode, "gratis"> | null {
   if (event.eventType === WebhookEventType.SubscriptionPlanChanged) {
-    if (event.data.productName === "CuadraNómina Profesional") return "profesional";
-    if (event.data.productName === "CuadraNómina Despacho") return "despacho";
+    if (["CuadraNomina Profesional", "CuadraNómina Profesional"].includes(event.data.productName)) return "profesional";
+    if (["CuadraNomina Despacho", "CuadraNómina Despacho"].includes(event.data.productName)) return "despacho";
     return null;
   }
   const plan = event.data.orderMetadata?.plan;

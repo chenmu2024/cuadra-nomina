@@ -2,10 +2,10 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import releaseConfig from "../config/release.json";
 const legal = releaseConfig.legal;
-const legalReady = legal.reviewed && legal.responsibleName && legal.responsibleAddress && legal.privacyEmail;
+const legalReady = releaseConfig.legalReview.internalReviewed && releaseConfig.legalReview.privacyReviewed && legal.responsibleName && legal.responsibleAddress && legal.privacyEmail;
 const analyticsEnabled = releaseConfig.analytics.enabled;
-const title = "Privacidad | Cuadra Nómina";
-const description = legalReady ? "Aviso de privacidad de Cuadra Nómina." : "Borrador de información de privacidad para Cuadra Nómina.";
+const title = "Privacidad | CuadraNomina";
+const description = legalReady ? "Aviso de privacidad de CuadraNomina." : "Borrador de información de privacidad para CuadraNomina.";
 ---
 <BaseLayout {title} {description} canonicalPath="/privacidad/" noindex>
   <header class="page-head"><div class="container narrow"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Privacidad</span></nav><p class="eyebrow">{legalReady ? "Información de privacidad" : "Documento previo al lanzamiento"}</p><h1>Aviso de privacidad</h1><p class="lede">Cómo se tratan los archivos locales y los datos técnicos necesarios para servir este sitio.</p></div></header>
@@ -16,8 +16,8 @@ const description = legalReady ? "Aviso de privacidad de Cuadra Nómina." : "Bor
     <h2>Archivos y cálculos</h2>
     <p>El validador lee archivos XLSX y CSV mediante las funciones del navegador. El archivo completo, sus celdas y los resultados por lote permanecen en la memoria de la pestaña y no se envían a la API. Al recargar la página o usar “Limpiar datos locales”, desaparecen.</p>
     <h2>Cuenta e historial opcional</h2>
-    <p>La cuenta V1 permite guardar expresamente un cálculo individual. En ese caso se envían y almacenan la empresa seleccionada, una referencia interna opcional, prestaciones capturadas, salario diario, resultado, fecha y versión de regla. No se guarda el archivo original. También pueden almacenarse referencias internas y fechas de aniversario para recordatorios.</p>
-    <p>El acceso con Google y la base de datos Cloudflare D1 están configurados en producción. Si decides entrar con Google, el proveedor gestiona la autenticación y la cuenta puede conservar los datos indicados arriba. Las compras de Profesional y Despacho se inician en la cuenta y se completan en la página alojada por Waffo Pancake. La cuenta envía a Waffo tu identificador interno, correo, plan elegido y referencia del pedido para iniciar el cobro; Waffo recibe directamente los datos de pago y facturación que introduzcas en su página. Cuadra Nómina no recibe el número completo de la tarjeta. La revisión jurídica de este tratamiento y de los proveedores sigue pendiente.</p>
+    <p>La cuenta V1 permite guardar expresamente un cálculo individual. En ese caso se envían y almacenan la empresa seleccionada, el país, la herramienta, una referencia interna opcional, los datos introducidos, el resultado, la fecha y la versión de regla. No se guarda el archivo original. También pueden almacenarse referencias internas, país y fechas de aniversario para recordatorios.</p>
+    <p>El acceso con Google y la base de datos Cloudflare D1 están configurados en producción. Si decides entrar con Google, el proveedor gestiona la autenticación y la cuenta puede conservar los datos indicados arriba. Las compras de Profesional y Despacho se inician en la cuenta y se completan en la página alojada por Waffo Pancake. La cuenta envía a Waffo tu identificador interno, correo, plan elegido y referencia del pedido para iniciar el cobro; Waffo recibe directamente los datos de pago y facturación que introduzcas en su página. CuadraNomina no recibe el número completo de la tarjeta. Este tratamiento ha pasado una revisión interna; no constituye una certificación jurídica externa.</p>
     <h2>Datos que no se necesitan</h2>
     <p>No incluyas nombres, documentos nacionales de identidad, números fiscales o de seguridad social, dirección, teléfono ni información bancaria. Usa una referencia anónima siempre que sea suficiente.</p>
     <h2>Finalidades y datos técnicos</h2>

@@ -8,15 +8,18 @@ const allCountryContentReviewed = requiredCountrySections.every(
   (country) => releaseConfig.content.countryReviews[country],
 );
 const mexicoTrustReady = Boolean(
-  releaseConfig.legal.reviewed
+  releaseConfig.legalReview.internalReviewed
+  && releaseConfig.legalReview.officialSourcesChecked
+  && releaseConfig.legalReview.privacyReviewed
+  && releaseConfig.legalReview.termsReviewed
   && releaseConfig.legal.responsibleName
   && releaseConfig.legal.responsibleAddress
   && releaseConfig.legal.privacyEmail
-  && releaseConfig.professionalReview.approved
-  && releaseConfig.professionalReview.reviewerName
-  && releaseConfig.professionalReview.credentials
-  && releaseConfig.professionalReview.reviewedAt
   && releaseConfig.content.countryReviews.mx
+  && releaseConfig.ruleReviews.mx.approved
+  && releaseConfig.ruleReviews.mx.officialSourcesVerified
+  && releaseConfig.ruleReviews.mx.goldenCasesPassed
+  && releaseConfig.ruleReviews.mx.automatedTestsPassed
   && releaseConfig.ruleSet.status === "approved"
   && !/DRAFT/i.test(releaseConfig.ruleSet.id),
 );

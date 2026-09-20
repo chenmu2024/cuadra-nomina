@@ -10,7 +10,7 @@ export function getStaticPaths() {
 interface Props { country: CountryGuide }
 const { country } = Astro.props;
 const path = `/${country.code}/`;
-const title = `Nómina en ${country.name}: guía de revisión | Cuadra Nómina`;
+const title = `Nómina en ${country.name}: guía de revisión | CuadraNomina`;
 const description = `${country.summary} Compara dos archivos Excel o CSV localmente y consulta fuentes oficiales.`;
 const ogLocale = country.locale.replace("-", "_");
 const schema = makeBreadcrumbSchema([

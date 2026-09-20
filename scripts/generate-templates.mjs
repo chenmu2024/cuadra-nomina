@@ -31,7 +31,7 @@ const fieldRows = [
 ];
 
 const workbook = new ExcelJS.Workbook();
-workbook.creator = "Cuadra Nómina";
+workbook.creator = "CuadraNomina";
 workbook.created = new Date("2026-09-13T00:00:00Z");
 for (const [name, rows] of [["Captura", []], ["Ejemplo", examples]]) {
   const sheet = workbook.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
@@ -60,7 +60,7 @@ notes.columns = [{ width: 24 }, { width: 92 }];
 await workbook.xlsx.writeFile(path.join(output, "plantilla-factor-integracion.xlsx"));
 
 const exampleWorkbook = new ExcelJS.Workbook();
-exampleWorkbook.creator = "Cuadra Nómina";
+exampleWorkbook.creator = "CuadraNomina";
 exampleWorkbook.created = new Date("2026-09-13T00:00:00Z");
 const exampleSheet = exampleWorkbook.addWorksheet("Ejemplo para validar", { views: [{ state: "frozen", ySplit: 1 }] });
 exampleSheet.addRow(headers);

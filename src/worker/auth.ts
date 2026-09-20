@@ -13,7 +13,7 @@ export function createAuth(env: Env, requestOrigin: string) {
   const baseURL = env.BETTER_AUTH_URL || requestOrigin;
 
   return betterAuth({
-    appName: "Cuadra Nómina",
+    appName: "CuadraNomina",
     database: env.DB,
     secret: env.BETTER_AUTH_SECRET || "local-configuration-missing-use-dev-vars",
     baseURL,
@@ -58,6 +58,7 @@ export function createAuth(env: Env, requestOrigin: string) {
 
           const statements = [
             env.DB.prepare("DELETE FROM calculationRun WHERE createdBy = ?").bind(user.id),
+            env.DB.prepare("DELETE FROM countryCalculationRun WHERE createdBy = ?").bind(user.id),
             env.DB.prepare("DELETE FROM anniversaryReminder WHERE createdBy = ?").bind(user.id),
             env.DB.prepare("DELETE FROM auditEvent WHERE userId = ?").bind(user.id),
             env.DB.prepare("DELETE FROM billingSubscription WHERE userId = ?").bind(user.id),

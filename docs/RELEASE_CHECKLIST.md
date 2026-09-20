@@ -29,7 +29,8 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 
 - [x] Precios base mensuales definidos: Gratis 0, Profesional 15 y Despacho 29 USD.
 - [x] D1 creada y su identificador configurado en `wrangler.jsonc`.
-- [x] Esquema de `0001_auth.sql` y `0002_v1_product.sql` presente en producción; registro de migraciones comprobado el 15 de septiembre de 2026.
+- [x] Esquema base de `0001_auth.sql` y `0002_v1_product.sql` presente en producción; registro de migraciones comprobado el 15 de septiembre de 2026.
+- [x] `0003_country_calculations.sql` aplicado en producción el 20 de septiembre de 2026 para historial y recordatorios multipaís.
 - [x] Tres secretos de producción para Better Auth y Google OAuth presentes en el Worker; falta probar el flujo de inicio y cierre de sesión con una cuenta real.
 - [x] Guardar la clave privada de producción de Waffo Pancake únicamente como secreto cifrado del Worker.
 - [x] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
@@ -56,7 +57,7 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 
 ## Google Search
 
-- [ ] Verificar el dominio en Search Console.
+- [x] Verificar el dominio en Search Console mediante DNS de Cloudflare.
 - [ ] Enviar `https://cuadranomina.com/sitemap-index.xml`.
 - [ ] Inspeccionar las cinco páginas objetivo y confirmar el HTML renderizado.
 - [ ] Validar datos estructurados y Core Web Vitals.

@@ -4,7 +4,7 @@ Este documento es opcional y no bloquea V1. No debe marcarse como aprobado ni co
 
 ## Identificación
 
-- Versión de reglas revisada: `MX-LFT-LSS-2026-09-1`
+- Versión de reglas revisada: `MX-LFT-LSS-2026-09-2`
 - Fecha de revisión:
 - Nombre del profesional:
 - Profesión y credenciales verificables:
@@ -21,7 +21,7 @@ Marcar cada punto como `Aprobado`, `Requiere cambio` o `No aplica`, e incluir un
 |---|---|---|
 | Artículos 76, 80 y 87 de la Ley Federal del Trabajo |  |  |
 | Artículo 27 de la Ley del Seguro Social |  |  |
-| Tabla de vacaciones para años de servicio 1–35 |  |  |
+| Tabla de vacaciones para años de servicio 1–100 |  |  |
 | Fórmula del factor para prestaciones fijas conocidas |  |  |
 | Uso explícito del denominador 365, incluido año bisiesto |  |  |
 | Interpretación del año de servicio antes y después del aniversario |  |  |

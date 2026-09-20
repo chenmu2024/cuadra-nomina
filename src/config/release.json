@@ -1,5 +1,5 @@
 {
-  "site": { "name": "Cuadra Nómina", "url": "https://cuadranomina.com", "domainOwnershipConfirmed": true },
+  "site": { "name": "CuadraNomina", "url": "https://cuadranomina.com", "domainOwnershipConfirmed": true },
   "audience": {
     "scope": "global-spanish", "defaultLocale": "es",
     "countrySections": ["mx", "es", "co", "ar", "pe", "cl"],
@@ -30,9 +30,9 @@
     "enabled": true, "authProvider": "google", "databaseProvider": "cloudflare-d1", "billingProvider": "waffo-pancake",
     "securityReviewed": true, "paymentFlowTested": false, "dataLifecycleTested": true
   },
-  "ruleSet": { "id": "MX-LFT-LSS-2026-09-1", "status": "approved" },
+  "ruleSet": { "id": "MX-LFT-LSS-2026-09-2", "status": "approved" },
   "ruleReviews": {
-    "mx": { "method": "ai-assisted-internal-review", "ruleSetId": "MX-LFT-LSS-2026-09-1", "approved": true, "reviewedAt": "2026-09-17", "officialSourcesVerified": true, "goldenCasesPassed": true, "automatedTestsPassed": true, "implementationScope": "Factor de integración IMSS, vacaciones y comparación local", "knownLimitations": "Salario variable o mixto requiere revisión; no sustituye cálculo de nómina." },
+    "mx": { "method": "ai-assisted-internal-review", "ruleSetId": "MX-LFT-LSS-2026-09-2", "approved": true, "reviewedAt": "2026-09-20", "officialSourcesVerified": true, "goldenCasesPassed": true, "automatedTestsPassed": true, "implementationScope": "Factor de integración IMSS y vacaciones para años de servicio 1 a 100, más comparación local", "knownLimitations": "Salario variable o mixto requiere revisión; no sustituye cálculo de nómina." },
     "es": { "method": "ai-assisted-internal-review", "ruleSetId": "ES-ET-2026-09-1", "approved": true, "reviewedAt": "2026-09-17", "officialSourcesVerified": true, "goldenCasesPassed": true, "automatedTestsPassed": true, "implementationScope": "Calculadora de mínimo anual de vacaciones", "knownLimitations": "Convenios y contratos pueden mejorar el mínimo." },
     "co": { "method": "ai-assisted-internal-review", "ruleSetId": "CO-CST-2026-09-1", "approved": true, "reviewedAt": "2026-09-17", "officialSourcesVerified": true, "goldenCasesPassed": true, "automatedTestsPassed": true, "implementationScope": "Calculadora de vacaciones por año de servicio", "knownLimitations": "No calcula fracciones, compensación ni prestaciones adicionales." },
     "ar": { "method": "ai-assisted-internal-review", "ruleSetId": "AR-LCT-2026-09-1", "approved": true, "reviewedAt": "2026-09-17", "officialSourcesVerified": true, "goldenCasesPassed": true, "automatedTestsPassed": true, "implementationScope": "Tramos de licencia ordinaria anual", "knownLimitations": "La antigüedad se determina al 31 de diciembre y pueden aplicar convenios." },
