@@ -84,6 +84,7 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
             <h3>{plan.label}</h3>
             <p><strong class="card-heading">{plan.monthlyPriceUsd} USD al mes</strong></p>
             <p>{plan.code === "gratis" ? "Comparador local sin registro, recursos por país y una empresa en la cuenta." : `${plan.companyLimit} empresas · ${plan.savedRunLimit} cálculos guardados · ${plan.reminderLimit} recordatorios.`}</p>
+            <a class="button small" href="/cuenta/">{plan.code === "gratis" ? "Crear cuenta gratis" : `Elegir ${plan.label}`}</a>
           </article>
         ))}
       </div>
