@@ -31,3 +31,17 @@ El código y la revisión interna de seis países están preparados para V1. El 
 - La medición cuantitativa de Core Web Vitals queda como mejora no bloqueante porque el entorno de auditoría no dispone del servidor Chrome DevTools MCP.
 
 La apertura pública no cambia `paymentFlowTested` a `true`: el alta, cobro, webhook, concesión de acceso y cancelación deben verificarse con una operación real controlada antes de declarar validado el V1 comercial completo.
+
+## Optimización multipaís del 20 de septiembre de 2026
+
+- Versión de Cloudflare Worker: `046a0e62-f8e0-4c54-810e-bc4193afff28`.
+- El nombre público se normalizó como `CuadraNomina`; el dominio canónico sigue siendo `https://cuadranomina.com/`.
+- La regla mexicana `MX-LFT-LSS-2026-09-2` amplía la escala legal hasta el año de servicio 100 y prueba expresamente los años 36, 40, 41, 50 y 100.
+- El Sitemap usa la revisión interna vigente y contiene 22 URL, incluidas metodología editorial, errores de Factor IMSS y modificación por aniversario.
+- Cada calculadora de vacaciones enlaza la fuente oficial específica de su Rule Pack, no las fuentes generales de la portada del país.
+- La portada presenta herramientas de los seis países con el mismo nivel visual; México conserva su herramienta adicional de Factor IMSS dentro de su módulo.
+- D1 recibió la migración aditiva `0003_country_calculations.sql`. La cuenta puede guardar vacaciones y recordatorios por país sin alterar los registros históricos de Factor IMSS.
+- Auditoría visual: inicio, calculadora de España y entrada de cuenta se mostraron estables en una ventana estrecha, con jerarquía legible, botones visibles y marca consistente.
+- Verificación técnica: 0 diagnósticos de Astro/TypeScript, 80 pruebas automatizadas y 26 páginas construidas.
+
+Límites de la auditoría visual: la pantalla posterior al inicio de sesión no se capturó porque requiere una sesión real de Google; el cobro y la cancelación siguen sin marcarse como probados.
