@@ -7,6 +7,7 @@ import type { SalaryType } from "../lib/rules";
 import { createAuth, isAuthConfigured } from "./auth";
 import {
   BillingConflictError,
+  CheckoutProviderError,
   createCheckout,
   getUserPlan,
   isBillingConfigured,
@@ -20,7 +21,11 @@ const JSON_HEADERS = {
 };
 
 class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(
+    public readonly status: number,
+    message: string,
+    public readonly code = "request_rejected",
+  ) {
     super(message);
   }
 }
@@ -509,6 +514,15 @@ async function startCheckout(request: Request, env: Env, user: { id: string; ema
     return json({ checkoutUrl });
   } catch (error) {
     if (error instanceof BillingConflictError) throw new ApiError(409, error.message);
+    if (error instanceof CheckoutProviderError) {
+      const messages = {
+        waffo_invalid_request: "No se pudo preparar el Checkout. Revisa el plan e inténtalo de nuevo.",
+        waffo_auth_failed: "El servicio de Checkout no pudo autenticarse. Inténtalo más tarde.",
+        waffo_product_error: "El plan seleccionado no está disponible para Checkout.",
+        waffo_checkout_failed: "No se pudo iniciar el Checkout. Inténtalo de nuevo.",
+      } as const;
+      throw new ApiError(error.httpStatus, messages[error.code], error.code);
+    }
     throw error;
   }
 }
@@ -563,7 +577,7 @@ export async function handleV1Api(request: Request, env: Env): Promise<Response>
     }
     return json({ error: "not_found" }, 404);
   } catch (error) {
-    if (error instanceof ApiError) return json({ error: "request_rejected", message: error.message }, error.status);
+    if (error instanceof ApiError) return json({ error: error.code, message: error.message }, error.status);
     console.error("V1 API error", error);
     return json({ error: "internal_error", message: "No se pudo completar la solicitud." }, 500);
   }

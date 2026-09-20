@@ -1,5 +1,6 @@
 import {
   WaffoPancake,
+  WaffoPancakeError,
   WebhookEventType,
   type CashierLanguage,
   type WebhookEvent,
@@ -11,6 +12,13 @@ import type { Env } from "./types";
 const ACTIVE_STATUSES = "'active', 'trialing', 'canceling', 'past_due'";
 const SUPPORTED_CURRENCIES = new Set(["USD", "EUR", "GBP", "JPY", "HKD"]);
 export const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
+export const CHECKOUT_LANGUAGE: CashierLanguage = "es-MX";
+
+export type CheckoutProviderErrorCode =
+  | "waffo_invalid_request"
+  | "waffo_auth_failed"
+  | "waffo_product_error"
+  | "waffo_checkout_failed";
 
 interface BillingSubscriptionRow {
   id: string;
@@ -20,6 +28,55 @@ interface BillingSubscriptionRow {
 }
 
 export class BillingConflictError extends Error {}
+
+export class CheckoutProviderError extends Error {
+  constructor(
+    public readonly code: CheckoutProviderErrorCode,
+    public readonly httpStatus: number,
+    public readonly providerStatus?: number,
+  ) {
+    super(code);
+  }
+}
+
+function checkoutProviderErrorCode(error: WaffoPancakeError): CheckoutProviderErrorCode {
+  const notices = error.errors.map((notice) => `${notice.layer} ${notice.message}`.toLowerCase());
+  if (error.status === 401 || error.status === 403) return "waffo_auth_failed";
+  if (notices.some((notice) => notice.includes("product"))) return "waffo_product_error";
+  if (error.status >= 400 && error.status < 500) return "waffo_invalid_request";
+  return "waffo_checkout_failed";
+}
+
+function checkoutProviderHttpStatus(code: CheckoutProviderErrorCode): number {
+  return code === "waffo_invalid_request" || code === "waffo_product_error" ? 422 : 502;
+}
+
+function logWaffoCheckoutError(error: WaffoPancakeError, plan: Exclude<PlanCode, "gratis">) {
+  console.error("Waffo checkout request failed", {
+    operation: "checkout.authenticated.create",
+    plan,
+    status: error.status,
+    errors: error.errors.map(({ message, layer, aiHint }) => ({ message, layer, aiHint })),
+  });
+}
+
+export function toCheckoutProviderError(
+  error: unknown,
+  plan: Exclude<PlanCode, "gratis">,
+): CheckoutProviderError {
+  if (error instanceof WaffoPancakeError) {
+    logWaffoCheckoutError(error, plan);
+    const code = checkoutProviderErrorCode(error);
+    return new CheckoutProviderError(code, checkoutProviderHttpStatus(code), error.status);
+  }
+
+  console.error("Waffo checkout request failed", {
+    operation: "checkout.authenticated.create",
+    plan,
+    errorType: error instanceof Error ? error.name : typeof error,
+  });
+  return new CheckoutProviderError("waffo_checkout_failed", 502);
+}
 
 function billingEnvironment(env: Env): "test" | "prod" {
   return env.WAFFO_ENVIRONMENT === "prod" ? "prod" : "test";
@@ -91,19 +148,22 @@ export async function createCheckout(
     throw new BillingConflictError("Administra o cambia tu suscripción actual desde el portal de Pancake.");
   }
 
-  const client = createBillingClient(env);
-  const result = await client.checkout.authenticated.create({
-    productId: productIdForPlan(env, plan),
-    currency: billingCurrency(env),
-    buyerIdentity: user.id,
-    buyerEmail: user.email,
-    successUrl: `${origin}/cuenta/`,
-    // Waffo documents "es" for neutral Spanish; the published SDK type still lists only regional variants.
-    language: "es" as CashierLanguage,
-    metadata: { plan },
-    orderMerchantExternalId: `cn-${crypto.randomUUID()}`,
-  });
-  return result.checkoutUrl;
+  try {
+    const client = createBillingClient(env);
+    const result = await client.checkout.authenticated.create({
+      productId: productIdForPlan(env, plan),
+      currency: billingCurrency(env),
+      buyerIdentity: user.id,
+      buyerEmail: user.email,
+      successUrl: `${origin}/cuenta/`,
+      language: CHECKOUT_LANGUAGE,
+      metadata: { plan },
+      orderMerchantExternalId: `cn-${crypto.randomUUID()}`,
+    });
+    return result.checkoutUrl;
+  } catch (error) {
+    throw toCheckoutProviderError(error, plan);
+  }
 }
 
 function planFromEvent(event: WebhookEvent<WebhookEventData>): Exclude<PlanCode, "gratis"> | null {
