@@ -151,6 +151,16 @@ p { margin: .8rem 0 0; }
 .top-differences { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #f0f5ed; }
 .top-differences h3 { margin: 0; }
 .top-differences ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .45rem 1.2rem; margin: .8rem 0 0; padding-left: 1.2rem; }
+.quality-grid, .preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.quality-panel, .mapping-preview, .control-totals { padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fbfcf8; }
+.quality-panel h4, .mapping-preview h3, .mapping-preview h4, .control-totals h3 { margin: 0; }
+.quality-panel dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin: .9rem 0 0; }
+.quality-panel dl div { padding: .55rem; border-radius: 8px; background: white; }
+.quality-panel dt { color: var(--ink-soft); font-size: .74rem; }
+.quality-panel dd { margin: .2rem 0 0; font-weight: 800; }
+.mapping-preview { margin-top: 1.25rem; }
+.mapping-preview .table-wrap { margin-top: .65rem; }
+.control-totals { margin-top: 1rem; }
 .field-status { display: inline-flex; padding: .2rem .4rem; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
 .field-status-CAMBIO { background: #ffead8; color: #80420f; }
 .field-status-DENTRO_TOLERANCIA { background: #e3edf2; color: #315a6c; }
@@ -239,7 +249,7 @@ tbody tr:nth-child(even) { background: rgba(247, 245, 238, .55); }
 .danger-zone { border-color: #e3bbb8; }
 .danger-zone button { border-color: #cf918d; color: var(--red); }
 @media (max-width: 850px) {
-  .hero-grid, .tool-shell, .footer-grid, .editorial-meta, .account-columns, .compare-upload-grid, .compare-mapping { grid-template-columns: 1fr; }
+  .hero-grid, .tool-shell, .footer-grid, .editorial-meta, .account-columns, .compare-upload-grid, .compare-mapping, .quality-grid, .preview-grid { grid-template-columns: 1fr; }
   .editorial-meta dl { grid-template-columns: 1fr; }
   .hero { padding-top: 4rem; }
   .trust-list { grid-template-columns: repeat(2, 1fr); }

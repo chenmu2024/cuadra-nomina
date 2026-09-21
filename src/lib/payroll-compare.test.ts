@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, normalizeEmployeeKey, parsePayrollAmount, type PayrollCell } from "./payroll-compare";
+import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, type PayrollCell } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -19,7 +19,7 @@ describe("comparación universal de nómina", () => {
 
   it("conserva números XLSX en vez de reinterpretarlos como texto", () => {
     const numberCell: PayrollCell = { displayText: "1.000,000", rawValue: 1000 };
-    const result = comparePayrollRows([["A", numberCell]], [["A", "1000.000"]], { ...singleField, numericFormat: "decimal-dot" });
+    const result = comparePayrollRows([["A", numberCell]], [["A", "1000.000"]], { ...singleField, numericFormatB: "decimal-dot" });
     expect(result.rows[0].fields[0]).toMatchObject({ amountA: 1000, amountB: 1000, status: "SIN_CAMBIO" });
   });
 
@@ -49,6 +49,29 @@ describe("comparación universal de nómina", () => {
     );
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({ key: "EMP-1 | 2026-09", status: "SIN_CAMBIO" });
+  });
+
+  it("bloquea y registra una fila con cualquier componente de clave incompleto", () => {
+    const options = { keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }, { label: "Periodo", keyIndexA: 1, keyIndexB: 1 }], fields: [{ label: "Neto", amountIndexA: 2, amountIndexB: 2 }] };
+    const result = comparePayrollRows([["EMP-1", "2026-09", "100"], ["EMP-2", "", "200"]], [["EMP-1", "2026-09", "100"]], options);
+    expect(result).toMatchObject({ blocked: true, rows: [], invalidKeyRowsA: [{ rowNumber: 2, components: ["EMP-2", ""] }] });
+  });
+
+  it("aplica formatos numéricos independientes a cada archivo", () => {
+    const result = comparePayrollRows([["A", "1.234,56"]], [["A", "1,234.56"]], { ...singleField, numericFormatA: "decimal-comma", numericFormatB: "decimal-dot" });
+    expect(result.rows[0].fields[0]).toMatchObject({ amountA: 1234.56, amountB: 1234.56, status: "SIN_CAMBIO" });
+  });
+
+  it("calcula control totals y calidad de datos antes del detalle", () => {
+    const result = comparePayrollRows([["A", "100"], ["", "200"], ["B", "texto"]], [["A", "120"], ["C", "30"]], singleField);
+    expect(result.controlTotals[0]).toMatchObject({ totalA: 300, totalB: 150, difference: -150, validValuesA: 2, validValuesB: 2 });
+    expect(result.qualityA).toMatchObject({ totalRows: 3, completeKeyRows: 2, invalidAmounts: 1 });
+    expect(result.qualityA.invalidKeyRows).toHaveLength(1);
+  });
+
+  it("ofrece una vista previa que señala claves incompletas", () => {
+    const quality = inspectPayrollRows([["A", "100"], ["", "200"]], singleField.keyMappings, singleField.fields, "A", "auto");
+    expect(quality.previews).toEqual([{ rowNumber: 1, key: "A", values: [100] }, { rowNumber: 2, key: null, values: [200] }]);
   });
 
   it("muestra el campo que explica la mayor diferencia", () => {
