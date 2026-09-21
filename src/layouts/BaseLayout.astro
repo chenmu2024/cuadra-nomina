@@ -73,7 +73,11 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
           <span class="brand-mark" aria-hidden="true">CN</span>
           <span>CuadraNómina</span>
         </a>
-        <nav class="nav-links" aria-label="Navegación principal">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="sr-only">Abrir menú</span>
+          <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="primary-navigation" class="nav-links" aria-label="Navegación principal">
           <a href="/validar-nomina-excel/">Comparar nóminas</a>
           <a href="/#paises">Países</a>
           <a href="/#paises">Calculadoras</a>
@@ -118,6 +122,33 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
     <script>
       import { initAnalytics } from "../lib/analytics";
       initAnalytics();
+
+      const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+      const navigation = document.querySelector<HTMLElement>("#primary-navigation");
+      const header = document.querySelector<HTMLElement>(".site-header");
+
+      function closeNavigation() {
+        if (!toggle || !navigation) return;
+        toggle.setAttribute("aria-expanded", "false");
+        navigation.dataset.open = "false";
+      }
+
+      if (toggle && navigation && header) {
+        toggle.addEventListener("click", () => {
+          const isOpen = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!isOpen));
+          navigation.dataset.open = String(!isOpen);
+        });
+        navigation.addEventListener("click", (event) => {
+          if (event.target instanceof HTMLAnchorElement) closeNavigation();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") closeNavigation();
+        });
+        document.addEventListener("click", (event) => {
+          if (event.target instanceof Node && !header.contains(event.target)) closeNavigation();
+        });
+      }
     </script>
   </body>
 </html>

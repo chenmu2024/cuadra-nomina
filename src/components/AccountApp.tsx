@@ -331,9 +331,9 @@ export default function AccountApp() {
       formElement.reset();
       setReminderPage(1);
       await Promise.all([refreshCompanyData(activeCompanyId, runPage, 1), refreshBootstrap()]);
-      setMessage("Recordatorio creado.");
+      setMessage("Seguimiento de fecha guardado.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "No se pudo crear el recordatorio.");
+      setMessage(error instanceof Error ? error.message : "No se pudo guardar el seguimiento de fecha.");
     } finally {
       setBusy(false);
     }
@@ -373,7 +373,7 @@ export default function AccountApp() {
   }
 
   async function deleteReminder(id: string) {
-    if (!activeCompanyId || !window.confirm("¿Eliminar este recordatorio? Esta acción no se puede deshacer.")) return;
+    if (!activeCompanyId || !window.confirm("¿Eliminar este seguimiento de fecha? Esta acción no se puede deshacer.")) return;
     setBusy(true);
     setMessage("");
     try {
@@ -384,9 +384,9 @@ export default function AccountApp() {
       const nextPage = reminders.length === 1 && reminderPage > 1 ? reminderPage - 1 : reminderPage;
       setReminderPage(nextPage);
       await Promise.all([refreshCompanyData(activeCompanyId, runPage, nextPage), refreshBootstrap()]);
-      setMessage("Recordatorio eliminado.");
+      setMessage("Seguimiento de fecha eliminado.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "No se pudo eliminar el recordatorio.");
+      setMessage(error instanceof Error ? error.message : "No se pudo eliminar el seguimiento de fecha.");
     } finally {
       setBusy(false);
     }
@@ -410,14 +410,14 @@ export default function AccountApp() {
   }
 
   async function deleteProductData() {
-    if (!window.confirm("¿Eliminar todos los cálculos y recordatorios creados por tu cuenta? Esta acción no se puede deshacer.")) return;
+    if (!window.confirm("¿Eliminar todos los cálculos y seguimientos de fechas creados por tu cuenta? Esta acción no se puede deshacer.")) return;
     setBusy(true);
     try {
       await api("/api/v1/my-product-data", { method: "DELETE", body: "{}" });
       setRunPage(1);
       setReminderPage(1);
       await Promise.all([refreshCompanyData(activeCompanyId, 1, 1), refreshBootstrap()]);
-      setMessage("Tus cálculos y recordatorios fueron eliminados.");
+      setMessage("Tus cálculos y seguimientos de fechas fueron eliminados.");
     } finally {
       setBusy(false);
     }
@@ -444,7 +444,7 @@ export default function AccountApp() {
     return (
       <section className="account-login" aria-labelledby="account-login-title">
         <p className="eyebrow">Cuenta</p>
-        <h2 id="account-login-title">Historial y recordatorios sin subir tu Excel</h2>
+        <h2 id="account-login-title">Historial y seguimiento de fechas sin subir tu Excel</h2>
         <p>El acceso usa Google. Solo se guardan los cálculos que elijas registrar expresamente; el validador Excel sigue funcionando de forma local.</p>
         <button className="button" type="button" disabled={!bootstrap.authAvailable} onClick={signIn}>
           Continuar con Google
@@ -491,7 +491,7 @@ export default function AccountApp() {
                 {bootstrap.companies?.map((company) => <option key={company.organizationId} value={company.organizationId}>{company.name}</option>)}
               </select>
             </label>
-            {activeCompany?.role === "owner" && <label className="field account-company-select"><span>País predeterminado</span><select value={activeCompany.defaultCountry} disabled={busy} onChange={(event) => void updateCompanyDefaultCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select><small>Se aplica al abrir los cálculos y recordatorios de esta empresa; cada registro puede usar otro país.</small></label>}
+            {activeCompany?.role === "owner" && <label className="field account-company-select"><span>País predeterminado</span><select value={activeCompany.defaultCountry} disabled={busy} onChange={(event) => void updateCompanyDefaultCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select><small>Se aplica al abrir los cálculos y seguimientos de fechas de esta empresa; cada registro puede usar otro país.</small></label>}
           </>
         ) : <p>Crea una empresa para organizar tus revisiones.</p>}
       </section>
@@ -526,16 +526,16 @@ export default function AccountApp() {
           </section>
 
           <section className="account-card">
-            <h3>Recordatorio de aniversario</h3>
+            <h3>Seguimiento de fecha de aniversario</h3>
             <p>{bootstrap.usage?.reminders || 0} de {limits.reminderLimit} pendientes</p>
-            <p>Usa solo una referencia interna anónima.</p>
+            <p>Guarda una fecha y consúltala desde esta cuenta. No se envían correos ni notificaciones automáticas.</p>
             <form className="form-grid" onSubmit={addReminder}>
               <label className="field"><span>País</span><select name="reminderCountry" value={reminderCountry} onChange={(event) => setReminderCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
               <label className="field"><span>Referencia</span><input name="reminderRef" maxLength={80} placeholder="EMP-001" required /></label>
               <label className="field"><span>Fecha</span><input name="dueDate" type="date" required /></label>
-              <button className="button" disabled={busy || limits.reminderLimit === 0} type="submit">Crear recordatorio</button>
+              <button className="button" disabled={busy || limits.reminderLimit === 0} type="submit">Guardar seguimiento</button>
             </form>
-            {limits.reminderLimit === 0 && <p className="account-lock">Los recordatorios requieren un plan de pago.</p>}
+            {limits.reminderLimit === 0 && <p className="account-lock">Los seguimientos de fechas requieren un plan de pago.</p>}
             <div className="account-list">
               {reminders.map((reminder) => (
                 <div className="account-list-row" key={reminder.id}>
@@ -546,7 +546,7 @@ export default function AccountApp() {
                   </div>
                 </div>
               ))}
-              {reminders.length === 0 && <p>No hay recordatorios.</p>}
+              {reminders.length === 0 && <p>No hay seguimientos de fechas.</p>}
             </div>
             <div className="button-row">
               <button type="button" className="button secondary small" disabled={busy || reminderPage === 1} onClick={() => setReminderPage((page) => page - 1)}>Anterior</button>
@@ -580,16 +580,16 @@ export default function AccountApp() {
 
       <section className="account-card">
         <h3>Planes y precios</h3>
-        <p>La comparación universal es gratuita. Los planes de pago guardan cálculos y recordatorios separados por país y versión de regla.</p>
+        <p>La comparación universal es gratuita. Los planes de pago guardan cálculos y seguimientos de fechas en la cuenta, separados por país y versión de regla.</p>
         <div className="plan-grid">
           {(["profesional", "despacho"] as const).map((code) => {
             const option = PLAN_LIMITS[code];
             const value = code === "profesional"
-              ? "Historial, cálculos guardados, empresas, recordatorios, versión de regla y exportación por empresa."
-              : "Límites más altos para gestionar varias empresas o clientes, con historial, recordatorios, versión de regla y exportación por empresa.";
+              ? "Historial, cálculos guardados, empresas, seguimientos de fechas en cuenta, versión de regla y exportación por empresa."
+              : "Límites más altos para gestionar varias empresas o clientes, con historial, seguimientos de fechas en cuenta, versión de regla y exportación por empresa.";
             const isCurrentPlan = plan === code;
             const hasPaidPlan = plan !== "gratis";
-            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
+            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} seguimientos de fechas</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
           })}
         </div>
         {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al verificar que los productos de Waffo Pancake coincidan con estos precios.</p>}
@@ -598,7 +598,7 @@ export default function AccountApp() {
 
       <section className="account-card danger-zone">
         <h3>Privacidad y control</h3>
-        <p>Puedes eliminar los cálculos y recordatorios creados por tu cuenta. Las empresas compartidas y los datos creados por otros miembros no se eliminan.</p>
+        <p>Puedes eliminar los cálculos y seguimientos de fechas creados por tu cuenta. Las empresas compartidas y los datos creados por otros miembros no se eliminan.</p>
         <button type="button" disabled={busy} onClick={deleteProductData}>Eliminar mis datos del producto</button>
         <p>Para cerrar toda la cuenta, primero cancela cualquier suscripción y transfiere las empresas que tengan otros miembros.</p>
         <button type="button" disabled={busy} onClick={deleteAccount}>Eliminar mi cuenta</button>

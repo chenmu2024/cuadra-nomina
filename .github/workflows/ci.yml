@@ -17,4 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: npm run public-release-check
+      - run: npm run commercial-release-check
       - run: npm run build

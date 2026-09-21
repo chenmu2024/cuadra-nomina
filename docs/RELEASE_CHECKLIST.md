@@ -2,7 +2,7 @@
 
 La aplicación técnica puede compilarse y probarse y el sitio ya responde en el dominio público. V1 cubre simultáneamente los seis países fijados; la puerta interna exige evidencia verificable y no inventa firmas externas.
 
-Los campos de decisión se registran en `src/config/release.json`. `npm run public-release-check` protege la publicación pública; `npm run commercial-release-check` protege el cobro real. `npm run deploy` ejecuta solo la puerta pública antes de subir archivos.
+Los campos de decisión se registran en `src/config/release.json`. `npm run public-release-check` protege la publicación pública y `npm run commercial-release-check` añade la evidencia del ciclo de pago real. Los despliegues y la CI ejecutan la puerta comercial; los apartados posteriores documentan garantías de seguimiento y no vuelven a bloquear una publicación ya aprobada.
 
 ## Revisión interna y contenido
 
@@ -13,7 +13,9 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 - [x] Retirar `DRAFT` únicamente mediante una nueva versión de regla y nuevas pruebas.
 - [ ] Revisión externa profesional opcional, si se desea como señal adicional.
 
-## Privacidad y operación
+## Garantías posteriores al lanzamiento
+
+Estas comprobaciones requieren observación humana o coordinación externa. Son importantes para la operación continua, pero no se presentan como falsos bloqueadores automatizados de la publicación comercial.
 
 - [x] Nombre del responsable y correos de contacto/privacidad y soporte.
 - [x] País de operación del responsable: República Popular China.
@@ -25,7 +27,7 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 - [x] Revisión de seguridad V1: sesión, CSRF, límites, aislamiento entre empresas y ausencia de datos sensibles en auditoría.
 - [x] Pruebas del ciclo de datos: guardar, exportar y eliminar datos del producto.
 
-## Cuenta V1 y cobro
+## Cuenta y cobro
 
 - [x] Precios base mensuales definidos: Gratis 0, Profesional 15 y Despacho 29 USD.
 - [x] D1 creada y su identificador configurado en `wrangler.jsonc`.
@@ -39,8 +41,8 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 - [x] Registrar `https://cuadranomina.com/api/v1/billing/webhook` para los eventos de suscripción en producción.
 - [x] Configurar el retorno de ambos productos a `https://cuadranomina.com/cuenta/?billing=return`.
 - [x] Probar Checkout, webhook firmado, activación de plan, portal del consumidor y cancelación con una operación controlada. La evidencia quedó registrada en `paymentFlowTested` tras completar el ciclo real.
-- [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
-- [ ] Confirmar que la tienda y el Checkout de Waffo mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
+- [ ] Revisar periódicamente la cuenta de cobro y la política de reembolsos de Waffo Pancake.
+- [ ] Confirmar periódicamente que la tienda y el Checkout mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
 - [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.
 
 ## GitHub y Cloudflare

@@ -87,13 +87,13 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
     <div class="container">
       <p class="eyebrow">Planes y precios</p>
       <h2>Compara gratis; guarda solo lo que necesites</h2>
-      <p class="lede">La comparación de archivos y los recursos por país son gratuitos. Los planes de pago amplían empresas, historial y recordatorios separados por país y versión de regla.</p>
+      <p class="lede">La comparación de archivos y los recursos por país son gratuitos. Los planes de pago amplían empresas, historial y seguimientos de fechas en la cuenta, separados por país y versión de regla.</p>
       <div class="grid-3">
         {Object.values(PLAN_LIMITS).map((plan) => (
           <article class="card">
             <h3>{plan.label}</h3>
             <p><strong class="card-heading">{plan.monthlyPriceUsd} USD al mes</strong></p>
-            <p>{plan.code === "gratis" ? "Comparador local sin registro, recursos por país y una empresa en la cuenta." : `${plan.companyLimit} empresas · ${plan.savedRunLimit} cálculos guardados · ${plan.reminderLimit} recordatorios.`}</p>
+            <p>{plan.code === "gratis" ? "Comparador local sin registro, recursos por país y una empresa en la cuenta." : `${plan.companyLimit} empresas · ${plan.savedRunLimit} cálculos guardados · ${plan.reminderLimit} seguimientos de fechas en cuenta.`}</p>
             <a class="button small" href="/cuenta/">{plan.code === "gratis" ? "Crear cuenta gratis" : `Elegir ${plan.label}`}</a>
           </article>
         ))}
