@@ -27,7 +27,7 @@ const schema = makeBreadcrumbSchema([
           <article>
             <h2 class="card-heading">{plan.label}</h2>
             <p><strong class="price">{plan.monthlyPriceUsd} USD</strong> al mes</p>
-            <p>{plan.code === "gratis" ? "Para comparar archivos localmente y conocer las herramientas por país." : plan.code === "profesional" ? "Para una persona o equipo pequeño que necesita conservar trabajo recurrente." : "Para despachos o personas que gestionan varias empresas o clientes."}</p>
+            <p>{plan.code === "gratis" ? "Para comparar archivos localmente y conocer las herramientas por país." : plan.code === "profesional" ? "Para profesionales o pequeños negocios que necesitan conservar trabajo recurrente." : "Para despachos o personas que gestionan varias empresas o clientes."}</p>
             <a class="button small" href={plan.code === "gratis" ? "/cuenta/" : `/cuenta/?plan=${plan.code}`}>{plan.code === "gratis" ? "Crear cuenta gratis" : `Elegir ${plan.label}`}</a>
           </article>
         ))}

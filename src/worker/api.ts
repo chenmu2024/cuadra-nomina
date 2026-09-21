@@ -317,13 +317,13 @@ async function getRunsForOrganization(
   return { items, hasMore: result.results.length > limit };
 }
 
-async function getAllRunsForOrganization(env: Env, organizationId: string): Promise<AccountRun[]> {
+async function getAllRunsForOrganization(env: Env, organizationId: string, filters: RunFilters = {}): Promise<AccountRun[]> {
   const allRuns: AccountRun[] = [];
-  const limit = 100;
+  const limit = 500;
   let offset = 0;
 
   while (true) {
-    const page = await getRunsForOrganization(env, organizationId, limit, offset);
+    const page = await getRunsForOrganization(env, organizationId, limit, offset, filters);
     allRuns.push(...page.items);
     if (!page.hasMore) return allRuns;
     offset += limit;
@@ -550,9 +550,10 @@ async function deleteReminder(request: Request, env: Env, userId: string, id: st
 }
 
 async function exportRuns(request: Request, env: Env, userId: string) {
-  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  const url = new URL(request.url);
+  const organizationId = readText(url.searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
-  const result = await getAllRunsForOrganization(env, organizationId);
+  const result = await getAllRunsForOrganization(env, organizationId, readRunFilters(url));
   const rows = [
     ["referencia", "pais", "herramienta", "antiguedad", "resultado", "estado", "regla", "fecha_calculo"],
     ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),

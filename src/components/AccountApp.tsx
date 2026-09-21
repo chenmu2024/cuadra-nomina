@@ -109,6 +109,7 @@ export default function AccountApp() {
   const [reminderPage, setReminderPage] = useState(1);
   const [runsHaveMore, setRunsHaveMore] = useState(false);
   const [remindersHaveMore, setRemindersHaveMore] = useState(false);
+  const [runSearchInput, setRunSearchInput] = useState("");
   const [runSearch, setRunSearch] = useState("");
   const [runCountry, setRunCountry] = useState<RunFilterCountry>("");
   const [runTool, setRunTool] = useState<RunFilterTool>("");
@@ -131,6 +132,15 @@ export default function AccountApp() {
   const runFilters = useMemo(() => ({
     q: runSearch.trim(), country: runCountry, tool: runTool, from: runFrom, to: runTo,
   }), [runCountry, runFrom, runSearch, runTo, runTool]);
+  const hasRunFilters = Object.values(runFilters).some(Boolean);
+
+  function exportUrl(includeFilters: boolean): string {
+    const query = new URLSearchParams({ organizationId: activeCompanyId });
+    if (includeFilters) {
+      for (const [key, value] of Object.entries(runFilters)) if (value) query.set(key, value);
+    }
+    return `/api/v1/export?${query}`;
+  }
 
   const refreshBootstrap = useCallback(async () => {
     const data = await api<BootstrapData>("/api/v1/bootstrap");
@@ -220,6 +230,11 @@ export default function AccountApp() {
   useEffect(() => {
     setRunPage(1);
   }, [runFilters]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setRunSearch(runSearchInput), 400);
+    return () => window.clearTimeout(timeout);
+  }, [runSearchInput]);
 
   const activeCompany = useMemo(
     () => bootstrap?.companies?.find((company) => company.organizationId === activeCompanyId),
@@ -457,7 +472,7 @@ export default function AccountApp() {
   }
 
   async function deleteAccount() {
-    if (!window.confirm("¿Eliminar definitivamente tu cuenta? Debes cancelar antes cualquier suscripción y resolver empresas compartidas. Esta acción no se puede deshacer.")) return;
+    if (!window.confirm("¿Eliminar definitivamente tu cuenta? Debes cancelar antes cualquier suscripción activa. Esta acción no se puede deshacer.")) return;
     setBusy(true);
     try {
       const result = await authClient.deleteUser({ callbackURL: "/" });
@@ -499,6 +514,7 @@ export default function AccountApp() {
           <h2>{bootstrap.session.user.name}</h2>
           <p>{bootstrap.session.user.email} · Plan {limits.label}</p>
           {bootstrap.subscription && <p>{subscriptionLabel(bootstrap.subscription.status)}{bootstrap.subscription.currentPeriodEnd && ` · ${bootstrap.subscription.status === "canceling" ? "Acceso hasta" : "Próxima renovación"}: ${displayDate(bootstrap.subscription.currentPeriodEnd)}`}</p>}
+          {bootstrap.subscription?.status === "past_due" && <p><strong>Actualiza tu método de pago</strong> desde el <a href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">portal de facturación</a> para conservar la suscripción.</p>}
         </div>
         <button className="button secondary small" type="button" onClick={signOut}>Cerrar sesión</button>
       </div>
@@ -593,15 +609,18 @@ export default function AccountApp() {
       <section className="account-card">
         <div className="account-card-head">
           <div><h3>Historial</h3><p>{bootstrap.usage?.savedRuns || 0} de {limits.savedRunLimit} guardados</p></div>
-          {activeCompanyId && <a className="button secondary small" href={`/api/v1/export?organizationId=${encodeURIComponent(activeCompanyId)}`}>Exportar CSV</a>}
+          {activeCompanyId && <div className="button-row">
+            {hasRunFilters && <a className="button secondary small" href={exportUrl(true)}>Exportar resultados filtrados</a>}
+            <a className="button secondary small" href={exportUrl(false)}>Exportar todo el historial</a>
+          </div>}
         </div>
         <div className="form-grid history-filters">
-          <label className="field"><span>Buscar referencia</span><input value={runSearch} maxLength={80} placeholder="EMP-001" onChange={(event) => setRunSearch(event.target.value)} /></label>
+          <label className="field"><span>Buscar referencia</span><input value={runSearchInput} maxLength={80} placeholder="EMP-001" onChange={(event) => setRunSearchInput(event.target.value)} /></label>
           <label className="field"><span>País</span><select value={runCountry} onChange={(event) => setRunCountry(event.target.value as RunFilterCountry)}><option value="">Todos</option>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
           <label className="field"><span>Herramienta</span><select value={runTool} onChange={(event) => setRunTool(event.target.value as RunFilterTool)}><option value="">Todas</option><option value="vacaciones">Vacaciones</option><option value="factor-imss">Factor de Integración IMSS</option></select></label>
           <label className="field"><span>Desde</span><input value={runFrom} type="date" onChange={(event) => setRunFrom(event.target.value)} /></label>
           <label className="field"><span>Hasta</span><input value={runTo} type="date" onChange={(event) => setRunTo(event.target.value)} /></label>
-          <div className="button-row"><button className="button secondary small" type="button" onClick={() => { setRunSearch(""); setRunCountry(""); setRunTool(""); setRunFrom(""); setRunTo(""); }}>Limpiar filtros</button></div>
+          <div className="button-row"><button className="button secondary small" type="button" onClick={() => { setRunSearchInput(""); setRunSearch(""); setRunCountry(""); setRunTool(""); setRunFrom(""); setRunTo(""); }}>Limpiar filtros</button></div>
         </div>
         <div className="table-wrap">
           <table>
@@ -639,9 +658,9 @@ export default function AccountApp() {
 
       <section className="account-card danger-zone">
         <h3>Privacidad y control</h3>
-        <p>Puedes eliminar los cálculos y seguimientos de fechas creados por tu cuenta. Las empresas compartidas y los datos creados por otros miembros no se eliminan.</p>
+        <p>Puedes eliminar los cálculos y seguimientos de fechas creados por tu cuenta.</p>
         <button type="button" disabled={busy} onClick={deleteProductData}>Eliminar mis datos del producto</button>
-        <p>Para cerrar toda la cuenta, primero cancela cualquier suscripción y transfiere las empresas que tengan otros miembros.</p>
+        <p>Para cerrar toda la cuenta, primero cancela cualquier suscripción activa.</p>
         <button type="button" disabled={busy} onClick={deleteAccount}>Eliminar mi cuenta</button>
       </section>
     </div>

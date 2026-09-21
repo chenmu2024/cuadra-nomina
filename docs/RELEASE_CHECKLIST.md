@@ -42,7 +42,7 @@ Estas comprobaciones requieren observación humana o coordinación externa. Son 
 - [x] Configurar el retorno de ambos productos a `https://cuadranomina.com/cuenta/?billing=return`.
 - [x] Probar Checkout, webhook firmado, activación de plan, portal del consumidor y cancelación con una operación controlada. La evidencia quedó registrada en `paymentFlowTested` tras completar el ciclo real.
 - [ ] Revisar periódicamente la cuenta de cobro y la política de reembolsos de Waffo Pancake.
-- [ ] Confirmar periódicamente que la tienda y el Checkout mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
+- [ ] Confirmar periódicamente que la tienda, el Checkout y el portal mantienen condiciones vigentes de cancelación y reembolso, y que el soporte puede tramitar solicitudes y reclamaciones en español.
 - [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.
 
 ## GitHub y Cloudflare
