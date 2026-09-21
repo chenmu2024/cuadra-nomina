@@ -9,6 +9,8 @@ export interface PlanLimits {
   companyLimit: number;
   savedRunLimit: number;
   reminderLimit: number;
+  comparisonProfileLimit: number;
+  comparisonSummaryLimit: number;
 }
 
 export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
@@ -19,6 +21,8 @@ export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
     companyLimit: 1,
     savedRunLimit: 0,
     reminderLimit: 0,
+    comparisonProfileLimit: 0,
+    comparisonSummaryLimit: 0,
   },
   profesional: {
     code: "profesional",
@@ -27,6 +31,8 @@ export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
     companyLimit: 5,
     savedRunLimit: 500,
     reminderLimit: 100,
+    comparisonProfileLimit: 10,
+    comparisonSummaryLimit: 500,
   },
   despacho: {
     code: "despacho",
@@ -35,6 +41,8 @@ export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
     companyLimit: 20,
     savedRunLimit: 5000,
     reminderLimit: 1000,
+    comparisonProfileLimit: 100,
+    comparisonSummaryLimit: 5000,
   },
 };
 

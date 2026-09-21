@@ -16,7 +16,7 @@ const schema = makeBreadcrumbSchema([
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Precios</span></nav>
       <p class="eyebrow">Planes claros</p>
       <h1>Elige el nivel que necesitas</h1>
-      <p class="lede">La comparación local de archivos es gratuita. Los planes de pago añaden historial, empresas y seguimientos de fechas dentro de tu cuenta.</p>
+      <p class="lede">La comparación local de archivos es gratuita. Los planes de pago añaden perfiles reutilizables, resúmenes de revisión, historial y empresas dentro de tu cuenta.</p>
     </div>
   </header>
 
@@ -41,6 +41,8 @@ const schema = makeBreadcrumbSchema([
             <tr><td>Empresas</td><td>{PLAN_LIMITS.gratis.companyLimit}</td><td>{PLAN_LIMITS.profesional.companyLimit}</td><td>{PLAN_LIMITS.despacho.companyLimit}</td></tr>
             <tr><td>Cálculos guardados</td><td>—</td><td>{PLAN_LIMITS.profesional.savedRunLimit}</td><td>{PLAN_LIMITS.despacho.savedRunLimit}</td></tr>
             <tr><td>Seguimientos de fechas en cuenta</td><td>—</td><td>{PLAN_LIMITS.profesional.reminderLimit}</td><td>{PLAN_LIMITS.despacho.reminderLimit}</td></tr>
+            <tr><td>Perfiles de comparación reutilizables</td><td>—</td><td>{PLAN_LIMITS.profesional.comparisonProfileLimit}</td><td>{PLAN_LIMITS.despacho.comparisonProfileLimit}</td></tr>
+            <tr><td>Resúmenes de revisión guardados</td><td>—</td><td>{PLAN_LIMITS.profesional.comparisonSummaryLimit}</td><td>{PLAN_LIMITS.despacho.comparisonSummaryLimit}</td></tr>
             <tr><td>Historial, versión de regla y CSV</td><td>—</td><td>Incluidos</td><td>Incluidos</td></tr>
           </tbody>
         </table>

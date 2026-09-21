@@ -26,7 +26,7 @@ interface BootstrapData {
   plan?: PlanCode;
   subscription?: { plan: Exclude<PlanCode, "gratis">; status: string; currentPeriodEnd: string | null } | null;
   limits?: (typeof PLAN_LIMITS)[PlanCode];
-  usage?: { savedRuns: number; reminders: number };
+  usage?: { savedRuns: number; reminders: number; comparisonProfiles: number; comparisonSummaries: number };
   authAvailable: boolean;
   billingAvailable: boolean;
 }
@@ -50,6 +50,15 @@ interface Reminder {
   status: string;
   countryCode: CountryCode;
   ruleSetId: string;
+}
+
+interface ComparisonSummary {
+  id: string;
+  title: string;
+  periodA: string | null;
+  periodB: string | null;
+  createdAt: string;
+  summary: { counts: Record<string, number>; controlTotals: Array<{ label: string; totalA: number; totalB: number; difference: number; decimals: number }> };
 }
 
 interface PageResult<T> {
@@ -105,10 +114,13 @@ export default function AccountApp() {
   const [activeCompanyId, setActiveCompanyId] = useState("");
   const [runs, setRuns] = useState<Run[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [comparisonSummaries, setComparisonSummaries] = useState<ComparisonSummary[]>([]);
   const [runPage, setRunPage] = useState(1);
   const [reminderPage, setReminderPage] = useState(1);
+  const [comparisonSummaryPage, setComparisonSummaryPage] = useState(1);
   const [runsHaveMore, setRunsHaveMore] = useState(false);
   const [remindersHaveMore, setRemindersHaveMore] = useState(false);
+  const [comparisonSummariesHaveMore, setComparisonSummariesHaveMore] = useState(false);
   const [runSearchInput, setRunSearchInput] = useState("");
   const [runSearch, setRunSearch] = useState("");
   const [runCountry, setRunCountry] = useState<RunFilterCountry>("");
@@ -183,6 +195,13 @@ export default function AccountApp() {
     setRemindersHaveMore(reminderData.hasMore);
   }, []);
 
+  const refreshComparisonSummaries = useCallback(async (organizationId: string, requestedPage = 1, signal?: AbortSignal) => {
+    if (!organizationId) { setComparisonSummaries([]); setComparisonSummariesHaveMore(false); return; }
+    const data = await api<PageResult<ComparisonSummary> & { summaries: ComparisonSummary[] }>(`/api/v1/comparison-summaries?${new URLSearchParams({ organizationId, limit: "50", page: String(requestedPage) })}`, { signal });
+    setComparisonSummaries(data.summaries);
+    setComparisonSummariesHaveMore(data.hasMore);
+  }, []);
+
   useEffect(() => {
     refreshBootstrap().catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo abrir la cuenta."));
   }, [refreshBootstrap]);
@@ -244,6 +263,13 @@ export default function AccountApp() {
   }, [activeCompanyId, bootstrap?.session, refreshReminders, reminderPage]);
 
   useEffect(() => {
+    if (!bootstrap?.session) return;
+    const controller = new AbortController();
+    refreshComparisonSummaries(activeCompanyId, comparisonSummaryPage, controller.signal).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudieron cargar las revisiones."));
+    return () => controller.abort();
+  }, [activeCompanyId, bootstrap?.session, comparisonSummaryPage, refreshComparisonSummaries]);
+
+  useEffect(() => {
     const timeout = window.setTimeout(() => {
       setRunSearch(runSearchInput);
       setRunPage(1);
@@ -299,6 +325,7 @@ export default function AccountApp() {
       setActiveCompanyId(result.data.id);
       setRunPage(1);
       setReminderPage(1);
+      setComparisonSummaryPage(1);
       event.currentTarget.reset();
       await refreshBootstrap();
       setMessage("Empresa creada.");
@@ -334,6 +361,7 @@ export default function AccountApp() {
     setActiveCompanyId(organizationId);
     setRunPage(1);
     setReminderPage(1);
+    setComparisonSummaryPage(1);
   }
 
   async function saveCalculation(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
@@ -461,6 +489,18 @@ export default function AccountApp() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function deleteComparisonSummary(id: string) {
+    if (!activeCompanyId || !window.confirm("¿Eliminar este resumen de revisión? Esta acción no se puede deshacer.")) return;
+    setBusy(true); setMessage("");
+    try {
+      await api(`/api/v1/comparison-summaries/${id}`, { method: "DELETE", body: JSON.stringify({ organizationId: activeCompanyId }) });
+      const nextPage = comparisonSummaries.length === 1 && comparisonSummaryPage > 1 ? comparisonSummaryPage - 1 : comparisonSummaryPage;
+      setComparisonSummaryPage(nextPage);
+      await Promise.all([refreshComparisonSummaries(activeCompanyId, nextPage), refreshBootstrap()]);
+      setMessage("Resumen de revisión eliminado.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "No se pudo eliminar el resumen."); } finally { setBusy(false); }
   }
 
   async function upgrade(plan: "profesional" | "despacho") {
@@ -670,18 +710,32 @@ export default function AccountApp() {
         </div>
       </section>
 
+      <section className="account-card">
+        <div className="account-card-head"><div><h3>Revisiones de nómina</h3><p>{bootstrap.usage?.comparisonSummaries || 0} resúmenes guardados · {bootstrap.usage?.comparisonProfiles || 0} perfiles</p></div><a className="button secondary small" href="/validar-nomina-excel/">Abrir comparador</a></div>
+        <p>Los resúmenes conservan conteos y totales por campo; no contienen archivos ni referencias de personas.</p>
+        <div className="account-list">
+          {comparisonSummaries.map((summary) => <div className="account-list-row" key={summary.id}><div><strong>{summary.title}</strong><span>{summary.periodA || "Archivo A"} → {summary.periodB || "Archivo B"} · {summary.summary.counts.CAMBIO || 0} cambios · {displayDate(summary.createdAt)}</span></div><div className="account-list-actions"><button type="button" disabled={busy} onClick={() => deleteComparisonSummary(summary.id)}>Eliminar</button></div></div>)}
+          {comparisonSummaries.length === 0 && <p>No hay resúmenes de comparación para esta empresa.</p>}
+        </div>
+        <div className="button-row">
+          <button type="button" className="button secondary small" disabled={busy || comparisonSummaryPage === 1} onClick={() => setComparisonSummaryPage((page) => page - 1)}>Anterior</button>
+          <span>Página {comparisonSummaryPage}</span>
+          <button type="button" className="button secondary small" disabled={busy || !comparisonSummariesHaveMore} onClick={() => setComparisonSummaryPage((page) => page + 1)}>Siguiente</button>
+        </div>
+      </section>
+
       <section className="account-card" id="planes">
         <h3>Planes y precios</h3>
-        <p>La comparación universal es gratuita. Los planes de pago guardan cálculos y seguimientos de fechas en la cuenta, separados por país y versión de regla.</p>
+        <p>La comparación universal es gratuita. Los planes de pago añaden perfiles reutilizables, resúmenes de revisión, historial y seguimientos de fechas en la cuenta.</p>
         <div className="plan-grid">
           {(["profesional", "despacho"] as const).map((code) => {
             const option = PLAN_LIMITS[code];
             const value = code === "profesional"
-              ? "Historial, cálculos guardados, empresas, seguimientos de fechas en cuenta, versión de regla y exportación por empresa."
-              : "Límites más altos para gestionar varias empresas o clientes, con historial, seguimientos de fechas en cuenta, versión de regla y exportación por empresa.";
+              ? "10 perfiles reutilizables, resúmenes de revisión, historial, empresas, seguimientos de fechas y exportación por empresa."
+              : "100 perfiles y límites altos para gestionar varias empresas o clientes, con resúmenes, historial, seguimientos y exportación por empresa.";
             const isCurrentPlan = plan === code;
             const hasPaidPlan = plan !== "gratis";
-            return <article className={planIntent === code ? "selected-plan" : undefined} key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} seguimientos de fechas</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
+            return <article className={planIntent === code ? "selected-plan" : undefined} key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} seguimientos · {option.comparisonProfileLimit} perfiles</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
           })}
         </div>
         {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al verificar que los productos de Waffo Pancake coincidan con estos precios.</p>}

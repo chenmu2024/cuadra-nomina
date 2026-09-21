@@ -87,12 +87,43 @@ const PRODUCT_RATE_LIMITS = {
   export: { maximum: 10, windowMs: 60_000 },
   runWrite: { maximum: 60, windowMs: 60_000 },
   reminderWrite: { maximum: 60, windowMs: 60_000 },
+  comparisonProfileWrite: { maximum: 30, windowMs: 60_000 },
+  comparisonSummaryWrite: { maximum: 30, windowMs: 60_000 },
 } as const;
 
 type ProductRateLimitScope = keyof typeof PRODUCT_RATE_LIMITS;
 
 interface ProductRateLimitRow {
   requestCount: number;
+}
+
+interface ComparisonProfileConfiguration {
+  version: 1;
+  sheetAName: string;
+  sheetBName: string;
+  headerRowA: number;
+  headerRowB: number;
+  keyMappings: Array<{ label: string; columnA: string; columnB: string }>;
+  fields: Array<{ label: string; columnA: string; columnB: string; decimals: number; unit: string; blankPolicy: string; tolerance?: { kind: string; value?: number } }>;
+  numericFormatA: string;
+  numericFormatB: string;
+  duplicateHandling: string;
+  tolerance: { kind: string; value?: number };
+}
+
+interface ComparisonSummaryPayload {
+  totalRowsA: number;
+  totalRowsB: number;
+  completeKeysA: number;
+  completeKeysB: number;
+  incompleteKeysA: number;
+  incompleteKeysB: number;
+  duplicateKeysA: number;
+  duplicateKeysB: number;
+  invalidAmountsA: number;
+  invalidAmountsB: number;
+  counts: Record<string, number>;
+  controlTotals: Array<{ label: string; unit: string; decimals: number; totalA: number; totalB: number; difference: number }>;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -162,6 +193,60 @@ function readOptionalInteger(value: unknown, label: string, minimum: number, max
     throw new ApiError(400, `${label} debe estar entre ${minimum} y ${maximum}.`);
   }
   return parsed;
+}
+
+function readPlainObject(value: unknown, label: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new ApiError(400, `${label} no es válido.`);
+  return value as Record<string, unknown>;
+}
+
+function readComparisonTolerance(value: unknown, label: string): { kind: "exact" | "absolute" | "percent"; value?: number } {
+  const record = readPlainObject(value, label);
+  const kind = readText(record.kind, label, 16) as "exact" | "absolute" | "percent";
+  if (!( ["exact", "absolute", "percent"] as const).includes(kind)) throw new ApiError(400, `${label} no es válida.`);
+  return kind === "exact" ? { kind } : { kind, value: readOptionalNumber(record.value, label, 0, 1_000_000) ?? 0 };
+}
+
+function readOptionalNumber(value: unknown, label: string, minimum: number, maximum: number): number | undefined {
+  if (value == null || value === "") return undefined;
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed) || parsed < minimum || parsed > maximum) throw new ApiError(400, `${label} debe estar entre ${minimum} y ${maximum}.`);
+  return parsed;
+}
+
+export function readComparisonConfiguration(value: unknown): ComparisonProfileConfiguration {
+  const record = readPlainObject(value, "La configuración");
+  const keyMappings = Array.isArray(record.keyMappings) ? record.keyMappings : [];
+  const fields = Array.isArray(record.fields) ? record.fields : [];
+  if (keyMappings.length < 1 || keyMappings.length > 6 || fields.length < 1 || fields.length > 20) throw new ApiError(400, "La configuración debe incluir de 1 a 6 claves y de 1 a 20 campos.");
+  const mapping = (item: unknown, label: string) => {
+    const entry = readPlainObject(item, label);
+    return { label: readText(entry.label, `${label} nombre`, 80), columnA: readText(entry.columnA, `${label} columna A`, 160), columnB: readText(entry.columnB, `${label} columna B`, 160) };
+  };
+  const parsedFields = fields.map((item, index) => {
+    const entry = readPlainObject(item, `El campo ${index + 1}`);
+    const base = mapping(entry, `El campo ${index + 1}`);
+    const unit = readText(entry.unit, `La unidad del campo ${index + 1}`, 16);
+    const blankPolicy = readText(entry.blankPolicy, `Los vacíos del campo ${index + 1}`, 16);
+    if (!( ["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity") || !( ["review", "zero"] as const).includes(blankPolicy as "review" | "zero")) throw new ApiError(400, "La configuración de campo no está permitida.");
+    const tolerance = entry.tolerance == null ? undefined : readComparisonTolerance(entry.tolerance, `La tolerancia del campo ${index + 1}`);
+    return { ...base, decimals: readInteger(entry.decimals, `Los decimales del campo ${index + 1}`, 0, 6), unit, blankPolicy, ...(tolerance ? { tolerance } : {}) };
+  });
+  const numericFormatA = readText(record.numericFormatA, "El formato del archivo A", 16);
+  const numericFormatB = readText(record.numericFormatB, "El formato del archivo B", 16);
+  const duplicateHandling = readText(record.duplicateHandling, "El tratamiento de duplicados", 16);
+  if (!( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatA as "auto" | "decimal-comma" | "decimal-dot") || !( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatB as "auto" | "decimal-comma" | "decimal-dot") || !( ["block", "sum", "last", "separate"] as const).includes(duplicateHandling as "block" | "sum" | "last" | "separate")) throw new ApiError(400, "La configuración de comparación no está permitida.");
+  return { version: 1, sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
+}
+
+export function readComparisonSummary(value: unknown): ComparisonSummaryPayload {
+  const record = readPlainObject(value, "El resumen");
+  const count = (key: string) => readInteger(record[key], `El resumen ${key}`, 0, 20_000);
+  const countsRecord = readPlainObject(record.counts, "Los conteos");
+  const counts = Object.fromEntries(["CAMBIO", "DENTRO_TOLERANCIA", "SOLO_ARCHIVO_A", "SOLO_ARCHIVO_B", "SIN_CAMBIO", "IMPORTE_INVALIDO"].map((key) => [key, readInteger(countsRecord[key] ?? 0, `El conteo ${key}`, 0, 20_000)]));
+  const controlTotals = Array.isArray(record.controlTotals) ? record.controlTotals : [];
+  if (controlTotals.length > 20) throw new ApiError(400, "Hay demasiados totales de control.");
+  return { totalRowsA: count("totalRowsA"), totalRowsB: count("totalRowsB"), completeKeysA: count("completeKeysA"), completeKeysB: count("completeKeysB"), incompleteKeysA: count("incompleteKeysA"), incompleteKeysB: count("incompleteKeysB"), duplicateKeysA: count("duplicateKeysA"), duplicateKeysB: count("duplicateKeysB"), invalidAmountsA: count("invalidAmountsA"), invalidAmountsB: count("invalidAmountsB"), counts, controlTotals: controlTotals.map((item, index) => { const total = readPlainObject(item, `El total ${index + 1}`); const unit = readText(total.unit, `La unidad del total ${index + 1}`, 16); if (!(["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity")) throw new ApiError(400, "La unidad de un total de control no está permitida."); return { label: readText(total.label, `El total ${index + 1}`, 80), unit, decimals: readInteger(total.decimals, `Los decimales del total ${index + 1}`, 0, 6), totalA: readOptionalNumber(total.totalA, `El total A ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, totalB: readOptionalNumber(total.totalB, `El total B ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, difference: readOptionalNumber(total.difference, `La diferencia ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0 }; }) };
 }
 
 export function readQueryInteger(value: string | null, label: string, minimum: number, maximum: number, fallback: number): number {
@@ -270,8 +355,10 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
       `SELECT
         ((SELECT COUNT(*) FROM calculationRun WHERE createdBy = ?)
           + (SELECT COUNT(*) FROM countryCalculationRun WHERE createdBy = ?)) AS savedRuns,
-        (SELECT COUNT(*) FROM anniversaryReminder WHERE createdBy = ? AND status = 'pending') AS reminders`,
-    ).bind(session.user.id, session.user.id, session.user.id).first<{ savedRuns: number; reminders: number }>(),
+        (SELECT COUNT(*) FROM anniversaryReminder WHERE createdBy = ? AND status = 'pending') AS reminders,
+        (SELECT COUNT(*) FROM comparisonProfile WHERE createdBy = ?) AS comparisonProfiles,
+        (SELECT COUNT(*) FROM comparisonSummary WHERE createdBy = ?) AS comparisonSummaries`,
+    ).bind(session.user.id, session.user.id, session.user.id, session.user.id, session.user.id).first<{ savedRuns: number; reminders: number; comparisonProfiles: number; comparisonSummaries: number }>(),
   ]);
   const plan = subscription?.plan || "gratis";
 
@@ -284,6 +371,8 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
     usage: {
       savedRuns: Number(usage?.savedRuns || 0),
       reminders: Number(usage?.reminders || 0),
+      comparisonProfiles: Number(usage?.comparisonProfiles || 0),
+      comparisonSummaries: Number(usage?.comparisonSummaries || 0),
     },
     authAvailable: isAuthConfigured(env),
     billingAvailable: isBillingConfigured(env),
@@ -607,11 +696,95 @@ async function exportRuns(request: Request, env: Env, userId: string) {
   });
 }
 
+async function listComparisonProfiles(request: Request, env: Env, userId: string) {
+  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const result = await env.DB.prepare(
+    "SELECT id, name, configurationJson, createdAt, updatedAt FROM comparisonProfile WHERE organizationId = ? ORDER BY updatedAt DESC LIMIT 100",
+  ).bind(organizationId).all<{ id: string; name: string; configurationJson: string; createdAt: string; updatedAt: string }>();
+  return json({ profiles: result.results.map((profile) => ({ ...profile, configuration: JSON.parse(profile.configurationJson) })) });
+}
+
+async function saveComparisonProfile(request: Request, env: Env, userId: string) {
+  await enforceUserRateLimit(env, userId, "comparisonProfileWrite");
+  const body = await readJson(request);
+  const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const plan = await getUserPlan(env, userId);
+  const limit = PLAN_LIMITS[plan].comparisonProfileLimit;
+  if (limit === 0) return json({ error: "paid_plan_required" }, 402);
+  const usage = await env.DB.prepare("SELECT COUNT(*) AS count FROM comparisonProfile WHERE createdBy = ?").bind(userId).first<{ count: number }>();
+  if (Number(usage?.count || 0) >= limit) return json({ error: "comparison_profile_limit_reached", limit }, 409);
+  const configuration = readComparisonConfiguration(body.configuration);
+  const id = crypto.randomUUID(); const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO comparisonProfile (id, organizationId, createdBy, name, configurationJson, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, organizationId, userId, readText(body.name, "El nombre del perfil", 80), JSON.stringify(configuration), now, now),
+    auditStatement(env, userId, organizationId, "comparison_profile.created", "comparisonProfile", id),
+  ]);
+  return json({ id, configuration }, 201);
+}
+
+async function deleteComparisonProfile(request: Request, env: Env, userId: string, id: string) {
+  const body = await readJson(request); const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM comparisonProfile WHERE id = ? AND organizationId = ?").bind(id, organizationId),
+    auditStatement(env, userId, organizationId, "comparison_profile.deleted", "comparisonProfile", id),
+  ]);
+  return json({ success: true });
+}
+
+async function listComparisonSummaries(request: Request, env: Env, userId: string) {
+  const url = new URL(request.url);
+  const organizationId = readText(url.searchParams.get("organizationId"), "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const limit = readQueryInteger(url.searchParams.get("limit"), "El límite", 1, 100, 50);
+  const page = readQueryInteger(url.searchParams.get("page"), "La página", 1, 1_000, 1);
+  const result = await env.DB.prepare(
+    "SELECT id, profileId, title, periodA, periodB, summaryJson, createdAt FROM comparisonSummary WHERE organizationId = ? ORDER BY createdAt DESC LIMIT ? OFFSET ?",
+  ).bind(organizationId, limit + 1, (page - 1) * limit).all<{ id: string; profileId: string | null; title: string; periodA: string | null; periodB: string | null; summaryJson: string; createdAt: string }>();
+  return json({ summaries: result.results.slice(0, limit).map((summary) => ({ ...summary, summary: JSON.parse(summary.summaryJson) })), page, hasMore: result.results.length > limit });
+}
+
+async function saveComparisonSummary(request: Request, env: Env, userId: string) {
+  await enforceUserRateLimit(env, userId, "comparisonSummaryWrite");
+  const body = await readJson(request); const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  const plan = await getUserPlan(env, userId); const limit = PLAN_LIMITS[plan].comparisonSummaryLimit;
+  if (limit === 0) return json({ error: "paid_plan_required" }, 402);
+  const usage = await env.DB.prepare("SELECT COUNT(*) AS count FROM comparisonSummary WHERE createdBy = ?").bind(userId).first<{ count: number }>();
+  if (Number(usage?.count || 0) >= limit) return json({ error: "comparison_summary_limit_reached", limit }, 409);
+  const configuration = readComparisonConfiguration(body.configuration); const summary = readComparisonSummary(body.summary);
+  const profileId = readText(body.profileId, "El perfil", 64, false) || null;
+  if (profileId) {
+    const profile = await env.DB.prepare("SELECT id FROM comparisonProfile WHERE id = ? AND organizationId = ? LIMIT 1").bind(profileId, organizationId).first<{ id: string }>();
+    if (!profile) throw new ApiError(400, "El perfil no pertenece a esta empresa.");
+  }
+  const id = crypto.randomUUID(); const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO comparisonSummary (id, organizationId, createdBy, profileId, title, periodA, periodB, summaryJson, configurationJson, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(id, organizationId, userId, profileId, readText(body.title, "El título", 80), readText(body.periodA, "El periodo A", 80, false) || null, readText(body.periodB, "El periodo B", 80, false) || null, JSON.stringify(summary), JSON.stringify(configuration), now),
+    auditStatement(env, userId, organizationId, "comparison_summary.saved", "comparisonSummary", id),
+  ]);
+  return json({ id }, 201);
+}
+
+async function deleteComparisonSummary(request: Request, env: Env, userId: string, id: string) {
+  const body = await readJson(request); const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM comparisonSummary WHERE id = ? AND organizationId = ?").bind(id, organizationId),
+    auditStatement(env, userId, organizationId, "comparison_summary.deleted", "comparisonSummary", id),
+  ]);
+  return json({ success: true });
+}
+
 async function deleteMyProductData(env: Env, userId: string) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM calculationRun WHERE createdBy = ?").bind(userId),
     env.DB.prepare("DELETE FROM countryCalculationRun WHERE createdBy = ?").bind(userId),
     env.DB.prepare("DELETE FROM anniversaryReminder WHERE createdBy = ?").bind(userId),
+    env.DB.prepare("DELETE FROM comparisonProfile WHERE createdBy = ?").bind(userId),
+    env.DB.prepare("DELETE FROM comparisonSummary WHERE createdBy = ?").bind(userId),
     env.DB.prepare("DELETE FROM auditEvent WHERE userId = ?").bind(userId),
   ]);
   return json({ success: true });
@@ -691,6 +864,26 @@ export async function handleV1Api(request: Request, env: Env): Promise<Response>
     }
     if (url.pathname === "/api/v1/export" && request.method === "GET") {
       return await exportRuns(request, env, session.user.id);
+    }
+    if (url.pathname === "/api/v1/comparison-profiles" && request.method === "GET") {
+      return await listComparisonProfiles(request, env, session.user.id);
+    }
+    if (url.pathname === "/api/v1/comparison-profiles" && request.method === "POST") {
+      return await saveComparisonProfile(request, env, session.user.id);
+    }
+    const comparisonProfileMatch = url.pathname.match(/^\/api\/v1\/comparison-profiles\/([a-f0-9-]+)$/i);
+    if (comparisonProfileMatch && request.method === "DELETE") {
+      return await deleteComparisonProfile(request, env, session.user.id, comparisonProfileMatch[1]);
+    }
+    if (url.pathname === "/api/v1/comparison-summaries" && request.method === "GET") {
+      return await listComparisonSummaries(request, env, session.user.id);
+    }
+    if (url.pathname === "/api/v1/comparison-summaries" && request.method === "POST") {
+      return await saveComparisonSummary(request, env, session.user.id);
+    }
+    const comparisonSummaryMatch = url.pathname.match(/^\/api\/v1\/comparison-summaries\/([a-f0-9-]+)$/i);
+    if (comparisonSummaryMatch && request.method === "DELETE") {
+      return await deleteComparisonSummary(request, env, session.user.id, comparisonSummaryMatch[1]);
     }
     if (url.pathname === "/api/v1/my-product-data" && request.method === "DELETE") {
       return await deleteMyProductData(env, session.user.id);
