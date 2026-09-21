@@ -10,7 +10,13 @@ export type SeverityReason = "ZERO_BASE" | "PERCENTAGE" | "ABSOLUTE" | null;
 
 export const PAYROLL_HEADER_ALIASES = {
   key: ["empleado", "id empleado", "codigo empleado", "trabajador", "id trabajador", "legajo", "documento", "rut", "rfc", "cuil", "curp", "id", "codigo"],
-  amount: ["neto", "neto a pagar", "pago neto", "liquido", "liquido a pagar", "total", "importe", "remuneracion", "salario", "sueldo", "bruto", "salario bruto", "sueldo bruto", "devengado", "bono", "deduccion", "isr", "imss", "cuota", "horas", "horas trabajadas"],
+  amount: ["neto", "neto a pagar", "pago neto", "liquido", "liquido a pagar", "total neto", "total", "importe", "remuneracion", "salario", "sueldo", "bruto", "salario bruto", "sueldo bruto", "total devengado", "devengado", "bono", "deduccion", "isr", "imss", "cuota", "horas", "horas trabajadas"],
+} as const;
+
+// Los alias genéricos solo sirven como una pista: no seleccionan una columna por sí solos.
+export const PAYROLL_HEADER_ALIAS_SCORES = {
+  key: { "id empleado": 100, "codigo empleado": 100, "id trabajador": 100, empleado: 90, trabajador: 90, legajo: 90, rut: 90, rfc: 90, cuil: 90, curp: 90, id: 80, codigo: 40, documento: 40 },
+  amount: { "neto a pagar": 100, "pago neto": 100, "liquido a pagar": 100, "total neto": 100, "salario bruto": 100, "sueldo bruto": 100, "total devengado": 100, neto: 90, liquido: 90, bruto: 90, devengado: 90, isr: 90, imss: 90, horas: 90, "horas trabajadas": 90, bono: 80, deduccion: 80, total: 40, importe: 40, remuneracion: 40, salario: 40, sueldo: 40, cuota: 40 },
 } as const;
 
 export interface PayrollCell { displayText: string; rawValue: string | number | null; }
@@ -36,6 +42,13 @@ function headerTokens(value: string): string[] { return normalizeText(value).rep
 export function matchesPayrollAlias(header: string, alias: string): boolean {
   const headerWords = headerTokens(header); const aliasWords = headerTokens(alias);
   return aliasWords.length > 0 && aliasWords.every((word) => headerWords.includes(word));
+}
+export function scorePayrollHeaderAlias(header: string, kind: "key" | "amount"): number {
+  return Math.max(0, ...PAYROLL_HEADER_ALIASES[kind].map((alias) => matchesPayrollAlias(header, alias) ? PAYROLL_HEADER_ALIAS_SCORES[kind][alias as keyof typeof PAYROLL_HEADER_ALIAS_SCORES[typeof kind]] : 0));
+}
+export function comparisonDimension(field: Pick<FieldMapping, "unit" | "currency">): string {
+  const unit = field.unit ?? "amount";
+  return unit === "amount" ? `amount:${field.currency ?? "unspecified"}` : unit;
 }
 function round(value: number): number { return Number(value.toFixed(6)); }
 function cellDisplayText(value: PayrollInputCell): string { return value == null ? "" : typeof value === "object" ? value.displayText : String(value); }
@@ -171,15 +184,20 @@ export function compareDifferenceSeverity(left: DifferenceRow, right: Difference
 
 export function inspectPayrollRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): PayrollDataQuality { return groupRows(rows, keyMappings, fields, side, numericFormat).quality; }
 export function findAmbiguousAmountCells(rows: PayrollInputRow[], indices: number[]): boolean { return rows.some((row) => indices.some((index) => { const value = cellRawValue(row[index]); return typeof value === "string" && isAmbiguousPayrollAmount(value); })); }
-export function detectColumn(headers: string[], kind: "key" | "amount"): number { return headers.findIndex((header) => PAYROLL_HEADER_ALIASES[kind].some((alias) => matchesPayrollAlias(header, alias))); }
+export function detectColumn(headers: string[], kind: "key" | "amount"): number {
+  const scored = headers.map((header, index) => ({ index, score: scorePayrollHeaderAlias(header, kind) }));
+  const highest = Math.max(0, ...scored.map((candidate) => candidate.score));
+  const winners = scored.filter((candidate) => candidate.score === highest);
+  return highest >= 80 && winners.length === 1 ? winners[0].index : -1;
+}
 
 export function suggestPayrollHeaderRow(rows: PayrollInputRow[], maximumRows = 20): number | null {
-  const candidates = [...PAYROLL_HEADER_ALIASES.key, ...PAYROLL_HEADER_ALIASES.amount];
   const scored = rows.slice(0, maximumRows).map((row, index) => {
     const values = row.map((cell) => cellDisplayText(cell).trim()).filter(Boolean);
     const textValues = values.filter((value) => !/^[-+]?\d+(?:[.,]\d+)?$/.test(value));
-    const matches = values.reduce((score, value) => score + candidates.filter((candidate) => matchesPayrollAlias(value, candidate)).length, 0);
-    return { index, score: Math.min(values.length, 8) + Math.round((textValues.length / Math.max(values.length, 1)) * 2) + matches * 3, matches };
+    const matches = values.map((value) => Math.max(scorePayrollHeaderAlias(value, "key"), scorePayrollHeaderAlias(value, "amount"))).filter((score) => score >= 80);
+    const evidence = matches.reduce((total, score) => total + score, 0);
+    return { index, score: Math.min(values.length, 8) + Math.round((textValues.length / Math.max(values.length, 1)) * 2) + matches.length * 3 + evidence / 100, matches: matches.length };
   }).filter((candidate) => candidate.matches > 0).sort((left, right) => right.score - left.score || right.matches - left.matches);
   const best = scored[0]; const next = scored[1];
   return best && best.score >= 7 && (!next || best.score >= next.score + 2) ? best.index : null;

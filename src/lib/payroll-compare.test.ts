@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDifferenceSeverity, comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
+import { compareDifferenceSeverity, comparisonDimension, comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, scorePayrollHeaderAlias, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -168,6 +168,20 @@ describe("comparación universal de nómina", () => {
     expect(detectColumn(["RFC", "Importe"], "key")).toBe(0);
     expect(detectColumn(["Unidad", "Cantidad", "Liquidación"], "key")).toBe(-1);
     expect(matchesPayrollAlias("Unidad", "id")).toBe(false);
+  });
+
+  it("solo detecta una columna automática cuando la señal de encabezado es única y fuerte", () => {
+    expect(detectColumn(["Código departamento", "Código empleado", "Neto"], "key")).toBe(1);
+    expect(detectColumn(["Código departamento", "Documento"], "key")).toBe(-1);
+    expect(detectColumn(["Total empleados", "Total neto"], "amount")).toBe(1);
+    expect(detectColumn(["ID empleado", "Código empleado"], "key")).toBe(-1);
+    expect(scorePayrollHeaderAlias("Código departamento", "key")).toBe(40);
+  });
+
+  it("considera la moneda como parte de la dimensión comparable", () => {
+    expect(comparisonDimension({ unit: "amount", currency: "MXN" })).toBe("amount:MXN");
+    expect(comparisonDimension({ unit: "amount", currency: "USD" })).toBe("amount:USD");
+    expect(comparisonDimension({ unit: "hours" })).toBe("hours");
   });
 
   it("sugiere una fila de encabezados sin activarla automáticamente", () => {

@@ -17,7 +17,7 @@
           <strong data-inferred-service-year>—</strong>
           <label><input name="manualServiceYearEnabled" type="checkbox" /> Ajustar manualmente</label>
           <label for="anio-servicio" data-manual-service-year hidden>Año aplicable</label>
-          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="100" step="1" value="2" required disabled hidden />
+          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="100" step="1" value="" required disabled hidden />
           <small>Úsalo solo si existe una situación especial reconocida.</small>
         </div>
         <div class="field">
@@ -134,7 +134,7 @@
       try {
         const inferred = String(inferServiceYear(startDate.value, calculationDate.value));
         inferredServiceYear.textContent = inferred;
-        if (!manualServiceYearEnabled.checked) serviceYear.value = inferred;
+        if (!manualServiceYearEnabled.checked || !serviceYear.value) serviceYear.value = inferred;
         error.hidden = true;
         error.textContent = "";
       } catch {
@@ -146,6 +146,7 @@
       serviceYear.disabled = !enabled;
       serviceYear.hidden = !enabled;
       manualServiceYearLabel.hidden = !enabled;
+      if (enabled && !startDate.value) serviceYear.value = "";
       updateServiceYear();
     };
     const renderResult = (result: FactorResult) => {
