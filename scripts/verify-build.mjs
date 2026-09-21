@@ -144,4 +144,4 @@ for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
 if (mexicoTool.includes('"@type":"SoftwareApplication"')) throw new Error("La calculadora no debe declarar SoftwareApplication sin ofertas reales.");
 
-console.log("Build verificado: marca, países, herramienta local, canonicals, hreflang coherente, redirects, sitemap, noindex y activos presentes.");
+console.log("Build verificado: marca, países, herramienta local, canonicals, sin hreflang cruzado inapropiado, redirects, sitemap, noindex y activos presentes.");

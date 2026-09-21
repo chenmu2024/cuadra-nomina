@@ -24,7 +24,7 @@
   "analytics": { "enabled": false, "provider": "cloudflare-zaraz", "reviewed": false },
   "v1": {
     "enabled": true, "authProvider": "google", "databaseProvider": "cloudflare-d1", "billingProvider": "waffo-pancake",
-    "securityReviewed": true, "paymentFlowTested": false, "dataLifecycleTested": true
+    "securityReviewed": true, "paymentFlowTested": true, "dataLifecycleTested": true
   },
   "ruleSet": { "id": "MX-LFT-LSS-2026-09-2", "status": "approved" },
   "ruleReviews": {

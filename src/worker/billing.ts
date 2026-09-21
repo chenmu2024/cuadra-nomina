@@ -155,7 +155,7 @@ export async function createCheckout(
       currency: billingCurrency(env),
       buyerIdentity: user.id,
       buyerEmail: user.email,
-      successUrl: `${origin}/cuenta/`,
+      successUrl: `${origin}/cuenta/?billing=return`,
       language: CHECKOUT_LANGUAGE,
       metadata: { plan },
       orderMerchantExternalId: `cn-${crypto.randomUUID()}`,

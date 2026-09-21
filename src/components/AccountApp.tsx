@@ -8,6 +8,8 @@ const COUNTRY_OPTIONS = [
   ["mx", "México"], ["es", "España"], ["co", "Colombia"],
   ["ar", "Argentina"], ["pe", "Perú"], ["cl", "Chile"],
 ] as const;
+const BILLING_PORTAL_URL = "https://pancake.waffo.ai/consumer/portal/login";
+const BILLING_RETURN_DELAYS = [0, 1_000, 2_000, 4_000, 3_000];
 type CountryCode = (typeof COUNTRY_OPTIONS)[number][0];
 
 interface Company {
@@ -86,11 +88,14 @@ export default function AccountApp() {
   const [reminderCountry, setReminderCountry] = useState<CountryCode>("mx");
   const [newCompanyCountry, setNewCompanyCountry] = useState<CountryCode>("mx");
   const [toolCode, setToolCode] = useState<"factor-imss" | "vacaciones">("factor-imss");
+  const [billingReturn, setBillingReturn] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("billing") === "return");
+  const [billingRefreshAvailable, setBillingRefreshAvailable] = useState(false);
 
   const refreshBootstrap = useCallback(async () => {
     const data = await api<BootstrapData>("/api/v1/bootstrap");
     setBootstrap(data);
     setActiveCompanyId((current) => current || data.companies?.[0]?.organizationId || "");
+    return data;
   }, []);
 
   const refreshCompanyData = useCallback(async (organizationId: string) => {
@@ -111,6 +116,38 @@ export default function AccountApp() {
   useEffect(() => {
     refreshBootstrap().catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo abrir la cuenta."));
   }, [refreshBootstrap]);
+
+  useEffect(() => {
+    if (!billingReturn) return;
+    let cancelled = false;
+
+    const verifySubscription = async () => {
+      setMessage("Estamos verificando tu suscripción…");
+      setBillingRefreshAvailable(false);
+      for (const delay of BILLING_RETURN_DELAYS) {
+        if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+        if (cancelled) return;
+        try {
+          const data = await refreshBootstrap();
+          if (data.plan && data.plan !== "gratis") {
+            window.history.replaceState({}, "", "/cuenta/");
+            setBillingReturn(false);
+            setMessage(`Tu plan ${PLAN_LIMITS[data.plan].label} ya está activo.`);
+            return;
+          }
+        } catch {
+          // The normal account bootstrap effect reports a persistent error.
+        }
+      }
+      if (!cancelled) {
+        setMessage("El pago fue recibido, pero la activación puede tardar unos segundos.");
+        setBillingRefreshAvailable(true);
+      }
+    };
+
+    void verifySubscription();
+    return () => { cancelled = true; };
+  }, [billingReturn, refreshBootstrap]);
 
   useEffect(() => {
     if (!bootstrap?.session || sessionStorage.getItem("cn-signup-intent") !== "1") return;
@@ -355,7 +392,7 @@ export default function AccountApp() {
         <button className="button secondary small" type="button" onClick={signOut}>Cerrar sesión</button>
       </div>
 
-      {message && <p className="notice info" role="status">{message}</p>}
+      {message && <div className="notice info" role="status"><p>{message}</p>{billingRefreshAvailable && <button className="button secondary small" type="button" onClick={() => window.location.reload()}>Actualizar estado</button>}</div>}
 
       <section className="account-card">
         <div className="account-card-head">
@@ -458,11 +495,13 @@ export default function AccountApp() {
             const value = code === "profesional"
               ? "Historial, cálculos guardados, empresas, recordatorios, versión de regla y exportación por empresa."
               : "Límites más altos para gestionar varias empresas o clientes, con historial, recordatorios, versión de regla y exportación por empresa.";
-            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p><button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy || plan === code} onClick={() => upgrade(code)}>{plan === code ? "Plan actual" : "Elegir plan"}</button></article>;
+            const isCurrentPlan = plan === code;
+            const hasPaidPlan = plan !== "gratis";
+            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} recordatorios</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
           })}
         </div>
         {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al verificar que los productos de Waffo Pancake coincidan con estos precios.</p>}
-        {bootstrap.billingAvailable && plan !== "gratis" && <a className="button secondary small" href="https://pancake.waffo.ai/consumer/portal/login" target="_blank" rel="noopener noreferrer">Administrar facturación</a>}
+        {bootstrap.billingAvailable && plan !== "gratis" && <p>Los cambios de plan y la cancelación se gestionan desde el portal de facturación.</p>}
       </section>
 
       <section className="account-card danger-zone">

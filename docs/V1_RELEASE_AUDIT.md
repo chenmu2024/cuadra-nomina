@@ -13,11 +13,11 @@ Fecha: 17 de septiembre de 2026. Alcance fijo: México, España, Colombia, Argen
 
 ## Operaciones que siguen requiriendo acción real
 
-La prueba de punta a punta de pago no se marca como realizada sin completar en Waffo un ciclo controlado de Checkout, webhook, acceso y cancelación. No se usa una tarjeta real ni se inventa un evento. La cuenta Google OAuth y la eliminación de datos deben comprobarse también con una cuenta de prueba antes de retirar el bloqueo operativo.
+El 21 de septiembre de 2026 la persona operadora confirmó un ciclo controlado de Checkout, cobro, retorno, webhook, activación de acceso, portal y cancelación en Waffo. Google OAuth de producción también fue comprobado con una cuenta real. Siguen pendientes las pruebas independientes de aislamiento entre dos cuentas y la inspección manual de red para XLSX/CSV.
 
 ## Decisión
 
-El código y la revisión interna de seis países están preparados para V1. El único bloqueo de publicación automática que puede quedar es la operación real de pago/cancelación y cualquier comprobación de cuenta que el operador deba ejecutar en los paneles externos.
+El código y la revisión interna de seis países están preparados para V1 comercial. Permanecen como mejoras de aseguramiento las pruebas independientes entre dos cuentas y la inspección manual de red para XLSX/CSV.
 
 ## Apertura pública del 20 de septiembre de 2026
 
@@ -30,7 +30,7 @@ El código y la revisión interna de seis países están preparados para V1. El 
 - La auditoría visual cubrió inicio, cuenta y calculadora de España. No se observó texto chino perteneciente al sitio; la etiqueta china del selector de fecha procede de la interfaz local del navegador.
 - La medición cuantitativa de Core Web Vitals queda como mejora no bloqueante porque el entorno de auditoría no dispone del servidor Chrome DevTools MCP.
 
-La apertura pública no cambia `paymentFlowTested` a `true`: el alta, cobro, webhook, concesión de acceso y cancelación deben verificarse con una operación real controlada antes de declarar validado el V1 comercial completo.
+La apertura pública no cambia por sí sola `paymentFlowTested`; el 21 de septiembre de 2026 la persona operadora confirmó el ciclo comercial real y el indicador se actualizó a `true`.
 
 ## Optimización multipaís del 20 de septiembre de 2026
 
@@ -44,7 +44,7 @@ La apertura pública no cambia `paymentFlowTested` a `true`: el alta, cobro, web
 - Auditoría visual: inicio, calculadora de España y entrada de cuenta se mostraron estables en una ventana estrecha, con jerarquía legible, botones visibles y marca consistente.
 - Verificación técnica: 0 diagnósticos de Astro/TypeScript, 80 pruebas automatizadas y 26 páginas construidas.
 
-Límites de la auditoría visual: la pantalla posterior al inicio de sesión no se capturó porque requiere una sesión real de Google; el cobro y la cancelación siguen sin marcarse como probados.
+Límites de la auditoría visual: la verificación inicial no capturó la pantalla posterior al inicio de sesión. El 21 de septiembre de 2026 se confirmó posteriormente el inicio de sesión real y el ciclo comercial completo.
 
 ## Corrección de reglas y puerta comercial del 20 de septiembre de 2026
 
@@ -55,4 +55,4 @@ Límites de la auditoría visual: la pantalla posterior al inicio de sesión no 
 - Chile usa `CL-CT-2026-09-2`: admite de 0 a 10 años anteriores reconocidos para el feriado progresivo; no verifica certificados ni la excepción de zona austral.
 - Perú conserva una referencia anual de 30 días, pero la interfaz y la fuente declaran que la jornada y el récord vacacional deben validarse por separado.
 - Las organizaciones guardan un país predeterminado, usado al abrir cálculos y recordatorios sin impedir que cada registro elija otro país.
-- La verificación de publicación pública se separó de la comercial. La comprobación comercial seguirá fallando hasta completar un ciclo real controlado de Checkout, webhook, acceso y cancelación; el indicador `paymentFlowTested` no se actualiza mediante pruebas automatizadas.
+- La verificación de publicación pública se separa de la comercial. El indicador `paymentFlowTested` se actualizó a `true` únicamente tras la confirmación de la persona operadora de un ciclo real controlado; las pruebas automatizadas no sustituyen esa evidencia.

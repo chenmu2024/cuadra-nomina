@@ -1,6 +1,6 @@
 # Estado de V1
 
-Fecha de corte: 2026-09-17
+Fecha de corte: 2026-09-21
 
 ## Implementado
 
@@ -25,8 +25,8 @@ Fecha de corte: 2026-09-17
 ## Requiere cuentas o evidencia externa
 
 - [x] Identificador de la base D1 de producción configurado en `wrangler.jsonc`.
-- [x] Secretos de Google OAuth presentes en el Worker; el inicio anónimo dirige a Google con el callback de producción correcto. Falta probar el inicio y cierre de sesión con una cuenta real.
-- [x] Tienda, productos, secreto de producción, precios, idioma, retorno y webhook de Waffo Pancake configurados; falta la prueba integral con una cuenta real sin completar un cargo.
+- [x] Google OAuth de producción: inicio, sesión y cierre de sesión comprobados con una cuenta real.
+- [x] Waffo Pancake: Checkout, cobro controlado, retorno, webhook, activación del plan, portal y cancelación comprobados con una operación real.
 - [x] Dominio `cuadranomina.com`, DNS y correo entrante en Cloudflare.
 - [x] Revisión técnica interna de seguridad, privacidad y ciclo de datos.
 - [x] Responsable legal y seis versiones de reglas aprobadas internamente.
@@ -35,4 +35,4 @@ Fecha de corte: 2026-09-17
 
 El 15 de septiembre de 2026 se comparó el esquema remoto de D1 con las dos migraciones iniciales, se hizo una copia SQL fuera del repositorio y se reparó únicamente el registro `d1_migrations`. El 20 de septiembre se aplicó de forma aditiva `0003_country_calculations.sql` para el historial y los recordatorios multipaís; no elimina ni transforma registros anteriores.
 
-El código no convierte estos pendientes en valores ficticios. El Checkout queda disponible para que una persona autenticada realice la comprobación controlada de Waffo; `paymentFlowTested` se mantiene en `false` hasta que se complete ese ciclo. La publicación pública usa `npm run public-release-check`; `npm run commercial-release-check` seguirá señalando la evidencia externa pendiente. Las firmas profesionales externas no son una condición de V1.
+La evidencia de cobro controlado fue confirmada por la persona operadora el 21 de septiembre de 2026; `paymentFlowTested` está en `true`. La publicación pública y comercial usa las puertas de revisión correspondientes. Las firmas profesionales externas no son una condición de V1.

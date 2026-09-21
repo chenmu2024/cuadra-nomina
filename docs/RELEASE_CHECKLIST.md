@@ -31,14 +31,14 @@ Usar `docs/INTERNAL_RULE_REVIEW.md`, `docs/INTERNAL_LEGAL_REVIEW.md` y `docs/GLO
 - [x] D1 creada y su identificador configurado en `wrangler.jsonc`.
 - [x] Esquema base de `0001_auth.sql` y `0002_v1_product.sql` presente en producción; registro de migraciones comprobado el 15 de septiembre de 2026.
 - [x] `0003_country_calculations.sql` aplicado en producción el 20 de septiembre de 2026 para historial y recordatorios multipaís.
-- [x] Tres secretos de producción para Better Auth y Google OAuth presentes en el Worker; falta probar el flujo de inicio y cierre de sesión con una cuenta real.
+- [x] Tres secretos de producción para Better Auth y Google OAuth presentes en el Worker; inicio, sesión y cierre de sesión comprobados con una cuenta real.
 - [x] Guardar la clave privada de producción de Waffo Pancake únicamente como secreto cifrado del Worker.
 - [x] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
 - [x] Verificar en Waffo Pancake que ambos productos sean suscripciones mensuales de 15 y 29 USD; `WAFFO_PRICING_VERIFIED` está en `true`.
 - [x] Confirmar el idioma español de la página de pago alojada; `WAFFO_CHECKOUT_SPANISH_VERIFIED` está en `true`.
 - [x] Registrar `https://cuadranomina.com/api/v1/billing/webhook` para los eventos de suscripción en producción.
-- [x] Configurar el retorno de ambos productos a `https://cuadranomina.com/cuenta/`.
-- [ ] Probar Checkout, webhook firmado, reintentos, cancelación y portal del consumidor con una operación controlada. La evidencia se registra en `paymentFlowTested` solo después de completar el ciclo real.
+- [x] Configurar el retorno de ambos productos a `https://cuadranomina.com/cuenta/?billing=return`.
+- [x] Probar Checkout, webhook firmado, activación de plan, portal del consumidor y cancelación con una operación controlada. La evidencia quedó registrada en `paymentFlowTested` tras completar el ciclo real.
 - [ ] Completar la revisión de comercio, cuenta de cobro y política de reembolsos de Waffo Pancake antes de aceptar dinero real.
 - [ ] Confirmar que la tienda y el Checkout de Waffo mantienen los plazos de cancelación y solicitud de reembolso publicados en `/terminos/`, y que el soporte puede tramitar solicitudes y reclamaciones en español.
 - [ ] Verificar que una sesión no puede consultar ni modificar empresas ajenas.

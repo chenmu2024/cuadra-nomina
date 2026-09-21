@@ -81,6 +81,7 @@ describe("Checkout API", () => {
     expect(checkoutMock.create).toHaveBeenCalledWith(expect.objectContaining({
       productId: "PROD_0123456789abcdefghijk",
       language: "es-MX",
+      successUrl: "https://cuadranomina.com/cuenta/?billing=return",
     }));
   });
 
@@ -91,6 +92,7 @@ describe("Checkout API", () => {
     expect(await response.json()).toEqual({ checkoutUrl: "https://pancake.waffo.ai/checkout/test" });
     expect(checkoutMock.create).toHaveBeenCalledWith(expect.objectContaining({
       productId: "PROD_abcdefghijklmnopqrstuv",
+      successUrl: "https://cuadranomina.com/cuenta/?billing=return",
     }));
   });
 
