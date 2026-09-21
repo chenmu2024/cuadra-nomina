@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { makeBreadcrumbSchema } from "../lib/seo";
 
 const title = "Comparar nóminas en Excel o CSV gratis | CuadraNómina";
-const description = "Compara dos archivos de nómina en Excel o CSV sin subirlos. Detecta personas añadidas, ausentes, importes diferentes y exporta el resultado.";
+const description = "Compara dos archivos de nómina en Excel o CSV sin subirlos. Usa claves compuestas, varios importes, tolerancias y exporta las diferencias.";
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "Comparar nóminas", path: "/validar-nomina-excel/" },
@@ -16,7 +16,7 @@ const schema = makeBreadcrumbSchema([
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Comparar nóminas</span></nav>
       <p class="eyebrow">Herramienta para cualquier país</p>
       <h1>Compara dos nóminas en Excel o CSV</h1>
-      <p class="lede">Detecta referencias nuevas, ausentes e importes que cambiaron entre dos archivos. Tú eliges las columnas; CuadraNómina no aplica reglas fiscales ni laborales y no sube los documentos.</p>
+      <p class="lede">Detecta referencias nuevas, ausentes e importes que cambiaron entre dos archivos. Puedes combinar columnas para formar una clave y comparar varios conceptos sin subir los documentos.</p>
     </div>
   </header>
   <section class="section compact">
@@ -25,7 +25,9 @@ const schema = makeBreadcrumbSchema([
   <section class="section">
     <div class="container prose">
       <h2>Qué puede encontrar el comparador</h2>
-      <p>Une las filas por una referencia que tú selecciones y compara un importe del archivo A con el mismo concepto del archivo B. Clasifica cambios, referencias presentes en un solo archivo, coincidencias e importes que no se pudieron interpretar.</p>
+      <p>Une las filas por una o varias columnas que tú selecciones, por ejemplo empleado + período. Compara a la vez neto, bruto, bonos, deducciones, horas u otros conceptos que relaciones entre ambos archivos. Clasifica cambios, referencias presentes en un solo archivo, coincidencias e importes que no se pudieron interpretar.</p>
+      <h2>Claves repetidas y tolerancias</h2>
+      <p>Si encuentra una clave repetida, el comparador se detiene. Debes corregir el archivo o elegir expresamente si corresponde sumar los importes, usar la última fila o comparar las filas por su orden. También puedes ignorar diferencias pequeñas con una tolerancia por importe o porcentaje; úsala solo cuando la regla de redondeo sea conocida.</p>
       <h2>Funciona con términos de distintos países</h2>
       <p>La columna puede llamarse neto, líquido, total a pagar, remuneración u otro nombre. También puedes identificar a cada persona mediante un ID, legajo, documento, RUT, CUIL, CURP o código interno. La detección inicial es solo una sugerencia: confirma las dos columnas antes de comparar.</p>
       <h2>Privacidad y límites</h2>
@@ -33,9 +35,9 @@ const schema = makeBreadcrumbSchema([
       <div class="notice"><p><strong>No es una validación legal.</strong> Una diferencia indica que las hojas no coinciden; no decide cuál es correcta ni calcula impuestos, aportes, cotizaciones o prestaciones.</p></div>
       <h2>Antes de comparar</h2>
       <ol class="legal-list">
-        <li>Exporta ambos archivos con una fila de encabezados y una referencia única por persona.</li>
-        <li>Comprueba que los importes pertenezcan al mismo concepto y periodo comparable.</li>
-        <li>Evita filas de subtotales y revisa cualquier referencia duplicada que señale la herramienta.</li>
+        <li>Elige la hoja y la fila de encabezados que contienen los datos, especialmente si el libro incluye resúmenes o notas.</li>
+        <li>Selecciona una clave única o compuesta y confirma que los importes pertenezcan al mismo concepto y período comparable.</li>
+        <li>Evita filas de subtotales y decide conscientemente cómo tratar cualquier clave repetida.</li>
         <li>Exporta las diferencias y confirma cada caso en el sistema o la fuente oficial de tu país.</li>
       </ol>
     </div>
