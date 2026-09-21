@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
 import { authClient } from "../lib/auth-client";
 import { trackEvent } from "../lib/analytics";
-import { toLocalIsoDate } from "../lib/dates";
+import { inferServiceYear, toLocalIsoDate } from "../lib/dates";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
 
 const COUNTRY_OPTIONS = [
@@ -10,6 +10,7 @@ const COUNTRY_OPTIONS = [
 ] as const;
 const BILLING_PORTAL_URL = "https://pancake.waffo.ai/consumer/portal/login";
 const BILLING_RETURN_DELAYS = [0, 1_000, 2_000, 4_000, 3_000];
+const FACTOR_DRAFT_STORAGE_KEY = "cn-factor-save-draft";
 type CountryCode = (typeof COUNTRY_OPTIONS)[number][0];
 
 interface Company {
@@ -58,7 +59,7 @@ interface ComparisonSummary {
   periodA: string | null;
   periodB: string | null;
   createdAt: string;
-  summary: { totalRowsA: number; totalRowsB: number; incompleteKeysA: number; incompleteKeysB: number; invalidAmountsA: number; invalidAmountsB: number; counts: Record<string, number>; controlTotals: Array<{ label: string; totalA: number; totalB: number; difference: number; decimals: number; validValuesA?: number; validValuesB?: number; isPartialA?: boolean; isPartialB?: boolean }> };
+  summary: { privacyMode?: "counts-only" | "counts-and-control-totals"; totalRowsA: number; totalRowsB: number; incompleteKeysA: number; incompleteKeysB: number; invalidAmountsA: number; invalidAmountsB: number; counts: Record<string, number>; controlTotals: Array<{ label: string; totalA: number; totalB: number; difference: number; decimals: number; validValuesA?: number; validValuesB?: number; isPartialA?: boolean; isPartialB?: boolean }> };
   configuration: { sheetAName: string; sheetBName: string; headerRowA: number; headerRowB: number; duplicateHandling: string; tolerance: { kind: string; value?: number } };
 }
 
@@ -70,6 +71,30 @@ interface PageResult<T> {
 
 type RunFilterCountry = CountryCode | "";
 type RunFilterTool = "" | "factor-imss" | "vacaciones";
+
+interface FactorDraft {
+  startDate: string;
+  calculationDate: string;
+  salaryType: "fijo" | "variable" | "mixto";
+  dailySalary: string;
+  aguinaldoDays: string;
+  vacationPremiumPct: string;
+  vacationDays: string;
+}
+
+function defaultFactorDraft(): FactorDraft {
+  return { startDate: "", calculationDate: toLocalIsoDate(), salaryType: "fijo", dailySalary: "250.00", aguinaldoDays: "15", vacationPremiumPct: "25", vacationDays: "" };
+}
+
+function readFactorDraft(): FactorDraft | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(FACTOR_DRAFT_STORAGE_KEY) || "null") as Partial<FactorDraft> | null;
+    if (!value || typeof value.startDate !== "string" || typeof value.calculationDate !== "string" || !["fijo", "variable", "mixto"].includes(value.salaryType || "")) return null;
+    const draft = { ...defaultFactorDraft(), ...value };
+    if ([draft.startDate, draft.calculationDate, draft.dailySalary, draft.aguinaldoDays, draft.vacationPremiumPct, draft.vacationDays].some((item) => typeof item !== "string" || item.length > 32)) return null;
+    return draft;
+  } catch { return null; }
+}
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -135,6 +160,9 @@ export default function AccountApp() {
   const [reminderCountry, setReminderCountry] = useState<CountryCode>("mx");
   const [newCompanyCountry, setNewCompanyCountry] = useState<CountryCode>("mx");
   const [toolCode, setToolCode] = useState<"factor-imss" | "vacaciones">("factor-imss");
+  const [factorDraft, setFactorDraft] = useState<FactorDraft>(defaultFactorDraft);
+  const [factorServiceYearOverride, setFactorServiceYearOverride] = useState("");
+  const [factorDraftRestored, setFactorDraftRestored] = useState(false);
   const [billingReturn, setBillingReturn] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("billing") === "return");
   const [billingRefreshAvailable, setBillingRefreshAvailable] = useState(false);
   const [planIntent] = useState<"profesional" | "despacho" | null>(() => {
@@ -147,6 +175,10 @@ export default function AccountApp() {
     q: runSearch.trim(), country: runCountry, tool: runTool, from: runFrom, to: runTo,
   }), [runCountry, runFrom, runSearch, runTo, runTool]);
   const hasRunFilters = Object.values(runFilters).some(Boolean);
+  const inferredFactorServiceYear = useMemo(() => {
+    try { return factorDraft.startDate ? inferServiceYear(factorDraft.startDate, factorDraft.calculationDate) : null; }
+    catch { return null; }
+  }, [factorDraft.calculationDate, factorDraft.startDate]);
 
   function exportUrl(includeFilters: boolean): string {
     const query = new URLSearchParams({ organizationId: activeCompanyId });
@@ -248,6 +280,18 @@ export default function AccountApp() {
   }, [bootstrap?.session]);
 
   useEffect(() => {
+    if (!bootstrap?.session || typeof window === "undefined" || new URLSearchParams(window.location.search).get("factor") !== "save") return;
+    const draft = readFactorDraft();
+    if (!draft) return;
+    setCountryCode("mx");
+    setToolCode("factor-imss");
+    setFactorDraft(draft);
+    setFactorServiceYearOverride("");
+    setFactorDraftRestored(true);
+    window.history.replaceState({}, "", "/cuenta/");
+  }, [bootstrap?.session]);
+
+  useEffect(() => {
     if (!bootstrap?.session) return;
     const controller = new AbortController();
     refreshRuns(activeCompanyId, runPage, runFilters, controller.signal).catch((error) => {
@@ -300,7 +344,8 @@ export default function AccountApp() {
     setMessage("");
     sessionStorage.setItem("cn-signup-intent", "1");
     trackEvent("signup_clicked");
-    await authClient.signIn.social({ provider: "google", callbackURL: planIntent ? `/cuenta/?plan=${planIntent}` : "/cuenta/" });
+    const factorSaveIntent = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("factor") === "save";
+    await authClient.signIn.social({ provider: "google", callbackURL: factorSaveIntent ? "/cuenta/?factor=save" : planIntent ? `/cuenta/?plan=${planIntent}` : "/cuenta/" });
   }
 
   async function signOut() {
@@ -391,18 +436,26 @@ export default function AccountApp() {
           }
         : {
             ...common,
-            serviceYear: Number(form.get("serviceYear")),
-            salaryType: String(form.get("salaryType")),
-            dailySalary: String(form.get("dailySalary")),
-            aguinaldoDays: String(form.get("aguinaldoDays")),
-            vacationPremiumPct: String(form.get("vacationPremiumPct")),
-            contractualVacationDays: form.get("vacationDays") ? Number(form.get("vacationDays")) : null,
+            startDate: factorDraft.startDate,
+            calculationDate: factorDraft.calculationDate,
+            manualServiceYearOverride: factorServiceYearOverride ? Number(factorServiceYearOverride) : undefined,
+            salaryType: factorDraft.salaryType,
+            dailySalary: factorDraft.dailySalary,
+            aguinaldoDays: factorDraft.aguinaldoDays,
+            vacationPremiumPct: factorDraft.vacationPremiumPct,
+            contractualVacationDays: factorDraft.vacationDays ? Number(factorDraft.vacationDays) : null,
           };
       await api("/api/v1/runs", {
         method: "POST",
         body: JSON.stringify(payload),
       });
       formElement.reset();
+      if (toolCode === "factor-imss") {
+        sessionStorage.removeItem(FACTOR_DRAFT_STORAGE_KEY);
+        setFactorDraft(defaultFactorDraft());
+        setFactorServiceYearOverride("");
+        setFactorDraftRestored(false);
+      }
       setRunPage(1);
       await Promise.all([refreshRuns(activeCompanyId, 1, runFilters), refreshBootstrap()]);
       setMessage("Cálculo guardado con una nueva ejecución de la regla vigente.");
@@ -637,12 +690,15 @@ export default function AccountApp() {
                 {countryCode === "cl" && <label className="field"><span>Años anteriores reconocidos</span><input name="previousEmployerYears" type="number" min="0" max="10" defaultValue="0" required /><small>Hasta 10 años acreditados con empleadores anteriores.</small></label>}
                 {countryCode === "pe" && <p className="notice info">La referencia de 30 días no verifica jornada, récord vacacional ni regímenes especiales.</p>}
               </> : <>
-                <label className="field"><span>Año de servicio</span><input name="serviceYear" type="number" min="1" max="100" defaultValue="1" required /></label>
-                <label className="field"><span>Tipo de salario</span><select name="salaryType" defaultValue="fijo"><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
-                <label className="field"><span>Salario diario</span><input name="dailySalary" inputMode="decimal" defaultValue="250.00" required /></label>
-                <label className="field"><span>Aguinaldo</span><input name="aguinaldoDays" inputMode="decimal" defaultValue="15" required /></label>
-                <label className="field"><span>Prima vacacional (%)</span><input name="vacationPremiumPct" inputMode="decimal" defaultValue="25" required /></label>
-                <label className="field"><span>Vacaciones contractuales</span><input name="vacationDays" type="number" min="0" max="365" placeholder="Usar mínimo" /></label>
+                <label className="field"><span>Fecha de ingreso</span><input name="factorStartDate" type="date" value={factorDraft.startDate} onChange={(event) => setFactorDraft((current) => ({ ...current, startDate: event.target.value }))} required /></label>
+                <label className="field"><span>Fecha de cálculo</span><input name="factorCalculationDate" type="date" value={factorDraft.calculationDate} onChange={(event) => setFactorDraft((current) => ({ ...current, calculationDate: event.target.value }))} required /></label>
+                <label className="field"><span>Año de servicio aplicable</span><input type="number" value={factorServiceYearOverride || inferredFactorServiceYear || ""} min="1" max="100" onChange={(event) => setFactorServiceYearOverride(event.target.value)} required /><small>{factorServiceYearOverride ? `Ajuste manual. Inferido por fechas: ${inferredFactorServiceYear ?? "—"}.` : inferredFactorServiceYear ? `Inferido por fechas: año ${inferredFactorServiceYear}. Ajusta solo si el caso lo requiere.` : "Indica fechas válidas para inferirlo."}</small></label>
+                <label className="field"><span>Tipo de salario</span><select name="salaryType" value={factorDraft.salaryType} onChange={(event) => setFactorDraft((current) => ({ ...current, salaryType: event.target.value as FactorDraft["salaryType"] }))}><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
+                <label className="field"><span>Salario diario</span><input name="dailySalary" inputMode="decimal" value={factorDraft.dailySalary} onChange={(event) => setFactorDraft((current) => ({ ...current, dailySalary: event.target.value }))} required /></label>
+                <label className="field"><span>Aguinaldo</span><input name="aguinaldoDays" inputMode="decimal" value={factorDraft.aguinaldoDays} onChange={(event) => setFactorDraft((current) => ({ ...current, aguinaldoDays: event.target.value }))} required /></label>
+                <label className="field"><span>Prima vacacional (%)</span><input name="vacationPremiumPct" inputMode="decimal" value={factorDraft.vacationPremiumPct} onChange={(event) => setFactorDraft((current) => ({ ...current, vacationPremiumPct: event.target.value }))} required /></label>
+                <label className="field"><span>Vacaciones contractuales</span><input name="vacationDays" type="number" min="0" max="365" value={factorDraft.vacationDays} placeholder="Usar mínimo" onChange={(event) => setFactorDraft((current) => ({ ...current, vacationDays: event.target.value }))} /></label>
+                {factorDraftRestored && <p className="notice info">Recuperamos tu cálculo local. Revisa los datos y pulsa Guardar cálculo para enviarlo; no se guarda automáticamente.</p>}
               </>}
               <button className="button" disabled={busy || limits.savedRunLimit === 0} type="submit">Guardar cálculo</button>
             </form>

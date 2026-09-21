@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeSqlLike, readComparisonConfiguration, readComparisonSummary, readJson, readQueryInteger, readRunFilters } from "./api";
+import { escapeSqlLike, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -77,8 +77,12 @@ describe("perfiles y resúmenes de comparación", () => {
     numericFormatA: "decimal-comma", numericFormatB: "decimal-dot", duplicateHandling: "block", tolerance: { kind: "exact" },
   };
 
-  it("acepta un perfil sin archivos ni filas de nómina", () => {
-    expect(readComparisonConfiguration(configuration)).toMatchObject({ version: 1, keyMappings: configuration.keyMappings, fields: configuration.fields });
+  it("migra un perfil V1 sin archivos ni filas de nómina a V2", () => {
+    expect(readComparisonConfiguration(configuration)).toMatchObject({ version: 2, keyMappings: configuration.keyMappings, fields: configuration.fields });
+  });
+
+  it("conserva posiciones de hoja en un perfil V2", () => {
+    expect(readComparisonConfiguration({ ...configuration, version: 2, sheetAIndex: 1, sheetBIndex: 2 })).toMatchObject({ version: 2, sheetAIndex: 1, sheetBIndex: 2 });
   });
 
   it("rechaza unidades y formatos fuera de la lista permitida", () => {
@@ -91,7 +95,30 @@ describe("perfiles y resúmenes de comparación", () => {
     expect(summary).toMatchObject({ totalRowsA: 2, counts: { CAMBIO: 1 }, controlTotals: [{ label: "Neto", difference: 20, isPartialA: true }] });
   });
 
+  it("admite resúmenes privados que guardan solo conteos", () => {
+    const summary = readComparisonSummary({ totalRowsA: 2, totalRowsB: 2, completeKeysA: 2, completeKeysB: 2, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, privacyMode: "counts-only", controlTotals: [] });
+    expect(summary).toMatchObject({ privacyMode: "counts-only", controlTotals: [] });
+  });
+
   it("rechaza unidades no admitidas en totales de control", () => {
     expect(() => readComparisonSummary({ totalRowsA: 0, totalRowsB: 0, completeKeysA: 0, completeKeysB: 0, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, controlTotals: [{ label: "Neto", unit: "salary", decimals: 2, totalA: 0, totalB: 0, difference: 0, validValuesA: 0, validValuesB: 0, isPartialA: false, isPartialB: false }] })).toThrow("no está permitida");
+  });
+});
+
+describe("Factor IMSS guardado", () => {
+  it("infiere el año de servicio desde las fechas", () => {
+    expect(readFactorServiceYear({ startDate: "2021-09-21", calculationDate: "2026-09-21" })).toMatchObject({ inferredServiceYear: 6, serviceYear: 6, manualServiceYearOverride: undefined });
+  });
+
+  it("registra un ajuste manual sin reemplazar el valor inferido", () => {
+    expect(readFactorServiceYear({ startDate: "2021-09-21", calculationDate: "2026-09-21", manualServiceYearOverride: 5 })).toMatchObject({ inferredServiceYear: 6, serviceYear: 5, manualServiceYearOverride: 5 });
+  });
+
+  it("no guarda un ajuste cuando coincide con el año inferido", () => {
+    expect(readFactorServiceYear({ startDate: "2021-09-21", calculationDate: "2026-09-21", manualServiceYearOverride: 6 })).toMatchObject({ inferredServiceYear: 6, serviceYear: 6, manualServiceYearOverride: undefined });
+  });
+
+  it("rechaza fechas invertidas", () => {
+    expect(() => readFactorServiceYear({ startDate: "2026-09-22", calculationDate: "2026-09-21" })).toThrow("no puede ser anterior");
   });
 });

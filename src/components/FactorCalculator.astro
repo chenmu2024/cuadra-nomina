@@ -69,7 +69,7 @@
       <p><small data-rule></small></p>
       <div data-warnings></div>
       <div class="notice info"><p>Solo estima el componente fijo indicado. No contempla topes, percepciones variables ni situaciones especiales.</p></div>
-      <div class="button-row"><button class="button small" type="button" data-copy>Copiar cálculo</button></div>
+      <div class="button-row"><button class="button small" type="button" data-copy>Copiar cálculo</button><button class="button secondary small" type="button" data-save-account>Guardar en mi cuenta</button></div>
     </div>
   </section>
 </div>
@@ -98,8 +98,9 @@
     const empty = root.querySelector<HTMLElement>("[data-empty]");
     const output = root.querySelector<HTMLElement>("[data-output]");
     const copyButton = root.querySelector<HTMLButtonElement>("[data-copy]");
+    const saveAccountButton = root.querySelector<HTMLButtonElement>("[data-save-account]");
 
-    if (!form || !startDate || !calculationDate || !serviceYear || !salaryType || !dailySalary || !aguinaldoDays || !premiumPct || !vacationDays || !error || !empty || !output || !copyButton) continue;
+    if (!form || !startDate || !calculationDate || !serviceYear || !salaryType || !dailySalary || !aguinaldoDays || !premiumPct || !vacationDays || !error || !empty || !output || !copyButton || !saveAccountButton) continue;
 
     let lastResult: FactorResult | null = null;
     let started = false;
@@ -198,6 +199,19 @@
       } catch {
         copyButton.textContent = "No se pudo copiar";
       }
+    });
+    saveAccountButton.addEventListener("click", () => {
+      if (!lastResult) return;
+      sessionStorage.setItem("cn-factor-save-draft", JSON.stringify({
+        startDate: startDate.value,
+        calculationDate: calculationDate.value,
+        salaryType: salaryType.value,
+        dailySalary: dailySalary.value,
+        aguinaldoDays: aguinaldoDays.value,
+        vacationPremiumPct: premiumPct.value,
+        vacationDays: vacationDays.value,
+      }));
+      window.location.assign("/cuenta/?factor=save");
     });
   }
 </script>

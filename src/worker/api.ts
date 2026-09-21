@@ -1,5 +1,5 @@
 import { toCsv } from "../lib/csv";
-import { parseIsoDate } from "../lib/dates";
+import { inferServiceYear, parseIsoDate } from "../lib/dates";
 import { calculateFixedFactor } from "../lib/factor";
 import { calculateCountryVacation, getCountryRulePack, type CountryCode } from "../lib/country-rules";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
@@ -98,9 +98,11 @@ interface ProductRateLimitRow {
 }
 
 interface ComparisonProfileConfiguration {
-  version: 1;
+  version: 2;
   sheetAName: string;
   sheetBName: string;
+  sheetAIndex?: number;
+  sheetBIndex?: number;
   headerRowA: number;
   headerRowB: number;
   keyMappings: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number }>;
@@ -112,6 +114,7 @@ interface ComparisonProfileConfiguration {
 }
 
 interface ComparisonSummaryPayload {
+  privacyMode: "counts-only" | "counts-and-control-totals";
   totalRowsA: number;
   totalRowsB: number;
   completeKeysA: number;
@@ -214,8 +217,10 @@ function readOptionalNumber(value: unknown, label: string, minimum: number, maxi
   return parsed;
 }
 
-export function readComparisonConfiguration(value: unknown): ComparisonProfileConfiguration {
+export function migrateComparisonProfile(value: unknown): ComparisonProfileConfiguration {
   const record = readPlainObject(value, "La configuración");
+  const version = record.version == null ? 1 : readInteger(record.version, "La versión del perfil", 1, 2);
+  if (version !== 1 && version !== 2) throw new ApiError(400, "La versión del perfil no está permitida.");
   const keyMappings = Array.isArray(record.keyMappings) ? record.keyMappings : [];
   const fields = Array.isArray(record.fields) ? record.fields : [];
   if (keyMappings.length < 1 || keyMappings.length > 6 || fields.length < 1 || fields.length > 20) throw new ApiError(400, "La configuración debe incluir de 1 a 6 claves y de 1 a 20 campos.");
@@ -238,17 +243,23 @@ export function readComparisonConfiguration(value: unknown): ComparisonProfileCo
   const numericFormatB = readText(record.numericFormatB, "El formato del archivo B", 16);
   const duplicateHandling = readText(record.duplicateHandling, "El tratamiento de duplicados", 16);
   if (!( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatA as "auto" | "decimal-comma" | "decimal-dot") || !( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatB as "auto" | "decimal-comma" | "decimal-dot") || !( ["block", "sum", "last", "separate"] as const).includes(duplicateHandling as "block" | "sum" | "last" | "separate")) throw new ApiError(400, "La configuración de comparación no está permitida.");
-  return { version: 1, sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
+  const sheetAIndex = version === 2 ? readOptionalInteger(record.sheetAIndex, "La posición de hoja A", 0, 100) : undefined;
+  const sheetBIndex = version === 2 ? readOptionalInteger(record.sheetBIndex, "La posición de hoja B", 0, 100) : undefined;
+  return { version: 2, sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
 }
+
+export const readComparisonConfiguration = migrateComparisonProfile;
 
 export function readComparisonSummary(value: unknown): ComparisonSummaryPayload {
   const record = readPlainObject(value, "El resumen");
+  const privacyMode = record.privacyMode == null ? "counts-and-control-totals" : readText(record.privacyMode, "La privacidad del resumen", 32) as ComparisonSummaryPayload["privacyMode"];
+  if (!( ["counts-only", "counts-and-control-totals"] as const).includes(privacyMode)) throw new ApiError(400, "La privacidad del resumen no está permitida.");
   const count = (key: string) => readInteger(record[key], `El resumen ${key}`, 0, 20_000);
   const countsRecord = readPlainObject(record.counts, "Los conteos");
   const counts = Object.fromEntries(["CAMBIO", "DENTRO_TOLERANCIA", "SOLO_ARCHIVO_A", "SOLO_ARCHIVO_B", "SIN_CAMBIO", "IMPORTE_INVALIDO"].map((key) => [key, readInteger(countsRecord[key] ?? 0, `El conteo ${key}`, 0, 20_000)]));
   const controlTotals = Array.isArray(record.controlTotals) ? record.controlTotals : [];
   if (controlTotals.length > 20) throw new ApiError(400, "Hay demasiados totales de control.");
-  return { totalRowsA: count("totalRowsA"), totalRowsB: count("totalRowsB"), completeKeysA: count("completeKeysA"), completeKeysB: count("completeKeysB"), incompleteKeysA: count("incompleteKeysA"), incompleteKeysB: count("incompleteKeysB"), duplicateKeysA: count("duplicateKeysA"), duplicateKeysB: count("duplicateKeysB"), invalidAmountsA: count("invalidAmountsA"), invalidAmountsB: count("invalidAmountsB"), counts, controlTotals: controlTotals.map((item, index) => { const total = readPlainObject(item, `El total ${index + 1}`); const unit = readText(total.unit, `La unidad del total ${index + 1}`, 16); if (!(["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity")) throw new ApiError(400, "La unidad de un total de control no está permitida."); const partialA = total.isPartialA === true; const partialB = total.isPartialB === true; if (total.isPartialA != null && typeof total.isPartialA !== "boolean" || total.isPartialB != null && typeof total.isPartialB !== "boolean") throw new ApiError(400, "El estado parcial de un total de control no es válido."); return { label: readText(total.label, `El total ${index + 1}`, 80), unit, decimals: readInteger(total.decimals, `Los decimales del total ${index + 1}`, 0, 6), totalA: readOptionalNumber(total.totalA, `El total A ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, totalB: readOptionalNumber(total.totalB, `El total B ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, difference: readOptionalNumber(total.difference, `La diferencia ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, validValuesA: readInteger(total.validValuesA, `Los valores válidos A ${index + 1}`, 0, 20_000), validValuesB: readInteger(total.validValuesB, `Los valores válidos B ${index + 1}`, 0, 20_000), isPartialA: partialA, isPartialB: partialB }; }) };
+  return { privacyMode, totalRowsA: count("totalRowsA"), totalRowsB: count("totalRowsB"), completeKeysA: count("completeKeysA"), completeKeysB: count("completeKeysB"), incompleteKeysA: count("incompleteKeysA"), incompleteKeysB: count("incompleteKeysB"), duplicateKeysA: count("duplicateKeysA"), duplicateKeysB: count("duplicateKeysB"), invalidAmountsA: count("invalidAmountsA"), invalidAmountsB: count("invalidAmountsB"), counts, controlTotals: controlTotals.map((item, index) => { const total = readPlainObject(item, `El total ${index + 1}`); const unit = readText(total.unit, `La unidad del total ${index + 1}`, 16); if (!(["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity")) throw new ApiError(400, "La unidad de un total de control no está permitida."); const partialA = total.isPartialA === true; const partialB = total.isPartialB === true; if (total.isPartialA != null && typeof total.isPartialA !== "boolean" || total.isPartialB != null && typeof total.isPartialB !== "boolean") throw new ApiError(400, "El estado parcial de un total de control no es válido."); return { label: readText(total.label, `El total ${index + 1}`, 80), unit, decimals: readInteger(total.decimals, `Los decimales del total ${index + 1}`, 0, 6), totalA: readOptionalNumber(total.totalA, `El total A ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, totalB: readOptionalNumber(total.totalB, `El total B ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, difference: readOptionalNumber(total.difference, `La diferencia ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, validValuesA: readInteger(total.validValuesA, `Los valores válidos A ${index + 1}`, 0, 20_000), validValuesB: readInteger(total.validValuesB, `Los valores válidos B ${index + 1}`, 0, 20_000), isPartialA: partialA, isPartialB: partialB }; }) };
 }
 
 export function readQueryInteger(value: string | null, label: string, minimum: number, maximum: number, fallback: number): number {
@@ -264,6 +275,20 @@ function readDate(value: unknown, label: string): string {
     throw new ApiError(400, `${label} debe usar el formato AAAA-MM-DD.`);
   }
   return date;
+}
+
+export function readFactorServiceYear(body: Record<string, unknown>) {
+  const startDate = readDate(body.startDate, "La fecha de ingreso");
+  const calculationDate = readDate(body.calculationDate, "La fecha de cálculo");
+  let inferredServiceYear: number;
+  try {
+    inferredServiceYear = inferServiceYear(startDate, calculationDate);
+  } catch (error) {
+    throw new ApiError(400, error instanceof Error ? error.message : "No se pudo inferir el año de servicio.");
+  }
+  const requestedManualOverride = readOptionalInteger(body.manualServiceYearOverride, "El ajuste manual del año de servicio", 1, 100);
+  const manualServiceYearOverride = requestedManualOverride === inferredServiceYear ? undefined : requestedManualOverride;
+  return { startDate, calculationDate, inferredServiceYear, manualServiceYearOverride, serviceYear: manualServiceYearOverride ?? inferredServiceYear };
 }
 
 export function readRunFilters(url: URL): RunFilters {
@@ -551,7 +576,7 @@ async function saveRun(request: Request, env: Env, userId: string) {
   if (!(["fijo", "variable", "mixto"] as const).includes(salaryType)) {
     throw new ApiError(400, "El tipo de salario no está permitido.");
   }
-  const serviceYear = readInteger(body.serviceYear, "El año de servicio", 1, 100);
+  const { startDate, calculationDate, inferredServiceYear, manualServiceYearOverride, serviceYear } = readFactorServiceYear(body);
   const contractualVacationDays = body.contractualVacationDays == null
     ? undefined
     : readInteger(body.contractualVacationDays, "Los días de vacaciones", 0, 365);
@@ -575,19 +600,19 @@ async function saveRun(request: Request, env: Env, userId: string) {
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO calculationRun
-        (id, organizationId, createdBy, employeeRef, serviceYear, salaryType, dailySalary,
+        (id, organizationId, createdBy, employeeRef, serviceYear, startDate, calculationDate, inferredServiceYear, manualServiceYearOverride, salaryType, dailySalary,
          aguinaldoDays, vacationPremiumPct, vacationDays, displayedFactor, estimatedFixedSbc,
          resultStatus, ruleSetId, calculatedAt, createdAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
-      id, organizationId, userId, employeeRef, serviceYear, salaryType,
+      id, organizationId, userId, employeeRef, serviceYear, startDate, calculationDate, inferredServiceYear, manualServiceYearOverride ?? null, salaryType,
       readText(body.dailySalary, "El salario diario", 32), result.aguinaldoDays,
       result.vacationPremiumPct, result.vacationDaysUsed, result.displayedFactor,
       result.estimatedFixedSbc, result.status, result.ruleVersion, now, now,
     ),
     auditStatement(env, userId, organizationId, "calculation.saved", "calculationRun", id),
   ]);
-  return json({ id, result }, 201);
+  return json({ id, result, inferredServiceYear, manualServiceYearOverride: manualServiceYearOverride ?? null }, 201);
 }
 
 async function deleteRun(request: Request, env: Env, userId: string, id: string) {
@@ -704,7 +729,7 @@ async function listComparisonProfiles(request: Request, env: Env, userId: string
   const result = await env.DB.prepare(
     "SELECT id, name, configurationJson, createdAt, updatedAt FROM comparisonProfile WHERE organizationId = ? ORDER BY updatedAt DESC LIMIT 100",
   ).bind(organizationId).all<{ id: string; name: string; configurationJson: string; createdAt: string; updatedAt: string }>();
-  return json({ profiles: result.results.map((profile) => ({ ...profile, configuration: JSON.parse(profile.configurationJson) })) });
+  return json({ profiles: result.results.map((profile) => ({ ...profile, configuration: migrateComparisonProfile(JSON.parse(profile.configurationJson)) })) });
 }
 
 async function saveComparisonProfile(request: Request, env: Env, userId: string) {
@@ -760,7 +785,7 @@ async function listComparisonSummaries(request: Request, env: Env, userId: strin
     "SELECT id, profileId, title, periodA, periodB, summaryJson, configurationJson, createdAt FROM comparisonSummary WHERE organizationId = ? ORDER BY createdAt DESC LIMIT ? OFFSET ?",
   ).bind(organizationId, limit + 1, (page - 1) * limit).all<{ id: string; profileId: string | null; title: string; periodA: string | null; periodB: string | null; summaryJson: string; configurationJson: string; createdAt: string }>();
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM comparisonSummary WHERE organizationId = ?").bind(organizationId).first<{ count: number }>();
-  return json({ summaries: result.results.slice(0, limit).map((summary) => ({ ...summary, summary: JSON.parse(summary.summaryJson), configuration: JSON.parse(summary.configurationJson) })), page, hasMore: result.results.length > limit, companyCount: Number(count?.count || 0) });
+  return json({ summaries: result.results.slice(0, limit).map((summary) => ({ ...summary, summary: readComparisonSummary(JSON.parse(summary.summaryJson)), configuration: migrateComparisonProfile(JSON.parse(summary.configurationJson)) })), page, hasMore: result.results.length > limit, companyCount: Number(count?.count || 0) });
 }
 
 async function saveComparisonSummary(request: Request, env: Env, userId: string) {
