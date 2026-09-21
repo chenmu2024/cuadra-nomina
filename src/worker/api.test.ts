@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readJson, readQueryInteger, readRunFilters } from "./api";
+import { escapeSqlLike, readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -62,5 +62,9 @@ describe("filtros del historial", () => {
   it("rechaza países y periodos no válidos", () => {
     expect(() => readRunFilters(new URL("https://cuadranomina.com/api/v1/runs?country=xx"))).toThrow("El país no está permitido.");
     expect(() => readRunFilters(new URL("https://cuadranomina.com/api/v1/runs?from=2026-12-31&to=2026-01-01"))).toThrow("La fecha inicial no puede ser posterior a la fecha final.");
+  });
+
+  it("trata los comodines LIKE como texto literal", () => {
+    expect(escapeSqlLike("EMP_01%\\")).toBe("EMP\\_01\\%\\\\");
   });
 });

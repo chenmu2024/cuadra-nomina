@@ -62,6 +62,7 @@ export function createAuth(env: Env, requestOrigin: string) {
             env.DB.prepare("DELETE FROM anniversaryReminder WHERE createdBy = ?").bind(user.id),
             env.DB.prepare("DELETE FROM auditEvent WHERE userId = ?").bind(user.id),
             env.DB.prepare("DELETE FROM billingSubscription WHERE userId = ?").bind(user.id),
+            env.DB.prepare("DELETE FROM productRateLimit WHERE userId = ?").bind(user.id),
             ...owned.results.map((row) => env.DB.prepare("DELETE FROM organization WHERE id = ?").bind(row.organizationId)),
           ];
           await env.DB.batch(statements);

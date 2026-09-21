@@ -32,10 +32,19 @@ import { CHECKOUT_LANGUAGE } from "./billing";
 import { handleV1Api } from "./api";
 
 function testEnv(): Env {
+  const rateCounts = new Map<string, number>();
   return {
     DB: {
-      prepare: () => ({
-        bind: () => ({ first: async () => null }),
+      prepare: (statement: string) => ({
+        bind: (...values: string[]) => ({
+          first: async () => {
+            if (!statement.includes("productRateLimit")) return null;
+            const key = `${values[0]}:${values[1]}`;
+            const requestCount = (rateCounts.get(key) || 0) + 1;
+            rateCounts.set(key, requestCount);
+            return { requestCount };
+          },
+        }),
       }),
     },
     WAFFO_MERCHANT_ID: "MER_0123456789abcdefghijkl",
@@ -94,6 +103,17 @@ describe("Checkout API", () => {
       productId: "PROD_abcdefghijklmnopqrstuv",
       successUrl: "https://cuadranomina.com/cuenta/?billing=return",
     }));
+  });
+
+  it("limits repeated Checkout creation attempts", async () => {
+    const env = testEnv();
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      expect((await handleV1Api(checkoutRequest("profesional"), env)).status).toBe(200);
+    }
+
+    const response = await handleV1Api(checkoutRequest("profesional"), env);
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: "rate_limited", message: "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos." });
   });
 
   it("rejects an invalid plan before it reaches Waffo", async () => {

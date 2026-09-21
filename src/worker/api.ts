@@ -82,6 +82,19 @@ interface RunFilters {
   to?: string;
 }
 
+const PRODUCT_RATE_LIMITS = {
+  checkout: { maximum: 5, windowMs: 5 * 60_000 },
+  export: { maximum: 10, windowMs: 60_000 },
+  runWrite: { maximum: 60, windowMs: 60_000 },
+  reminderWrite: { maximum: 60, windowMs: 60_000 },
+} as const;
+
+type ProductRateLimitScope = keyof typeof PRODUCT_RATE_LIMITS;
+
+interface ProductRateLimitRow {
+  requestCount: number;
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
@@ -191,12 +204,34 @@ export function readRunFilters(url: URL): RunFilters {
   };
 }
 
+export function escapeSqlLike(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
 async function requireMembership(env: Env, userId: string, organizationId: string) {
   const member = await env.DB.prepare(
     "SELECT role FROM member WHERE userId = ? AND organizationId = ? LIMIT 1",
   ).bind(userId, organizationId).first<{ role: string }>();
   if (!member) throw new ApiError(403, "No tienes acceso a esta empresa.");
   return member;
+}
+
+async function enforceUserRateLimit(env: Env, userId: string, scope: ProductRateLimitScope): Promise<void> {
+  const policy = PRODUCT_RATE_LIMITS[scope];
+  const now = new Date();
+  const windowStartedAt = now.toISOString();
+  const resetBefore = new Date(now.getTime() - policy.windowMs).toISOString();
+  const result = await env.DB.prepare(
+    `INSERT INTO productRateLimit (userId, scope, windowStartedAt, requestCount)
+     VALUES (?, ?, ?, 1)
+     ON CONFLICT(userId, scope) DO UPDATE SET
+       requestCount = CASE WHEN windowStartedAt <= ? THEN 1 ELSE requestCount + 1 END,
+       windowStartedAt = CASE WHEN windowStartedAt <= ? THEN excluded.windowStartedAt ELSE windowStartedAt END
+     RETURNING requestCount`,
+  ).bind(userId, scope, windowStartedAt, resetBefore, resetBefore).first<ProductRateLimitRow>();
+  if (!result || Number(result.requestCount) > policy.maximum) {
+    throw new ApiError(429, "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos.", "rate_limited");
+  }
 }
 
 function auditStatement(
@@ -273,8 +308,8 @@ async function getRunsForOrganization(
     values.push(filters.toolCode);
   }
   if (filters.employeeRef) {
-    clauses.push("employeeRef LIKE ?");
-    values.push(`%${filters.employeeRef}%`);
+    clauses.push("employeeRef LIKE ? ESCAPE '\\'");
+    values.push(`%${escapeSqlLike(filters.employeeRef)}%`);
   }
   if (filters.from) {
     clauses.push("substr(calculatedAt, 1, 10) >= ?");
@@ -356,6 +391,7 @@ async function updateOrganizationDefaultCountry(request: Request, env: Env, user
 }
 
 async function saveRun(request: Request, env: Env, userId: string) {
+  await enforceUserRateLimit(env, userId, "runWrite");
   const body = await readJson(request);
   const organizationId = readText(body.organizationId, "La empresa", 128);
   await requireMembership(env, userId, organizationId);
@@ -490,6 +526,7 @@ async function listReminders(request: Request, env: Env, userId: string) {
 }
 
 async function saveReminder(request: Request, env: Env, userId: string) {
+  await enforceUserRateLimit(env, userId, "reminderWrite");
   const body = await readJson(request);
   const organizationId = readText(body.organizationId, "La empresa", 128);
   await requireMembership(env, userId, organizationId);
@@ -553,6 +590,7 @@ async function exportRuns(request: Request, env: Env, userId: string) {
   const url = new URL(request.url);
   const organizationId = readText(url.searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
+  await enforceUserRateLimit(env, userId, "export");
   const result = await getAllRunsForOrganization(env, organizationId, readRunFilters(url));
   const rows = [
     ["referencia", "pais", "herramienta", "antiguedad", "resultado", "estado", "regla", "fecha_calculo"],
@@ -580,6 +618,7 @@ async function deleteMyProductData(env: Env, userId: string) {
 }
 
 async function startCheckout(request: Request, env: Env, user: { id: string; email: string }) {
+  await enforceUserRateLimit(env, user.id, "checkout");
   if (!isBillingConfigured(env)) throw new ApiError(503, "Pancake todavía no está configurado.");
   const body = await readJson(request);
   const plan = readText(body.plan, "El plan", 20);

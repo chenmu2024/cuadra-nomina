@@ -149,29 +149,37 @@ export default function AccountApp() {
     return data;
   }, []);
 
-  const refreshCompanyData = useCallback(async (
+  const refreshRuns = useCallback(async (
     organizationId: string,
     requestedRunPage = 1,
-    requestedReminderPage = 1,
     filters = { q: "", country: "", tool: "", from: "", to: "" },
+    signal?: AbortSignal,
   ) => {
     if (!organizationId) {
       setRuns([]);
-      setReminders([]);
       setRunsHaveMore(false);
-      setRemindersHaveMore(false);
       return;
     }
     const runQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedRunPage) });
     for (const [key, value] of Object.entries(filters)) if (value) runQuery.set(key, value);
-    const reminderQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedReminderPage) });
-    const [runData, reminderData] = await Promise.all([
-      api<PageResult<Run> & { runs: Run[] }>(`/api/v1/runs?${runQuery}`),
-      api<PageResult<Reminder> & { reminders: Reminder[] }>(`/api/v1/reminders?${reminderQuery}`),
-    ]);
+    const runData = await api<PageResult<Run> & { runs: Run[] }>(`/api/v1/runs?${runQuery}`, { signal });
     setRuns(runData.runs);
-    setReminders(reminderData.reminders);
     setRunsHaveMore(runData.hasMore);
+  }, []);
+
+  const refreshReminders = useCallback(async (
+    organizationId: string,
+    requestedReminderPage = 1,
+    signal?: AbortSignal,
+  ) => {
+    if (!organizationId) {
+      setReminders([]);
+      setRemindersHaveMore(false);
+      return;
+    }
+    const reminderQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedReminderPage) });
+    const reminderData = await api<PageResult<Reminder> & { reminders: Reminder[] }>(`/api/v1/reminders?${reminderQuery}`, { signal });
+    setReminders(reminderData.reminders);
     setRemindersHaveMore(reminderData.hasMore);
   }, []);
 
@@ -219,20 +227,27 @@ export default function AccountApp() {
 
   useEffect(() => {
     if (!bootstrap?.session) return;
-    refreshCompanyData(activeCompanyId, runPage, reminderPage, runFilters).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
-  }, [activeCompanyId, bootstrap?.session, refreshCompanyData, reminderPage, runFilters, runPage]);
+    const controller = new AbortController();
+    refreshRuns(activeCompanyId, runPage, runFilters, controller.signal).catch((error) => {
+      if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
+    });
+    return () => controller.abort();
+  }, [activeCompanyId, bootstrap?.session, refreshRuns, runFilters, runPage]);
 
   useEffect(() => {
-    setRunPage(1);
-    setReminderPage(1);
-  }, [activeCompanyId]);
+    if (!bootstrap?.session) return;
+    const controller = new AbortController();
+    refreshReminders(activeCompanyId, reminderPage, controller.signal).catch((error) => {
+      if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
+    });
+    return () => controller.abort();
+  }, [activeCompanyId, bootstrap?.session, refreshReminders, reminderPage]);
 
   useEffect(() => {
-    setRunPage(1);
-  }, [runFilters]);
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setRunSearch(runSearchInput), 400);
+    const timeout = window.setTimeout(() => {
+      setRunSearch(runSearchInput);
+      setRunPage(1);
+    }, 400);
     return () => window.clearTimeout(timeout);
   }, [runSearchInput]);
 
@@ -282,6 +297,8 @@ export default function AccountApp() {
         body: JSON.stringify({ countryCode: newCompanyCountry }),
       });
       setActiveCompanyId(result.data.id);
+      setRunPage(1);
+      setReminderPage(1);
       event.currentTarget.reset();
       await refreshBootstrap();
       setMessage("Empresa creada.");
@@ -311,6 +328,12 @@ export default function AccountApp() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function selectActiveCompany(organizationId: string) {
+    setActiveCompanyId(organizationId);
+    setRunPage(1);
+    setReminderPage(1);
   }
 
   async function saveCalculation(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
@@ -350,7 +373,7 @@ export default function AccountApp() {
       });
       formElement.reset();
       setRunPage(1);
-      await Promise.all([refreshCompanyData(activeCompanyId, 1, reminderPage, runFilters), refreshBootstrap()]);
+      await Promise.all([refreshRuns(activeCompanyId, 1, runFilters), refreshBootstrap()]);
       setMessage("Cálculo guardado con una nueva ejecución de la regla vigente.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el cálculo.");
@@ -378,7 +401,7 @@ export default function AccountApp() {
       });
       formElement.reset();
       setReminderPage(1);
-      await Promise.all([refreshCompanyData(activeCompanyId, runPage, 1, runFilters), refreshBootstrap()]);
+      await Promise.all([refreshReminders(activeCompanyId, 1), refreshBootstrap()]);
       setMessage("Seguimiento de fecha guardado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el seguimiento de fecha.");
@@ -394,7 +417,7 @@ export default function AccountApp() {
         method: "PATCH",
         body: JSON.stringify({ organizationId: activeCompanyId }),
       });
-      await Promise.all([refreshCompanyData(activeCompanyId, runPage, reminderPage, runFilters), refreshBootstrap()]);
+      await Promise.all([refreshReminders(activeCompanyId, reminderPage), refreshBootstrap()]);
     } finally {
       setBusy(false);
     }
@@ -411,7 +434,7 @@ export default function AccountApp() {
       });
       const nextPage = runs.length === 1 && runPage > 1 ? runPage - 1 : runPage;
       setRunPage(nextPage);
-      await Promise.all([refreshCompanyData(activeCompanyId, nextPage, reminderPage, runFilters), refreshBootstrap()]);
+      await Promise.all([refreshRuns(activeCompanyId, nextPage, runFilters), refreshBootstrap()]);
       setMessage("Cálculo eliminado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo eliminar el cálculo.");
@@ -431,7 +454,7 @@ export default function AccountApp() {
       });
       const nextPage = reminders.length === 1 && reminderPage > 1 ? reminderPage - 1 : reminderPage;
       setReminderPage(nextPage);
-      await Promise.all([refreshCompanyData(activeCompanyId, runPage, nextPage, runFilters), refreshBootstrap()]);
+      await Promise.all([refreshReminders(activeCompanyId, nextPage), refreshBootstrap()]);
       setMessage("Seguimiento de fecha eliminado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo eliminar el seguimiento de fecha.");
@@ -464,7 +487,7 @@ export default function AccountApp() {
       await api("/api/v1/my-product-data", { method: "DELETE", body: "{}" });
       setRunPage(1);
       setReminderPage(1);
-      await Promise.all([refreshCompanyData(activeCompanyId, 1, 1, runFilters), refreshBootstrap()]);
+      await Promise.all([refreshRuns(activeCompanyId, 1, runFilters), refreshReminders(activeCompanyId, 1), refreshBootstrap()]);
       setMessage("Tus cálculos y seguimientos de fechas fueron eliminados.");
     } finally {
       setBusy(false);
@@ -505,6 +528,13 @@ export default function AccountApp() {
 
   const plan = bootstrap.plan || "gratis";
   const limits = bootstrap.limits || PLAN_LIMITS[plan];
+  const companyCount = bootstrap.companies?.length || 0;
+  const companyLimitReached = companyCount >= limits.companyLimit;
+  const retainedPaidData = plan === "gratis" && (
+    companyCount > limits.companyLimit
+    || (bootstrap.usage?.savedRuns || 0) > 0
+    || (bootstrap.usage?.reminders || 0) > 0
+  );
 
   return (
     <div className="account-app">
@@ -515,6 +545,7 @@ export default function AccountApp() {
           <p>{bootstrap.session.user.email} · Plan {limits.label}</p>
           {bootstrap.subscription && <p>{subscriptionLabel(bootstrap.subscription.status)}{bootstrap.subscription.currentPeriodEnd && ` · ${bootstrap.subscription.status === "canceling" ? "Acceso hasta" : "Próxima renovación"}: ${displayDate(bootstrap.subscription.currentPeriodEnd)}`}</p>}
           {bootstrap.subscription?.status === "past_due" && <p><strong>Actualiza tu método de pago</strong> desde el <a href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">portal de facturación</a> para conservar la suscripción.</p>}
+          {retainedPaidData && <p className="account-lock">Tu información existente sigue disponible en modo de consulta. Puedes verla, filtrarla, exportarla o eliminarla; actualiza tu plan para crear nuevos registros, seguimientos o empresas.</p>}
         </div>
         <button className="button secondary small" type="button" onClick={signOut}>Cerrar sesión</button>
       </div>
@@ -523,20 +554,21 @@ export default function AccountApp() {
 
       <section className="account-card">
         <div className="account-card-head">
-          <div><h3>Empresas</h3><p>{bootstrap.companies?.length || 0} de {limits.companyLimit}</p></div>
+          <div><h3>Empresas</h3><p>{companyCount > limits.companyLimit ? `${companyCount} existentes · límite de Gratis: ${limits.companyLimit}` : `${companyCount} de ${limits.companyLimit}`}</p></div>
           <form className="inline-form" onSubmit={createCompany}>
             <label className="sr-only" htmlFor="company-name">Nombre de la empresa</label>
-            <input id="company-name" name="companyName" maxLength={80} placeholder="Nueva empresa" required />
+            <input id="company-name" name="companyName" maxLength={80} placeholder="Nueva empresa" disabled={busy || companyLimitReached} required />
             <label className="sr-only" htmlFor="company-country">País predeterminado</label>
-            <select id="company-country" value={newCompanyCountry} onChange={(event) => setNewCompanyCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select>
-            <button className="button small" disabled={busy} type="submit">Agregar</button>
+            <select id="company-country" value={newCompanyCountry} disabled={busy || companyLimitReached} onChange={(event) => setNewCompanyCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select>
+            <button className="button small" disabled={busy || companyLimitReached} type="submit">Agregar</button>
           </form>
         </div>
+        {companyLimitReached && <p className="account-lock">{retainedPaidData ? "Las empresas existentes se conservan; actualiza tu plan para añadir otra." : "Has alcanzado el límite de empresas de tu plan."}</p>}
         {(bootstrap.companies?.length || 0) > 0 ? (
           <>
             <label className="field account-company-select">
               <span>Empresa activa</span>
-              <select value={activeCompanyId} onChange={(event) => setActiveCompanyId(event.target.value)}>
+              <select value={activeCompanyId} onChange={(event) => selectActiveCompany(event.target.value)}>
                 {bootstrap.companies?.map((company) => <option key={company.organizationId} value={company.organizationId}>{company.name}</option>)}
               </select>
             </label>
@@ -571,12 +603,12 @@ export default function AccountApp() {
               </>}
               <button className="button" disabled={busy || limits.savedRunLimit === 0} type="submit">Guardar cálculo</button>
             </form>
-            {limits.savedRunLimit === 0 && <p className="account-lock">El historial en la nube requiere Profesional o Despacho.</p>}
+            {limits.savedRunLimit === 0 && <p className="account-lock">{retainedPaidData ? "Tu historial existente sigue disponible para consulta, exportación y eliminación. Profesional o Despacho permite guardar nuevos cálculos." : "El historial en la nube requiere Profesional o Despacho."}</p>}
           </section>
 
           <section className="account-card">
             <h3>Seguimiento de fecha de aniversario</h3>
-            <p>{bootstrap.usage?.reminders || 0} de {limits.reminderLimit} pendientes</p>
+            <p>{retainedPaidData ? `${bootstrap.usage?.reminders || 0} pendientes conservados` : `${bootstrap.usage?.reminders || 0} de ${limits.reminderLimit} pendientes`}</p>
             <p>Guarda una fecha y consúltala desde esta cuenta. No se envían correos ni notificaciones automáticas.</p>
             <form className="form-grid" onSubmit={addReminder}>
               <label className="field"><span>País</span><select name="reminderCountry" value={reminderCountry} onChange={(event) => setReminderCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
@@ -584,7 +616,7 @@ export default function AccountApp() {
               <label className="field"><span>Fecha</span><input name="dueDate" type="date" required /></label>
               <button className="button" disabled={busy || limits.reminderLimit === 0} type="submit">Guardar seguimiento</button>
             </form>
-            {limits.reminderLimit === 0 && <p className="account-lock">Los seguimientos de fechas requieren un plan de pago.</p>}
+            {limits.reminderLimit === 0 && <p className="account-lock">{retainedPaidData ? "Puedes consultar, completar o eliminar los seguimientos existentes. Un plan de pago permite crear nuevos." : "Los seguimientos de fechas requieren un plan de pago."}</p>}
             <div className="account-list">
               {reminders.map((reminder) => (
                 <div className="account-list-row" key={reminder.id}>
@@ -608,7 +640,7 @@ export default function AccountApp() {
 
       <section className="account-card">
         <div className="account-card-head">
-          <div><h3>Historial</h3><p>{bootstrap.usage?.savedRuns || 0} de {limits.savedRunLimit} guardados</p></div>
+          <div><h3>Historial</h3><p>{retainedPaidData ? `${bootstrap.usage?.savedRuns || 0} cálculos conservados` : `${bootstrap.usage?.savedRuns || 0} de ${limits.savedRunLimit} guardados`}</p></div>
           {activeCompanyId && <div className="button-row">
             {hasRunFilters && <a className="button secondary small" href={exportUrl(true)}>Exportar resultados filtrados</a>}
             <a className="button secondary small" href={exportUrl(false)}>Exportar todo el historial</a>
@@ -616,11 +648,11 @@ export default function AccountApp() {
         </div>
         <div className="form-grid history-filters">
           <label className="field"><span>Buscar referencia</span><input value={runSearchInput} maxLength={80} placeholder="EMP-001" onChange={(event) => setRunSearchInput(event.target.value)} /></label>
-          <label className="field"><span>País</span><select value={runCountry} onChange={(event) => setRunCountry(event.target.value as RunFilterCountry)}><option value="">Todos</option>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
-          <label className="field"><span>Herramienta</span><select value={runTool} onChange={(event) => setRunTool(event.target.value as RunFilterTool)}><option value="">Todas</option><option value="vacaciones">Vacaciones</option><option value="factor-imss">Factor de Integración IMSS</option></select></label>
-          <label className="field"><span>Desde</span><input value={runFrom} type="date" onChange={(event) => setRunFrom(event.target.value)} /></label>
-          <label className="field"><span>Hasta</span><input value={runTo} type="date" onChange={(event) => setRunTo(event.target.value)} /></label>
-          <div className="button-row"><button className="button secondary small" type="button" onClick={() => { setRunSearchInput(""); setRunSearch(""); setRunCountry(""); setRunTool(""); setRunFrom(""); setRunTo(""); }}>Limpiar filtros</button></div>
+          <label className="field"><span>País</span><select value={runCountry} onChange={(event) => { setRunCountry(event.target.value as RunFilterCountry); setRunPage(1); }}><option value="">Todos</option>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+          <label className="field"><span>Herramienta</span><select value={runTool} onChange={(event) => { setRunTool(event.target.value as RunFilterTool); setRunPage(1); }}><option value="">Todas</option><option value="vacaciones">Vacaciones</option><option value="factor-imss">Factor de Integración IMSS</option></select></label>
+          <label className="field"><span>Desde</span><input value={runFrom} type="date" onChange={(event) => { setRunFrom(event.target.value); setRunPage(1); }} /></label>
+          <label className="field"><span>Hasta</span><input value={runTo} type="date" onChange={(event) => { setRunTo(event.target.value); setRunPage(1); }} /></label>
+          <div className="button-row"><button className="button secondary small" type="button" onClick={() => { setRunSearchInput(""); setRunSearch(""); setRunCountry(""); setRunTool(""); setRunFrom(""); setRunTo(""); setRunPage(1); }}>Limpiar filtros</button></div>
         </div>
         <div className="table-wrap">
           <table>
