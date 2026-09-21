@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { authClient } from "../lib/auth-client";
 import { trackEvent } from "../lib/analytics";
 import { inferServiceYear, toLocalIsoDate } from "../lib/dates";
 import { PLAN_LIMITS, type PlanCode } from "../lib/plans";
+import { readVacationSaveDraft } from "../lib/vacation-save-draft";
 
 const COUNTRY_OPTIONS = [
   ["mx", "México"], ["es", "España"], ["co", "Colombia"],
@@ -11,6 +12,7 @@ const COUNTRY_OPTIONS = [
 const BILLING_PORTAL_URL = "https://pancake.waffo.ai/consumer/portal/login";
 const BILLING_RETURN_DELAYS = [0, 1_000, 2_000, 4_000, 3_000];
 const FACTOR_DRAFT_STORAGE_KEY = "cn-factor-save-draft";
+const VACATION_DRAFT_STORAGE_KEY = "cn-vacation-save-draft";
 type CountryCode = (typeof COUNTRY_OPTIONS)[number][0];
 
 interface Company {
@@ -63,8 +65,8 @@ interface ComparisonSummary {
   periodA: string | null;
   periodB: string | null;
   createdAt: string;
-  summary: { privacyMode?: "counts-only" | "counts-and-control-totals"; totalRowsA: number; totalRowsB: number; incompleteKeysA: number; incompleteKeysB: number; invalidAmountsA: number; invalidAmountsB: number; counts: Record<string, number>; controlTotals: Array<{ label: string; totalA: number; totalB: number; difference: number; decimals: number; validValuesA?: number; validValuesB?: number; isPartialA?: boolean; isPartialB?: boolean }> };
-  configuration: { sheetAName: string; sheetBName: string; headerRowA: number; headerRowB: number; duplicateHandling: string; tolerance: { kind: string; value?: number } };
+  summary: { privacyMode?: "counts-only" | "counts-and-control-totals"; totalRowsA: number; totalRowsB: number; incompleteKeysA: number; incompleteKeysB: number; invalidAmountsA: number; invalidAmountsB: number; counts: Record<string, number>; controlTotals: Array<{ label: string; currency?: string; totalA: number; totalB: number; difference: number; decimals: number; validValuesA?: number; validValuesB?: number; isPartialA?: boolean; isPartialB?: boolean }> };
+  configuration: { engineVersion?: string; sheetAName: string; sheetBName: string; headerRowA: number; headerRowB: number; duplicateHandling: string; tolerance: { kind: string; value?: number } };
 }
 
 interface PageResult<T> {
@@ -87,6 +89,14 @@ interface FactorDraft {
   vacationDays: string;
 }
 
+interface VacationDraft {
+  countryCode: CountryCode;
+  startDate: string;
+  calculationDate: string;
+  vacationYear: string;
+  previousEmployerYears: string;
+}
+
 function defaultFactorDraft(): FactorDraft {
   return { startDate: "", calculationDate: toLocalIsoDate(), salaryType: "fijo", dailySalary: "250.00", aguinaldoDays: "15", vacationPremiumPct: "25", vacationDays: "" };
 }
@@ -99,6 +109,18 @@ function readFactorDraft(): FactorDraft | null {
     if ([draft.startDate, draft.calculationDate, draft.dailySalary, draft.aguinaldoDays, draft.vacationPremiumPct, draft.vacationDays].some((item) => typeof item !== "string" || item.length > 32)) return null;
     if (draft.manualServiceYearOverride != null && (!Number.isInteger(draft.manualServiceYearOverride) || draft.manualServiceYearOverride < 1 || draft.manualServiceYearOverride > 100)) return null;
     return draft;
+  } catch { return null; }
+}
+
+function defaultVacationDraft(countryCode: CountryCode = "mx"): VacationDraft {
+  return { countryCode, startDate: "", calculationDate: toLocalIsoDate(), vacationYear: String(new Date().getFullYear()), previousEmployerYears: "0" };
+}
+
+function readVacationDraft(): VacationDraft | null {
+  try {
+    const value = readVacationSaveDraft(JSON.parse(sessionStorage.getItem(VACATION_DRAFT_STORAGE_KEY) || "null"));
+    if (!value) return null;
+    return { ...defaultVacationDraft(value.countryCode), startDate: value.startDate, ...(value.calculationDate ? { calculationDate: value.calculationDate } : {}), ...(value.vacationYear ? { vacationYear: String(value.vacationYear) } : {}), ...(value.previousEmployerYears != null ? { previousEmployerYears: String(value.previousEmployerYears) } : {}) };
   } catch { return null; }
 }
 
@@ -168,7 +190,11 @@ export default function AccountApp() {
   const [toolCode, setToolCode] = useState<"factor-imss" | "vacaciones">("factor-imss");
   const [factorDraft, setFactorDraft] = useState<FactorDraft>(defaultFactorDraft);
   const [factorServiceYearOverride, setFactorServiceYearOverride] = useState("");
+  const [factorManualAdjustment, setFactorManualAdjustment] = useState(false);
   const [factorDraftRestored, setFactorDraftRestored] = useState(false);
+  const [vacationDraft, setVacationDraft] = useState<VacationDraft>(defaultVacationDraft);
+  const [vacationDraftRestored, setVacationDraftRestored] = useState(false);
+  const restoredCalculationDraft = useRef(false);
   const [billingReturn, setBillingReturn] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("billing") === "return");
   const [billingRefreshAvailable, setBillingRefreshAvailable] = useState(false);
   const [planIntent] = useState<"profesional" | "despacho" | null>(() => {
@@ -286,13 +312,27 @@ export default function AccountApp() {
   }, [bootstrap?.session]);
 
   useEffect(() => {
+    if (!bootstrap?.session || typeof window === "undefined" || new URLSearchParams(window.location.search).get("vacation") !== "save") return;
+    const draft = readVacationDraft();
+    if (!draft) return;
+    restoredCalculationDraft.current = true;
+    setCountryCode(draft.countryCode);
+    setToolCode("vacaciones");
+    setVacationDraft(draft);
+    setVacationDraftRestored(true);
+    window.history.replaceState({}, "", "/cuenta/");
+  }, [bootstrap?.session]);
+
+  useEffect(() => {
     if (!bootstrap?.session || typeof window === "undefined" || new URLSearchParams(window.location.search).get("factor") !== "save") return;
     const draft = readFactorDraft();
     if (!draft) return;
+    restoredCalculationDraft.current = true;
     setCountryCode("mx");
     setToolCode("factor-imss");
     setFactorDraft(draft);
     setFactorServiceYearOverride(draft.manualServiceYearOverride?.toString() || "");
+    setFactorManualAdjustment(draft.manualServiceYearOverride != null);
     setFactorDraftRestored(true);
     window.history.replaceState({}, "", "/cuenta/");
   }, [bootstrap?.session]);
@@ -337,6 +377,10 @@ export default function AccountApp() {
 
   useEffect(() => {
     if (!activeCompany) return;
+    if (restoredCalculationDraft.current) {
+      setReminderCountry(activeCompany.defaultCountry);
+      return;
+    }
     setCountryCode(activeCompany.defaultCountry);
     setReminderCountry(activeCompany.defaultCountry);
   }, [activeCompany]);
@@ -350,8 +394,9 @@ export default function AccountApp() {
     setMessage("");
     sessionStorage.setItem("cn-signup-intent", "1");
     trackEvent("signup_clicked");
-    const factorSaveIntent = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("factor") === "save";
-    await authClient.signIn.social({ provider: "google", callbackURL: factorSaveIntent ? "/cuenta/?factor=save" : planIntent ? `/cuenta/?plan=${planIntent}` : "/cuenta/" });
+    const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+    const saveIntent = query.get("factor") === "save" ? "/cuenta/?factor=save" : query.get("vacation") === "save" ? "/cuenta/?vacation=save" : null;
+    await authClient.signIn.social({ provider: "google", callbackURL: saveIntent || (planIntent ? `/cuenta/?plan=${planIntent}` : "/cuenta/") });
   }
 
   async function signOut() {
@@ -435,16 +480,16 @@ export default function AccountApp() {
       const payload = toolCode === "vacaciones"
         ? {
             ...common,
-            startDate: String(form.get("startDate")),
-            calculationDate: countryCode === "ar" ? undefined : String(form.get("calculationDate")),
-            vacationYear: countryCode === "ar" ? Number(form.get("vacationYear")) : undefined,
-            previousEmployerYears: countryCode === "cl" ? Number(form.get("previousEmployerYears") || 0) : undefined,
+            startDate: vacationDraft.startDate,
+            calculationDate: countryCode === "ar" ? undefined : vacationDraft.calculationDate,
+            vacationYear: countryCode === "ar" ? Number(vacationDraft.vacationYear) : undefined,
+            previousEmployerYears: countryCode === "cl" ? Number(vacationDraft.previousEmployerYears || 0) : undefined,
           }
         : {
             ...common,
             startDate: factorDraft.startDate,
             calculationDate: factorDraft.calculationDate,
-            manualServiceYearOverride: factorServiceYearOverride ? Number(factorServiceYearOverride) : undefined,
+            manualServiceYearOverride: factorManualAdjustment && factorServiceYearOverride ? Number(factorServiceYearOverride) : undefined,
             salaryType: factorDraft.salaryType,
             dailySalary: factorDraft.dailySalary,
             aguinaldoDays: factorDraft.aguinaldoDays,
@@ -460,7 +505,14 @@ export default function AccountApp() {
         sessionStorage.removeItem(FACTOR_DRAFT_STORAGE_KEY);
         setFactorDraft(defaultFactorDraft());
         setFactorServiceYearOverride("");
+        setFactorManualAdjustment(false);
         setFactorDraftRestored(false);
+        restoredCalculationDraft.current = false;
+      } else {
+        sessionStorage.removeItem(VACATION_DRAFT_STORAGE_KEY);
+        setVacationDraft(defaultVacationDraft(countryCode));
+        setVacationDraftRestored(false);
+        restoredCalculationDraft.current = false;
       }
       setRunPage(1);
       await Promise.all([refreshRuns(activeCompanyId, 1, runFilters), refreshBootstrap()]);
@@ -563,6 +615,23 @@ export default function AccountApp() {
       await Promise.all([refreshComparisonSummaries(activeCompanyId, nextPage), refreshBootstrap()]);
       setMessage("Resumen de revisión eliminado.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "No se pudo eliminar el resumen."); } finally { setBusy(false); }
+  }
+
+  async function exportComparisonSummary(summary: ComparisonSummary) {
+    try {
+      setBusy(true);
+      const excelModule = await import("exceljs");
+      const workbook = new excelModule.Workbook();
+      const overview = workbook.addWorksheet("Resumen");
+      overview.addRows([
+        ["CuadraNómina · resumen de revisión"], ["Fecha de guardado", summary.createdAt], ["Motor de comparación", summary.configuration.engineVersion || "Versión no registrada"], ["Periodo A", summary.periodA || ""], ["Periodo B", summary.periodB || ""], ["Privacidad", summary.summary.privacyMode || "counts-and-control-totals"], [], ["Registros A", summary.summary.totalRowsA], ["Registros B", summary.summary.totalRowsB], ["Claves incompletas A", summary.summary.incompleteKeysA], ["Claves incompletas B", summary.summary.incompleteKeysB], ["Importes por revisar A", summary.summary.invalidAmountsA], ["Importes por revisar B", summary.summary.invalidAmountsB], [], ["Estado", "Cantidad"], ...Object.entries(summary.summary.counts),
+        ...(summary.summary.controlTotals.length ? [[], ["Campo", "Total A", "Total B", "Diferencia", "Valores válidos A/B"], ...summary.summary.controlTotals.map((total) => [`${total.label}${total.currency && total.currency !== "unspecified" ? ` · ${total.currency}` : ""}`, total.totalA, total.totalB, total.difference, `${total.validValuesA ?? "—"}${total.isPartialA ? " parcial" : ""}/${total.validValuesB ?? "—"}${total.isPartialB ? " parcial" : ""}`])] : []),
+      ]);
+      const configuration = workbook.addWorksheet("Configuración");
+      configuration.addRows([["Hoja A", summary.configuration.sheetAName], ["Fila de encabezados A", summary.configuration.headerRowA], ["Hoja B", summary.configuration.sheetBName], ["Fila de encabezados B", summary.configuration.headerRowB], ["Duplicados", summary.configuration.duplicateHandling], ["Tolerancia", summary.configuration.tolerance.kind === "exact" ? "exacta" : `${summary.configuration.tolerance.kind}: ${summary.configuration.tolerance.value ?? 0}`]]);
+      for (const sheet of workbook.worksheets) { sheet.getRow(1).font = { bold: true }; sheet.columns.forEach((column) => { column.width = 24; }); }
+      const buffer = await workbook.xlsx.writeBuffer(); const url = URL.createObjectURL(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); const link = document.createElement("a"); link.href = url; link.download = "resumen-revision-cuadranomina.xlsx"; link.click(); URL.revokeObjectURL(url);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "No se pudo exportar el resumen."); } finally { setBusy(false); }
   }
 
   async function upgrade(plan: "profesional" | "despacho") {
@@ -685,20 +754,21 @@ export default function AccountApp() {
             <h3>Guardar cálculo</h3>
             <p>Elige el país y la herramienta. Los datos se vuelven a calcular en el servidor con la versión de regla correspondiente.</p>
             <form className="form-grid" onSubmit={saveCalculation}>
-              <label className="field"><span>País</span><select value={countryCode} onChange={(event) => { const next = event.target.value as CountryCode; setCountryCode(next); setReminderCountry(next); if (next !== "mx") setToolCode("vacaciones"); }}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+              <label className="field"><span>País</span><select value={countryCode} onChange={(event) => { const next = event.target.value as CountryCode; setCountryCode(next); setReminderCountry(next); setVacationDraft((current) => ({ ...current, countryCode: next })); if (next !== "mx") setToolCode("vacaciones"); }}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
               <label className="field"><span>Herramienta</span><select value={toolCode} onChange={(event) => setToolCode(event.target.value as "factor-imss" | "vacaciones")}><option value="vacaciones">Vacaciones</option>{countryCode === "mx" && <option value="factor-imss">Factor de Integración IMSS</option>}</select></label>
               <label className="field"><span>Referencia anónima</span><input name="employeeRef" maxLength={80} placeholder="EMP-001" /></label>
               {toolCode === "vacaciones" ? <>
-                <label className="field"><span>Fecha de ingreso</span><input name="startDate" type="date" required /></label>
+                <label className="field"><span>Fecha de ingreso</span><input name="startDate" type="date" value={vacationDraft.startDate} onChange={(event) => setVacationDraft((current) => ({ ...current, startDate: event.target.value }))} required /></label>
                 {countryCode === "ar"
-                  ? <label className="field"><span>Año de vacaciones</span><input name="vacationYear" type="number" min="1900" max="2200" defaultValue={new Date().getFullYear()} required /><small>La antigüedad se calcula al 31 de diciembre de ese año.</small></label>
-                  : <label className="field"><span>Fecha de consulta</span><input name="calculationDate" type="date" defaultValue={toLocalIsoDate()} required /></label>}
-                {countryCode === "cl" && <label className="field"><span>Años anteriores reconocidos</span><input name="previousEmployerYears" type="number" min="0" max="10" defaultValue="0" required /><small>Hasta 10 años acreditados con empleadores anteriores.</small></label>}
+                  ? <label className="field"><span>Año de vacaciones</span><input name="vacationYear" type="number" min="1900" max="2200" value={vacationDraft.vacationYear} onChange={(event) => setVacationDraft((current) => ({ ...current, vacationYear: event.target.value }))} required /><small>La antigüedad se calcula al 31 de diciembre de ese año.</small></label>
+                  : <label className="field"><span>Fecha de consulta</span><input name="calculationDate" type="date" value={vacationDraft.calculationDate} onChange={(event) => setVacationDraft((current) => ({ ...current, calculationDate: event.target.value }))} required /></label>}
+                {countryCode === "cl" && <label className="field"><span>Años anteriores reconocidos</span><input name="previousEmployerYears" type="number" min="0" max="10" value={vacationDraft.previousEmployerYears} onChange={(event) => setVacationDraft((current) => ({ ...current, previousEmployerYears: event.target.value }))} required /><small>Hasta 10 años acreditados con empleadores anteriores.</small></label>}
                 {countryCode === "pe" && <p className="notice info">La referencia de 30 días no verifica jornada, récord vacacional ni regímenes especiales.</p>}
+                {vacationDraftRestored && <p className="notice info">Recuperamos tu cálculo local. Revisa los datos y pulsa Guardar cálculo para enviarlo; no se guarda automáticamente.</p>}
               </> : <>
                 <label className="field"><span>Fecha de ingreso</span><input name="factorStartDate" type="date" value={factorDraft.startDate} onChange={(event) => setFactorDraft((current) => ({ ...current, startDate: event.target.value }))} required /></label>
                 <label className="field"><span>Fecha de cálculo</span><input name="factorCalculationDate" type="date" value={factorDraft.calculationDate} onChange={(event) => setFactorDraft((current) => ({ ...current, calculationDate: event.target.value }))} required /></label>
-                <label className="field"><span>Año de servicio aplicable</span><input type="number" value={factorServiceYearOverride || inferredFactorServiceYear || ""} min="1" max="100" onChange={(event) => setFactorServiceYearOverride(event.target.value)} required /><small>{factorServiceYearOverride ? `Ajuste manual. Inferido por fechas: ${inferredFactorServiceYear ?? "—"}.` : inferredFactorServiceYear ? `Inferido por fechas: año ${inferredFactorServiceYear}. Ajusta solo si el caso lo requiere.` : "Indica fechas válidas para inferirlo."}</small></label>
+                <div className="field"><span>Año inferido</span><strong>{inferredFactorServiceYear ?? "—"}</strong><label><input type="checkbox" checked={factorManualAdjustment} onChange={(event) => { setFactorManualAdjustment(event.target.checked); if (!event.target.checked) setFactorServiceYearOverride(""); }} /> Ajustar manualmente</label>{factorManualAdjustment && <><label><span>Año aplicable</span><input type="number" value={factorServiceYearOverride || inferredFactorServiceYear || ""} min="1" max="100" onChange={(event) => setFactorServiceYearOverride(event.target.value)} required /></label><small>Indica un año distinto solo para una antigüedad reconocida o una corrección administrativa.</small></>}</div>
                 <label className="field"><span>Tipo de salario</span><select name="salaryType" value={factorDraft.salaryType} onChange={(event) => setFactorDraft((current) => ({ ...current, salaryType: event.target.value as FactorDraft["salaryType"] }))}><option value="fijo">Fijo</option><option value="variable">Variable</option><option value="mixto">Mixto</option></select></label>
                 <label className="field"><span>Salario diario</span><input name="dailySalary" inputMode="decimal" value={factorDraft.dailySalary} onChange={(event) => setFactorDraft((current) => ({ ...current, dailySalary: event.target.value }))} required /></label>
                 <label className="field"><span>Aguinaldo</span><input name="aguinaldoDays" inputMode="decimal" value={factorDraft.aguinaldoDays} onChange={(event) => setFactorDraft((current) => ({ ...current, aguinaldoDays: event.target.value }))} required /></label>
@@ -779,7 +849,7 @@ export default function AccountApp() {
         <div className="account-card-head"><div><h3>Revisiones de nómina</h3><p>{comparisonSummaryCompanyCount} resúmenes en esta empresa · {bootstrap.usage?.comparisonSummaries || 0} de {bootstrap.limits?.comparisonSummaryLimit || 0} usados en tu cuenta</p></div><a className="button secondary small" href="/validar-nomina-excel/">Abrir comparador</a></div>
         <p>Los resúmenes conservan conteos, configuración y totales por campo; no contienen archivos ni referencias de personas.</p>
         <div className="account-list">
-          {comparisonSummaries.map((summary) => <div className="account-list-row" key={summary.id}><div><strong>{summary.title}</strong><span>{summary.periodA || "Archivo A"} → {summary.periodB || "Archivo B"} · {summary.summary.counts.CAMBIO || 0} cambios · {displayDate(summary.createdAt)}</span><details><summary>Ver detalle</summary><dl><div><dt>Registros A / B</dt><dd>{summary.summary.totalRowsA} / {summary.summary.totalRowsB}</dd></div><div><dt>Altas / bajas</dt><dd>{summary.summary.counts.SOLO_ARCHIVO_B || 0} / {summary.summary.counts.SOLO_ARCHIVO_A || 0}</dd></div><div><dt>Importes por revisar</dt><dd>{summary.summary.counts.IMPORTE_INVALIDO || 0}</dd></div><div><dt>Configuración</dt><dd>{summary.configuration.sheetAName} (fila {summary.configuration.headerRowA}) → {summary.configuration.sheetBName} (fila {summary.configuration.headerRowB})</dd></div></dl><div className="table-wrap"><table><thead><tr><th>Campo</th><th>Total A</th><th>Total B</th><th>Diferencia</th><th>Valores válidos A / B</th></tr></thead><tbody>{summary.summary.controlTotals.map((total) => <tr key={total.label}><td>{total.label}</td><td>{total.totalA}</td><td>{total.totalB}</td><td>{total.difference}</td><td>{total.validValuesA ?? "—"}{total.isPartialA ? " parcial" : ""} / {total.validValuesB ?? "—"}{total.isPartialB ? " parcial" : ""}</td></tr>)}</tbody></table></div></details></div><div className="account-list-actions"><button type="button" disabled={busy} onClick={() => deleteComparisonSummary(summary.id)}>Eliminar</button></div></div>)}
+          {comparisonSummaries.map((summary) => <div className="account-list-row" key={summary.id}><div><strong>{summary.title}</strong><span>{summary.periodA || "Archivo A"} → {summary.periodB || "Archivo B"} · {summary.summary.counts.CAMBIO || 0} cambios · {displayDate(summary.createdAt)}</span><details><summary>Ver detalle</summary><dl><div><dt>Registros A / B</dt><dd>{summary.summary.totalRowsA} / {summary.summary.totalRowsB}</dd></div><div><dt>Altas / bajas</dt><dd>{summary.summary.counts.SOLO_ARCHIVO_B || 0} / {summary.summary.counts.SOLO_ARCHIVO_A || 0}</dd></div><div><dt>Importes por revisar</dt><dd>{summary.summary.counts.IMPORTE_INVALIDO || 0}</dd></div><div><dt>Motor de comparación</dt><dd>{summary.configuration.engineVersion || "Versión no registrada"}</dd></div><div><dt>Configuración</dt><dd>{summary.configuration.sheetAName} (fila {summary.configuration.headerRowA}) → {summary.configuration.sheetBName} (fila {summary.configuration.headerRowB})</dd></div></dl><div className="table-wrap"><table><thead><tr><th>Campo</th><th>Total A</th><th>Total B</th><th>Diferencia</th><th>Valores válidos A / B</th></tr></thead><tbody>{summary.summary.controlTotals.map((total) => <tr key={total.label}><td>{total.label}{total.currency && total.currency !== "unspecified" ? ` · ${total.currency}` : ""}</td><td>{total.totalA}</td><td>{total.totalB}</td><td>{total.difference}</td><td>{total.validValuesA ?? "—"}{total.isPartialA ? " parcial" : ""} / {total.validValuesB ?? "—"}{total.isPartialB ? " parcial" : ""}</td></tr>)}</tbody></table></div></details></div><div className="account-list-actions"><button type="button" disabled={busy} onClick={() => exportComparisonSummary(summary)}>Exportar resumen XLSX</button><button type="button" disabled={busy} onClick={() => deleteComparisonSummary(summary.id)}>Eliminar</button></div></div>)}
           {comparisonSummaries.length === 0 && <p>No hay resúmenes de comparación para esta empresa.</p>}
         </div>
         <div className="button-row">

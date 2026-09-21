@@ -35,6 +35,7 @@ const ruleSetId = getCountryRulePack(countryCode).ruleSetId;
       <p data-summary></p>
       <div class="result-grid"><div class="result-item"><span data-years-label>{countryCode === "ar" ? "Años al 31 de diciembre" : "Años completos"}</span><strong data-completed-years></strong></div><div class="result-item"><span>Regla</span><strong>{ruleSetId}</strong></div></div>
       <div class="notice info"><p>Es una referencia informativa; confirma convenio, contrato, jornada y régimen antes de liquidar.</p></div>
+      <div class="button-row"><button class="button secondary" type="button" data-save-account>Guardar en mi cuenta</button></div>
     </div>
     <div class="result-empty" data-empty><div><h3>Tu referencia aparecerá aquí</h3><p>El cálculo ocurre en tu navegador y no sube las fechas.</p></div></div>
   </section>
@@ -60,7 +61,8 @@ const ruleSetId = getCountryRulePack(countryCode).ruleSetId;
     const days = root.querySelector<HTMLElement>("[data-days]");
     const summary = root.querySelector<HTMLElement>("[data-summary]");
     const completedYearsElement = root.querySelector<HTMLElement>("[data-completed-years]");
-    if (!pack || !form || !startDate || (!calculationDate && !vacationYear) || !error || !result || !empty || !days || !summary || !completedYearsElement) continue;
+    const saveAccountButton = root.querySelector<HTMLButtonElement>("[data-save-account]");
+    if (!pack || !form || !startDate || (!calculationDate && !vacationYear) || !error || !result || !empty || !days || !summary || !completedYearsElement || !saveAccountButton) continue;
 
     const calculate = () => {
       try {
@@ -88,5 +90,16 @@ const ruleSetId = getCountryRulePack(countryCode).ruleSetId;
       }
     };
     form.addEventListener("submit", (event) => { event.preventDefault(); calculate(); });
+    saveAccountButton.addEventListener("click", () => {
+      if (result.hidden) return;
+      sessionStorage.setItem("cn-vacation-save-draft", JSON.stringify({
+        countryCode: pack.code,
+        startDate: startDate.value,
+        ...(calculationDate ? { calculationDate: calculationDate.value } : {}),
+        ...(vacationYear ? { vacationYear: Number(vacationYear.value) } : {}),
+        ...(previousEmployerYears ? { previousEmployerYears: Number(previousEmployerYears.value) } : {}),
+      }));
+      window.location.assign("/cuenta/?vacation=save");
+    });
   }
 </script>

@@ -26,6 +26,7 @@ class ApiError extends Error {
     public readonly status: number,
     message: string,
     public readonly code = "request_rejected",
+    public readonly headers?: Record<string, string>,
   ) {
     super(message);
   }
@@ -103,10 +104,12 @@ type ProductRateLimitScope = keyof typeof PRODUCT_RATE_LIMITS;
 
 interface ProductRateLimitRow {
   requestCount: number;
+  windowStartedAt: string;
 }
 
 interface ComparisonProfileConfiguration {
   version: 2;
+  engineVersion?: string;
   sheetAName: string;
   sheetBName: string;
   sheetAIndex?: number;
@@ -114,7 +117,7 @@ interface ComparisonProfileConfiguration {
   headerRowA: number;
   headerRowB: number;
   keyMappings: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number }>;
-  fields: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number; decimals: number; unit: string; blankPolicy: string; tolerance?: { kind: string; value?: number } }>;
+  fields: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number; decimals: number; unit: string; currency: string; blankPolicy: string; tolerance?: { kind: string; value?: number } }>;
   numericFormatA: string;
   numericFormatB: string;
   duplicateHandling: string;
@@ -134,11 +137,11 @@ interface ComparisonSummaryPayload {
   invalidAmountsA: number;
   invalidAmountsB: number;
   counts: Record<string, number>;
-  controlTotals: Array<{ label: string; unit: string; decimals: number; totalA: number; totalB: number; difference: number; validValuesA: number; validValuesB: number; isPartialA: boolean; isPartialB: boolean }>;
+  controlTotals: Array<{ label: string; unit: string; currency: string; decimals: number; totalA: number; totalB: number; difference: number; validValuesA: number; validValuesB: number; isPartialA: boolean; isPartialB: boolean }>;
 }
 
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+function json(data: unknown, status = 200, headers?: Record<string, string>): Response {
+  return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
 }
 
 function sameOrigin(request: Request): boolean {
@@ -244,8 +247,10 @@ export function migrateComparisonProfile(value: unknown): ComparisonProfileConfi
     const unit = readText(entry.unit, `La unidad del campo ${index + 1}`, 16);
     const blankPolicy = readText(entry.blankPolicy, `Los vacíos del campo ${index + 1}`, 16);
     if (!( ["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity") || !( ["review", "zero"] as const).includes(blankPolicy as "review" | "zero")) throw new ApiError(400, "La configuración de campo no está permitida.");
+    const currency = entry.currency == null ? "unspecified" : readText(entry.currency, `La moneda del campo ${index + 1}`, 16);
+    if (!( ["MXN", "EUR", "COP", "ARS", "PEN", "CLP", "USD", "other", "unspecified"] as const).includes(currency as "MXN" | "EUR" | "COP" | "ARS" | "PEN" | "CLP" | "USD" | "other" | "unspecified")) throw new ApiError(400, "La configuración de moneda no está permitida.");
     const tolerance = entry.tolerance == null ? undefined : readComparisonTolerance(entry.tolerance, `La tolerancia del campo ${index + 1}`);
-    return { ...base, decimals: readInteger(entry.decimals, `Los decimales del campo ${index + 1}`, 0, 6), unit, blankPolicy, ...(tolerance ? { tolerance } : {}) };
+    return { ...base, decimals: readInteger(entry.decimals, `Los decimales del campo ${index + 1}`, 0, 6), unit, currency: unit === "amount" ? currency : "unspecified", blankPolicy, ...(tolerance ? { tolerance } : {}) };
   });
   const numericFormatA = readText(record.numericFormatA, "El formato del archivo A", 16);
   const numericFormatB = readText(record.numericFormatB, "El formato del archivo B", 16);
@@ -253,7 +258,8 @@ export function migrateComparisonProfile(value: unknown): ComparisonProfileConfi
   if (!( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatA as "auto" | "decimal-comma" | "decimal-dot") || !( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatB as "auto" | "decimal-comma" | "decimal-dot") || !( ["block", "sum", "last", "separate"] as const).includes(duplicateHandling as "block" | "sum" | "last" | "separate")) throw new ApiError(400, "La configuración de comparación no está permitida.");
   const sheetAIndex = version === 2 ? readOptionalInteger(record.sheetAIndex, "La posición de hoja A", 0, 100) : undefined;
   const sheetBIndex = version === 2 ? readOptionalInteger(record.sheetBIndex, "La posición de hoja B", 0, 100) : undefined;
-  return { version: 2, sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
+  const engineVersion = record.engineVersion == null ? undefined : readText(record.engineVersion, "La versión del motor", 64);
+  return { version: 2, ...(engineVersion ? { engineVersion } : {}), sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
 }
 
 export const readComparisonConfiguration = migrateComparisonProfile;
@@ -267,7 +273,7 @@ export function readComparisonSummary(value: unknown): ComparisonSummaryPayload 
   const counts = Object.fromEntries(["CAMBIO", "DENTRO_TOLERANCIA", "SOLO_ARCHIVO_A", "SOLO_ARCHIVO_B", "SIN_CAMBIO", "IMPORTE_INVALIDO"].map((key) => [key, readInteger(countsRecord[key] ?? 0, `El conteo ${key}`, 0, 20_000)]));
   const controlTotals = Array.isArray(record.controlTotals) ? record.controlTotals : [];
   if (controlTotals.length > 20) throw new ApiError(400, "Hay demasiados totales de control.");
-  return { privacyMode, totalRowsA: count("totalRowsA"), totalRowsB: count("totalRowsB"), completeKeysA: count("completeKeysA"), completeKeysB: count("completeKeysB"), incompleteKeysA: count("incompleteKeysA"), incompleteKeysB: count("incompleteKeysB"), duplicateKeysA: count("duplicateKeysA"), duplicateKeysB: count("duplicateKeysB"), invalidAmountsA: count("invalidAmountsA"), invalidAmountsB: count("invalidAmountsB"), counts, controlTotals: controlTotals.map((item, index) => { const total = readPlainObject(item, `El total ${index + 1}`); const unit = readText(total.unit, `La unidad del total ${index + 1}`, 16); if (!(["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity")) throw new ApiError(400, "La unidad de un total de control no está permitida."); const partialA = total.isPartialA === true; const partialB = total.isPartialB === true; if (total.isPartialA != null && typeof total.isPartialA !== "boolean" || total.isPartialB != null && typeof total.isPartialB !== "boolean") throw new ApiError(400, "El estado parcial de un total de control no es válido."); return { label: readText(total.label, `El total ${index + 1}`, 80), unit, decimals: readInteger(total.decimals, `Los decimales del total ${index + 1}`, 0, 6), totalA: readOptionalNumber(total.totalA, `El total A ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, totalB: readOptionalNumber(total.totalB, `El total B ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, difference: readOptionalNumber(total.difference, `La diferencia ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, validValuesA: readInteger(total.validValuesA, `Los valores válidos A ${index + 1}`, 0, 20_000), validValuesB: readInteger(total.validValuesB, `Los valores válidos B ${index + 1}`, 0, 20_000), isPartialA: partialA, isPartialB: partialB }; }) };
+  return { privacyMode, totalRowsA: count("totalRowsA"), totalRowsB: count("totalRowsB"), completeKeysA: count("completeKeysA"), completeKeysB: count("completeKeysB"), incompleteKeysA: count("incompleteKeysA"), incompleteKeysB: count("incompleteKeysB"), duplicateKeysA: count("duplicateKeysA"), duplicateKeysB: count("duplicateKeysB"), invalidAmountsA: count("invalidAmountsA"), invalidAmountsB: count("invalidAmountsB"), counts, controlTotals: controlTotals.map((item, index) => { const total = readPlainObject(item, `El total ${index + 1}`); const unit = readText(total.unit, `La unidad del total ${index + 1}`, 16); if (!(["amount", "hours", "factor", "quantity"] as const).includes(unit as "amount" | "hours" | "factor" | "quantity")) throw new ApiError(400, "La unidad de un total de control no está permitida."); const currency = total.currency == null ? "unspecified" : readText(total.currency, `La moneda del total ${index + 1}`, 16); if (!( ["MXN", "EUR", "COP", "ARS", "PEN", "CLP", "USD", "other", "unspecified"] as const).includes(currency as "MXN" | "EUR" | "COP" | "ARS" | "PEN" | "CLP" | "USD" | "other" | "unspecified")) throw new ApiError(400, "La moneda de un total de control no está permitida."); const partialA = total.isPartialA === true; const partialB = total.isPartialB === true; if (total.isPartialA != null && typeof total.isPartialA !== "boolean" || total.isPartialB != null && typeof total.isPartialB !== "boolean") throw new ApiError(400, "El estado parcial de un total de control no es válido."); return { label: readText(total.label, `El total ${index + 1}`, 80), unit, currency: unit === "amount" ? currency : "unspecified", decimals: readInteger(total.decimals, `Los decimales del total ${index + 1}`, 0, 6), totalA: readOptionalNumber(total.totalA, `El total A ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, totalB: readOptionalNumber(total.totalB, `El total B ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, difference: readOptionalNumber(total.difference, `La diferencia ${index + 1}`, -1_000_000_000_000, 1_000_000_000_000) ?? 0, validValuesA: readInteger(total.validValuesA, `Los valores válidos A ${index + 1}`, 0, 20_000), validValuesB: readInteger(total.validValuesB, `Los valores válidos B ${index + 1}`, 0, 20_000), isPartialA: partialA, isPartialB: partialB }; }) };
 }
 
 export function readQueryInteger(value: string | null, label: string, minimum: number, maximum: number, fallback: number): number {
@@ -336,6 +342,13 @@ async function requireMembership(env: Env, userId: string, organizationId: strin
   return member;
 }
 
+export function rateLimitRetryAfterSeconds(windowStartedAt: string | undefined, windowMs: number, now = new Date()): number {
+  const startedAt = windowStartedAt ? new Date(windowStartedAt).getTime() : Number.NaN;
+  return Number.isFinite(startedAt)
+    ? Math.max(1, Math.ceil((startedAt + windowMs - now.getTime()) / 1_000))
+    : Math.ceil(windowMs / 1_000);
+}
+
 async function enforceUserRateLimit(env: Env, userId: string, scope: ProductRateLimitScope): Promise<void> {
   const policy = PRODUCT_RATE_LIMITS[scope];
   const now = new Date();
@@ -347,10 +360,11 @@ async function enforceUserRateLimit(env: Env, userId: string, scope: ProductRate
      ON CONFLICT(userId, scope) DO UPDATE SET
        requestCount = CASE WHEN windowStartedAt <= ? THEN 1 ELSE requestCount + 1 END,
        windowStartedAt = CASE WHEN windowStartedAt <= ? THEN excluded.windowStartedAt ELSE windowStartedAt END
-     RETURNING requestCount`,
+     RETURNING requestCount, windowStartedAt`,
   ).bind(userId, scope, windowStartedAt, resetBefore, resetBefore).first<ProductRateLimitRow>();
   if (!result || Number(result.requestCount) > policy.maximum) {
-    throw new ApiError(429, "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos.", "rate_limited");
+    const retryAfter = rateLimitRetryAfterSeconds(result?.windowStartedAt, policy.windowMs, now);
+    throw new ApiError(429, "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos.", "rate_limited", { "retry-after": String(retryAfter) });
   }
 }
 
@@ -945,7 +959,7 @@ export async function handleV1Api(request: Request, env: Env): Promise<Response>
     }
     return json({ error: "not_found" }, 404);
   } catch (error) {
-    if (error instanceof ApiError) return json({ error: error.code, message: error.message }, error.status);
+    if (error instanceof ApiError) return json({ error: error.code, message: error.message }, error.status, error.headers);
     console.error("V1 API error", error);
     return json({ error: "internal_error", message: "No se pudo completar la solicitud." }, 500);
   }

@@ -11,6 +11,12 @@ export type AnalyticsEventName =
   | "signup_completed"
   | "plan_selected"
   | "checkout_started"
+  | "payroll_compare_started"
+  | "payroll_compare_completed"
+  | "payroll_report_exported"
+  | "comparison_profile_saved"
+  | "comparison_profile_updated"
+  | "comparison_summary_saved"
   | "subscription_activated"
   | "subscription_canceled"
   | "source_link_clicked"
@@ -18,6 +24,10 @@ export type AnalyticsEventName =
 
 type SafeAnalyticsProperties = Partial<{
   format: "csv" | "xlsx";
+  file_format: "csv" | "xlsx";
+  row_count_bucket: "1-100" | "101-500" | "501-2000" | "2001-10000" | "10001+";
+  field_count_bucket: "1" | "2-5" | "6-10" | "11+";
+  privacy_mode: "counts-only" | "counts-and-control-totals";
   result_bucket: "calculated" | "requires_review" | "all_match" | "has_differences" | "has_errors";
   metric: "CLS" | "INP" | "LCP";
   metric_id: string;
@@ -37,7 +47,7 @@ declare global {
 }
 
 const enabled = releaseConfig.analytics.enabled && releaseConfig.analytics.provider === "cloudflare-zaraz";
-const allowedKeys = new Set(["format", "result_bucket", "metric", "metric_id", "metric_value", "rating", "country", "tool", "plan"]);
+const allowedKeys = new Set(["format", "file_format", "row_count_bucket", "field_count_bucket", "result_bucket", "privacy_mode", "metric", "metric_id", "metric_value", "rating", "country", "tool", "plan"]);
 
 export function trackEvent(name: AnalyticsEventName, properties: SafeAnalyticsProperties = {}): void {
   if (!enabled || typeof window === "undefined" || !window.zaraz?.track) return;

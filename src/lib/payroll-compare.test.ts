@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
+import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -7,6 +7,7 @@ const singleField = {
 };
 
 describe("comparación universal de nómina", () => {
+  it("expone una versión estable del motor", () => expect(PAYROLL_COMPARE_VERSION).toBe("PAYROLL-COMPARE-2026-09-1"));
   it("normaliza referencias sin cambiar su contenido identificador", () => expect(normalizeEmployeeKey("  ab  01 ")).toBe("AB 01"));
 
   it.each([["1.234,56", 1234.56], ["1,234.56", 1234.56], ["1234,50", 1234.5], ["$ 2 500.00", 2500], ["(300,25)", -300.25]])("interpreta %s como importe", (raw, expected) => expect(parsePayrollAmount(raw)).toBe(expected));
@@ -141,5 +142,11 @@ describe("comparación universal de nómina", () => {
     expect(detectColumn(["Legajo", "Neto a pagar"], "key")).toBe(0);
     expect(detectColumn(["RUT", "Líquido"], "amount")).toBe(1);
     expect(detectColumn(["Primera", "Segunda"], "amount")).toBe(-1);
+  });
+
+  it("sugiere una fila de encabezados sin activarla automáticamente", () => {
+    expect(suggestPayrollHeaderRow([["Nómina septiembre"], [], ["Código", "Neto", "Horas"], ["001", "100", "8"]])).toBe(2);
+    expect(suggestPayrollHeaderRow([["Código", "Neto"], ["001", "100"]])).toBe(0);
+    expect(suggestPayrollHeaderRow([["Código", "Neto"], ["Empleado", "Salario"]])).toBeNull();
   });
 });

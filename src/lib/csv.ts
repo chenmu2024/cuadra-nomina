@@ -1,4 +1,18 @@
 export type CsvDelimiter = "," | ";" | "\t";
+export type CsvEncoding = "auto" | "utf-8" | "windows-1252";
+
+export function decodeCsv(bytes: ArrayBuffer, requested: CsvEncoding = "auto"): { text: string; detectedEncoding: Exclude<CsvEncoding, "auto"> } {
+  const data = new Uint8Array(bytes);
+  if (requested === "utf-8") return { text: new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(data), detectedEncoding: "utf-8" };
+  if (requested === "windows-1252") return { text: new TextDecoder("windows-1252").decode(data), detectedEncoding: "windows-1252" };
+  if (data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf) return { text: new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(data), detectedEncoding: "utf-8" };
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(data);
+    return { text, detectedEncoding: "utf-8" };
+  } catch {
+    return { text: new TextDecoder("windows-1252").decode(data), detectedEncoding: "windows-1252" };
+  }
+}
 
 function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
   const rows: string[][] = [];

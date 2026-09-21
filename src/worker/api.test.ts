@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeSqlLike, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
+import { escapeSqlLike, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -33,6 +33,13 @@ describe("límite real del cuerpo JSON", () => {
 
   it("rechaza JSON mal formado", async () => {
     await expect(readJson(requestWithBody("{"))).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe("cabecera Retry-After", () => {
+  it("calcula los segundos restantes sin filtrar el estado interno", () => {
+    expect(rateLimitRetryAfterSeconds("2026-09-22T00:00:00.000Z", 60_000, new Date("2026-09-22T00:00:30.100Z"))).toBe(30);
+    expect(rateLimitRetryAfterSeconds(undefined, 60_000, new Date("2026-09-22T00:00:30.100Z"))).toBe(60);
   });
 });
 
@@ -85,6 +92,11 @@ describe("perfiles y resúmenes de comparación", () => {
     expect(readComparisonConfiguration({ ...configuration, version: 2, sheetAIndex: 1, sheetBIndex: 2 })).toMatchObject({ version: 2, sheetAIndex: 1, sheetBIndex: 2 });
   });
 
+  it("conserva la versión del motor en perfiles nuevos y admite perfiles antiguos", () => {
+    expect(readComparisonConfiguration({ ...configuration, engineVersion: "PAYROLL-COMPARE-2026-09-1" })).toMatchObject({ engineVersion: "PAYROLL-COMPARE-2026-09-1" });
+    expect(readComparisonConfiguration(configuration)).not.toHaveProperty("engineVersion");
+  });
+
   it("rechaza unidades y formatos fuera de la lista permitida", () => {
     expect(() => readComparisonConfiguration({ ...configuration, fields: [{ ...configuration.fields[0], unit: "currency" }] })).toThrow("configuración de campo");
     expect(() => readComparisonConfiguration({ ...configuration, numericFormatA: "unknown" })).toThrow("comparación no está permitida");
@@ -98,6 +110,12 @@ describe("perfiles y resúmenes de comparación", () => {
   it("admite resúmenes privados que guardan solo conteos", () => {
     const summary = readComparisonSummary({ totalRowsA: 2, totalRowsB: 2, completeKeysA: 2, completeKeysB: 2, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, privacyMode: "counts-only", controlTotals: [] });
     expect(summary).toMatchObject({ privacyMode: "counts-only", controlTotals: [] });
+  });
+
+  it("acepta moneda opcional sin romper perfiles y resúmenes antiguos", () => {
+    expect(readComparisonConfiguration({ ...configuration, fields: [{ ...configuration.fields[0], currency: "MXN" }] }).fields[0].currency).toBe("MXN");
+    expect(readComparisonConfiguration(configuration).fields[0].currency).toBe("unspecified");
+    expect(readComparisonSummary({ totalRowsA: 1, totalRowsB: 1, completeKeysA: 1, completeKeysB: 1, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, controlTotals: [{ label: "Neto", unit: "amount", currency: "MXN", decimals: 2, totalA: 1, totalB: 1, difference: 0, validValuesA: 1, validValuesB: 1 }] }).controlTotals[0].currency).toBe("MXN");
   });
 
   it("rechaza unidades no admitidas en totales de control", () => {

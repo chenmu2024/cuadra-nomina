@@ -13,9 +13,12 @@
           <input id="fecha-calculo" name="calculationDate" type="date" required />
         </div>
         <div class="field">
-          <label for="anio-servicio">Año de servicio aplicable</label>
-          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="100" step="1" value="2" required />
-          <small>Confirma este dato si existe una situación especial.</small>
+          <span>Año inferido</span>
+          <strong data-inferred-service-year>—</strong>
+          <label><input name="manualServiceYearEnabled" type="checkbox" /> Ajustar manualmente</label>
+          <label for="anio-servicio" data-manual-service-year hidden>Año aplicable</label>
+          <input id="anio-servicio" name="serviceYear" type="number" min="1" max="100" step="1" value="2" required disabled hidden />
+          <small>Úsalo solo si existe una situación especial reconocida.</small>
         </div>
         <div class="field">
           <label for="tipo-salario">Tipo de salario</label>
@@ -89,6 +92,9 @@
     const startDate = field("startDate") as HTMLInputElement | null;
     const calculationDate = field("calculationDate") as HTMLInputElement | null;
     const serviceYear = field("serviceYear") as HTMLInputElement | null;
+    const manualServiceYearEnabled = field("manualServiceYearEnabled") as HTMLInputElement | null;
+    const inferredServiceYear = root.querySelector<HTMLElement>("[data-inferred-service-year]");
+    const manualServiceYearLabel = root.querySelector<HTMLElement>("[data-manual-service-year]");
     const salaryType = field("salaryType") as HTMLSelectElement | null;
     const dailySalary = field("dailySalary") as HTMLInputElement | null;
     const aguinaldoDays = field("aguinaldoDays") as HTMLInputElement | null;
@@ -100,7 +106,7 @@
     const copyButton = root.querySelector<HTMLButtonElement>("[data-copy]");
     const saveAccountButton = root.querySelector<HTMLButtonElement>("[data-save-account]");
 
-    if (!form || !startDate || !calculationDate || !serviceYear || !salaryType || !dailySalary || !aguinaldoDays || !premiumPct || !vacationDays || !error || !empty || !output || !copyButton || !saveAccountButton) continue;
+    if (!form || !startDate || !calculationDate || !serviceYear || !manualServiceYearEnabled || !inferredServiceYear || !manualServiceYearLabel || !salaryType || !dailySalary || !aguinaldoDays || !premiumPct || !vacationDays || !error || !empty || !output || !copyButton || !saveAccountButton) continue;
 
     let lastResult: FactorResult | null = null;
     let started = false;
@@ -115,12 +121,21 @@
     };
     const updateServiceYear = () => {
       try {
-        serviceYear.value = String(inferServiceYear(startDate.value, calculationDate.value));
+        const inferred = String(inferServiceYear(startDate.value, calculationDate.value));
+        inferredServiceYear.textContent = inferred;
+        if (!manualServiceYearEnabled.checked) serviceYear.value = inferred;
         error.hidden = true;
         error.textContent = "";
       } catch {
         // El mensaje completo se presenta al enviar el formulario.
       }
+    };
+    const updateManualServiceYear = () => {
+      const enabled = manualServiceYearEnabled.checked;
+      serviceYear.disabled = !enabled;
+      serviceYear.hidden = !enabled;
+      manualServiceYearLabel.hidden = !enabled;
+      updateServiceYear();
     };
     const renderResult = (result: FactorResult) => {
       setText("[data-result-label]", result.status === "CALCULADO" ? "Resultado para revisión" : "Requiere revisión adicional");
@@ -154,6 +169,7 @@
     form.addEventListener("input", markStarted, { once: true });
     startDate.addEventListener("change", updateServiceYear);
     calculationDate.addEventListener("change", updateServiceYear);
+    manualServiceYearEnabled.addEventListener("change", updateManualServiceYear);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       markStarted();
@@ -203,7 +219,7 @@
     saveAccountButton.addEventListener("click", () => {
       if (!lastResult) return;
       const inferredServiceYear = inferServiceYear(startDate.value, calculationDate.value);
-      const manualServiceYearOverride = Number(serviceYear.value) === inferredServiceYear ? undefined : Number(serviceYear.value);
+      const manualServiceYearOverride = manualServiceYearEnabled.checked && Number(serviceYear.value) !== inferredServiceYear ? Number(serviceYear.value) : undefined;
       sessionStorage.setItem("cn-factor-save-draft", JSON.stringify({
         startDate: startDate.value,
         calculationDate: calculationDate.value,
