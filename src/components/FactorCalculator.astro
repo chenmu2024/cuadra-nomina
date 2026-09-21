@@ -6,7 +6,7 @@
       <div class="form-grid">
         <div class="field">
           <label for="fecha-ingreso">Fecha de ingreso</label>
-          <input id="fecha-ingreso" name="startDate" type="date" value="2025-01-01" required />
+          <input id="fecha-ingreso" name="startDate" type="date" required />
         </div>
         <div class="field">
           <label for="fecha-calculo">Fecha de cálculo</label>
@@ -30,7 +30,7 @@
         </div>
         <div class="field">
           <label for="salario-diario">Salario diario (MXN)</label>
-          <input id="salario-diario" name="dailySalary" inputmode="decimal" value="250.00" required />
+          <input id="salario-diario" name="dailySalary" inputmode="decimal" placeholder="Ej. 250.00" required />
         </div>
         <div class="field">
           <label for="aguinaldo">Días de aguinaldo</label>
@@ -45,6 +45,7 @@
           <input id="vacaciones" name="vacationDays" type="number" min="0" max="365" step="1" placeholder="Usar mínimo configurado" />
         </div>
       </div>
+      <p><small>Los días de aguinaldo y la prima vacacional muestran valores de referencia. Confirma las prestaciones reales antes de usar el resultado.</small></p>
       <div class="button-row"><button class="button" type="submit">Calcular factor</button></div>
       <p class="error" role="alert" data-error hidden></p>
     </form>

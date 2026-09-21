@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDifferenceSeverity, comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
+import { compareDifferenceSeverity, comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -143,6 +143,16 @@ describe("comparación universal de nómina", () => {
     expect([...result.rows].sort(compareDifferenceSeverity).map((row) => row.key)).toEqual(["DESDE CERO", "CAMBIO MENOR"]);
   });
 
+  it("mantiene el campo que explica la severidad en unidades mixtas", () => {
+    const result = comparePayrollRows([["A", "50000", "8"]], [["A", "51000", "12"]], { keyMappings: singleField.keyMappings, fields: [{ label: "Bruto", amountIndexA: 1, amountIndexB: 1, unit: "amount" }, { label: "Horas", amountIndexA: 2, amountIndexB: 2, unit: "hours" }] });
+    expect(result.rows[0]).toMatchObject({ maxDifferenceField: "Bruto", severityField: "Horas", severityReason: "PERCENTAGE", severityValue: 50 });
+  });
+
+  it("atribuye el cambio desde cero al campo correcto", () => {
+    const result = comparePayrollRows([["A", "1000", "0"]], [["A", "2000", "8"]], { keyMappings: singleField.keyMappings, fields: [{ label: "Bruto", amountIndexA: 1, amountIndexB: 1, unit: "amount" }, { label: "Horas", amountIndexA: 2, amountIndexB: 2, unit: "hours" }] });
+    expect(result.rows[0]).toMatchObject({ severityField: "Horas", severityReason: "ZERO_BASE" });
+  });
+
   it("señala importes ambiguos para que se confirme el formato", () => expect(findAmbiguousAmountCells([["A", "1000.000"]], [1])).toBe(true));
 
   it("detecta encabezados usados en distintos países y no inventa una columna", () => {
@@ -151,9 +161,22 @@ describe("comparación universal de nómina", () => {
     expect(detectColumn(["Primera", "Segunda"], "amount")).toBe(-1);
   });
 
+  it("trata los alias cortos como tokens completos, no como substring", () => {
+    expect(detectColumn(["ID", "Importe"], "key")).toBe(0);
+    expect(detectColumn(["ID empleado", "Importe"], "key")).toBe(0);
+    expect(detectColumn(["Empleado ID", "Importe"], "key")).toBe(0);
+    expect(detectColumn(["RFC", "Importe"], "key")).toBe(0);
+    expect(detectColumn(["Unidad", "Cantidad", "Liquidación"], "key")).toBe(-1);
+    expect(matchesPayrollAlias("Unidad", "id")).toBe(false);
+  });
+
   it("sugiere una fila de encabezados sin activarla automáticamente", () => {
     expect(suggestPayrollHeaderRow([["Nómina septiembre"], [], ["Código", "Neto", "Horas"], ["001", "100", "8"]])).toBe(2);
     expect(suggestPayrollHeaderRow([["Código", "Neto"], ["001", "100"]])).toBe(0);
     expect(suggestPayrollHeaderRow([["Código", "Neto"], ["Empleado", "Salario"]])).toBeNull();
+  });
+
+  it("no eleva una fila por coincidencias substring inseguras", () => {
+    expect(suggestPayrollHeaderRow([["Unidad", "Cantidad"], ["Empleado ID", "Neto"], ["001", "100"]])).toBe(1);
   });
 });

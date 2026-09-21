@@ -21,6 +21,10 @@ const JSON_HEADERS = {
   "x-content-type-options": "nosniff",
 };
 
+export function canManageComparisonProfile(plan: PlanCode): boolean {
+  return PLAN_LIMITS[plan].comparisonProfileLimit > 0;
+}
+
 class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -118,6 +122,8 @@ interface ComparisonProfileConfiguration {
   headerRowB: number;
   importA: { encoding: "auto" | "utf-8" | "windows-1252"; delimiter: "auto" | "," | ";" | "\t" };
   importB: { encoding: "auto" | "utf-8" | "windows-1252"; delimiter: "auto" | "," | ";" | "\t" };
+  effectiveImportA?: { kind: "csv"; encoding: "utf-8" | "windows-1252"; delimiter: "," | ";" | "\t" } | { kind: "xlsx" };
+  effectiveImportB?: { kind: "csv"; encoding: "utf-8" | "windows-1252"; delimiter: "," | ";" | "\t" } | { kind: "xlsx" };
   keyMappings: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number }>;
   fields: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number; decimals: number; unit: string; currency: string; blankPolicy: string; tolerance?: { kind: string; value?: number } }>;
   numericFormatA: string;
@@ -268,8 +274,21 @@ export function migrateComparisonProfile(value: unknown): ComparisonProfileConfi
     if (!( ["auto", "utf-8", "windows-1252"] as const).includes(encoding) || !( ["auto", ",", ";", "\t"] as const).includes(delimiter)) throw new ApiError(400, "La configuración de importación no está permitida.");
     return { encoding, delimiter };
   };
+  const effectiveImport = (value: unknown, label: string) => {
+    if (value == null) return undefined;
+    const entry = readPlainObject(value, label);
+    const kind = readText(entry.kind, `${label} tipo`, 16);
+    if (kind === "xlsx") return { kind: "xlsx" as const };
+    if (kind !== "csv") throw new ApiError(400, "La importación efectiva no está permitida.");
+    const encoding = readText(entry.encoding, `${label} codificación`, 16) as "utf-8" | "windows-1252";
+    const delimiter = typeof entry.delimiter === "string" ? entry.delimiter as "," | ";" | "\t" : "" as "," | ";" | "\t";
+    if (!( ["utf-8", "windows-1252"] as const).includes(encoding) || !( [",", ";", "\t"] as const).includes(delimiter)) throw new ApiError(400, "La importación efectiva no está permitida.");
+    return { kind: "csv" as const, encoding, delimiter };
+  };
   const engineVersion = record.engineVersion == null ? undefined : readText(record.engineVersion, "La versión del motor", 64);
-  return { version: 3, ...(engineVersion ? { engineVersion } : {}), sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), importA: importSettings(record.importA, "La importación A"), importB: importSettings(record.importB, "La importación B"), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
+  const effectiveImportA = effectiveImport(record.effectiveImportA, "La importación efectiva A");
+  const effectiveImportB = effectiveImport(record.effectiveImportB, "La importación efectiva B");
+  return { version: 3, ...(engineVersion ? { engineVersion } : {}), sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), importA: importSettings(record.importA, "La importación A"), importB: importSettings(record.importB, "La importación B"), ...(effectiveImportA ? { effectiveImportA } : {}), ...(effectiveImportB ? { effectiveImportB } : {}), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
 }
 
 export const readComparisonConfiguration = migrateComparisonProfile;
@@ -789,6 +808,8 @@ async function updateComparisonProfile(request: Request, env: Env, userId: strin
   await enforceUserRateLimit(env, userId, "comparisonProfileWrite");
   const body = await readJson(request); const organizationId = readText(body.organizationId, "La empresa", 128);
   await requireMembership(env, userId, organizationId);
+  const plan = await getUserPlan(env, userId);
+  if (!canManageComparisonProfile(plan)) return json({ error: "paid_plan_required", message: "Actualizar perfiles requiere Profesional o Despacho." }, 402);
   const existing = await env.DB.prepare("SELECT id FROM comparisonProfile WHERE id = ? AND organizationId = ? LIMIT 1").bind(id, organizationId).first<{ id: string }>();
   if (!existing) throw new ApiError(404, "El perfil no existe en esta empresa.");
   const configuration = readComparisonConfiguration(body.configuration); const name = readText(body.name, "El nombre del perfil", 80); const now = new Date().toISOString();

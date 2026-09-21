@@ -6,6 +6,12 @@ export type NumericFormat = "auto" | "decimal-comma" | "decimal-dot";
 export type BlankPolicy = "review" | "zero";
 export type FieldUnit = "amount" | "hours" | "factor" | "quantity";
 export type CurrencyCode = "MXN" | "EUR" | "COP" | "ARS" | "PEN" | "CLP" | "USD" | "other" | "unspecified";
+export type SeverityReason = "ZERO_BASE" | "PERCENTAGE" | "ABSOLUTE" | null;
+
+export const PAYROLL_HEADER_ALIASES = {
+  key: ["empleado", "id empleado", "codigo empleado", "trabajador", "id trabajador", "legajo", "documento", "rut", "rfc", "cuil", "curp", "id", "codigo"],
+  amount: ["neto", "neto a pagar", "pago neto", "liquido", "liquido a pagar", "total", "importe", "remuneracion", "salario", "sueldo", "bruto", "salario bruto", "sueldo bruto", "devengado", "bono", "deduccion", "isr", "imss", "cuota", "horas", "horas trabajadas"],
+} as const;
 
 export interface PayrollCell { displayText: string; rawValue: string | number | null; }
 export type PayrollInputCell = PayrollCell | string | number | null;
@@ -14,7 +20,7 @@ export interface KeyMapping { label: string; keyIndexA: number; keyIndexB: numbe
 export interface FieldMapping { label: string; amountIndexA: number; amountIndexB: number; decimals?: number; unit?: FieldUnit; currency?: CurrencyCode; blankPolicy?: BlankPolicy; tolerance?: Tolerance; }
 export interface Tolerance { kind: "exact" | "absolute" | "percent"; value?: number; }
 export interface FieldDifference { label: string; decimals: number; unit: FieldUnit; currency: CurrencyCode; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; zeroBaseChange: boolean; status: DifferenceStatus; }
-export interface DifferenceRow { key: string; fields: FieldDifference[]; sourceRowsA: number[]; sourceRowsB: number[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; hasZeroBaseChange: boolean; status: DifferenceStatus; }
+export interface DifferenceRow { key: string; fields: FieldDifference[]; sourceRowsA: number[]; sourceRowsB: number[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; hasZeroBaseChange: boolean; severityField: string | null; severityReason: SeverityReason; severityValue: number | null; status: DifferenceStatus; }
 export interface InvalidKeyRow { rowNumber: number; components: string[]; }
 export interface PreviewRow { rowNumber: number; key: string | null; values: Array<number | null>; }
 export interface PayrollDataQuality { totalRows: number; completeKeyRows: number; invalidKeyRows: InvalidKeyRow[]; duplicateKeys: string[]; invalidAmounts: number; previews: PreviewRow[]; }
@@ -26,6 +32,11 @@ interface IndexedRow { key: string; values: (number | null)[]; sourceRows: numbe
 interface GroupedRows { values: Map<string, IndexedRow[]>; quality: PayrollDataQuality; totals: Array<{ total: number; validValues: number }>; }
 
 function normalizeText(value: string): string { return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es"); }
+function headerTokens(value: string): string[] { return normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(/\s+/).filter(Boolean); }
+export function matchesPayrollAlias(header: string, alias: string): boolean {
+  const headerWords = headerTokens(header); const aliasWords = headerTokens(alias);
+  return aliasWords.length > 0 && aliasWords.every((word) => headerWords.includes(word));
+}
 function round(value: number): number { return Number(value.toFixed(6)); }
 function cellDisplayText(value: PayrollInputCell): string { return value == null ? "" : typeof value === "object" ? value.displayText : String(value); }
 function cellRawValue(value: PayrollInputCell): string | number | null { return value == null ? null : typeof value === "object" ? value.rawValue : value; }
@@ -142,28 +153,32 @@ export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInput
     const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); const zeroBaseChange = amountA === 0 && amountB != null && amountB !== 0; return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), currency: fieldCurrency(field), amountA, amountB, difference, percentage, zeroBaseChange, status: fieldStatus(amountA, amountB, field.tolerance ?? tolerance) }; });
     const largestField = fields.filter((field) => field.difference != null).sort((left, right) => Math.abs(right.difference!) - Math.abs(left.difference!))[0];
     const differences = fields.map((field) => field.difference == null ? null : Math.abs(field.difference)).filter((value): value is number => value != null); const percentages = fields.map((field) => field.percentage == null ? null : Math.abs(field.percentage)).filter((value): value is number => value != null);
-    return { key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, hasZeroBaseChange: fields.some((field) => field.zeroBaseChange), status: rowStatus(fields, hasA, hasB) };
+    const zeroBaseField = fields.filter((field) => field.zeroBaseChange).sort((left, right) => Math.abs(right.difference ?? 0) - Math.abs(left.difference ?? 0))[0];
+    const percentageField = fields.filter((field) => field.percentage != null).sort((left, right) => Math.abs(right.percentage!) - Math.abs(left.percentage!))[0];
+    const severityField = zeroBaseField ?? percentageField ?? largestField;
+    const severityReason: SeverityReason = zeroBaseField ? "ZERO_BASE" : percentageField ? "PERCENTAGE" : largestField ? "ABSOLUTE" : null;
+    const severityValue = severityReason === "PERCENTAGE" ? Math.abs(percentageField!.percentage!) : severityField?.difference == null ? null : Math.abs(severityField.difference);
+    return { key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, hasZeroBaseChange: fields.some((field) => field.zeroBaseChange), severityField: severityField?.label ?? null, severityReason, severityValue, status: rowStatus(fields, hasA, hasB) };
   });
   return { rows, duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: effectiveControlTotals, blocked: false };
 }
 
 export function compareDifferenceSeverity(left: DifferenceRow, right: DifferenceRow): number {
-  if (left.hasZeroBaseChange !== right.hasZeroBaseChange) return left.hasZeroBaseChange ? -1 : 1;
-  const percentage = (right.maxPercentage ?? -1) - (left.maxPercentage ?? -1);
-  if (percentage !== 0) return percentage;
-  return (right.maxAbsoluteDifference ?? -1) - (left.maxAbsoluteDifference ?? -1);
+  const rank = (row: DifferenceRow) => row.severityReason === "ZERO_BASE" ? 3 : row.severityReason === "PERCENTAGE" ? 2 : row.severityReason === "ABSOLUTE" ? 1 : 0;
+  const reason = rank(right) - rank(left);
+  return reason || (right.severityValue ?? -1) - (left.severityValue ?? -1);
 }
 
 export function inspectPayrollRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): PayrollDataQuality { return groupRows(rows, keyMappings, fields, side, numericFormat).quality; }
 export function findAmbiguousAmountCells(rows: PayrollInputRow[], indices: number[]): boolean { return rows.some((row) => indices.some((index) => { const value = cellRawValue(row[index]); return typeof value === "string" && isAmbiguousPayrollAmount(value); })); }
-export function detectColumn(headers: string[], kind: "key" | "amount"): number { const candidates = kind === "key" ? ["empleado", "trabajador", "legajo", "documento", "rut", "cuil", "curp", "id", "codigo", "código"] : ["neto", "liquido", "líquido", "total", "pago", "importe", "remuneracion", "remuneración", "salario", "sueldo", "bruto", "bono", "deduccion", "deducción", "isr", "imss", "cuota", "horas", "hora"]; const normalized = headers.map(normalizeText); return normalized.findIndex((header) => candidates.some((candidate) => header.includes(normalizeText(candidate)))); }
+export function detectColumn(headers: string[], kind: "key" | "amount"): number { return headers.findIndex((header) => PAYROLL_HEADER_ALIASES[kind].some((alias) => matchesPayrollAlias(header, alias))); }
 
 export function suggestPayrollHeaderRow(rows: PayrollInputRow[], maximumRows = 20): number | null {
-  const candidates = ["empleado", "trabajador", "legajo", "documento", "rut", "cuil", "curp", "id", "codigo", "neto", "liquido", "total", "importe", "salario", "sueldo", "bruto", "isr", "imss", "horas"];
+  const candidates = [...PAYROLL_HEADER_ALIASES.key, ...PAYROLL_HEADER_ALIASES.amount];
   const scored = rows.slice(0, maximumRows).map((row, index) => {
     const values = row.map((cell) => cellDisplayText(cell).trim()).filter(Boolean);
     const textValues = values.filter((value) => !/^[-+]?\d+(?:[.,]\d+)?$/.test(value));
-    const matches = values.reduce((score, value) => score + candidates.filter((candidate) => normalizeText(value).includes(candidate)).length, 0);
+    const matches = values.reduce((score, value) => score + candidates.filter((candidate) => matchesPayrollAlias(value, candidate)).length, 0);
     return { index, score: Math.min(values.length, 8) + Math.round((textValues.length / Math.max(values.length, 1)) * 2) + matches * 3, matches };
   }).filter((candidate) => candidate.matches > 0).sort((left, right) => right.score - left.score || right.matches - left.matches);
   const best = scored[0]; const next = scored[1];

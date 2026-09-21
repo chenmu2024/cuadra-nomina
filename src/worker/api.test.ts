@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeSqlLike, PRODUCT_DATA_DELETE_TABLES, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
+import { canManageComparisonProfile, escapeSqlLike, PRODUCT_DATA_DELETE_TABLES, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -93,6 +93,11 @@ describe("perfiles y resúmenes de comparación", () => {
     expect(readComparisonConfiguration({ ...configuration, version: 3, importA: { encoding: "windows-1252", delimiter: ";" }, importB: { encoding: "utf-8", delimiter: "\t" } })).toMatchObject({ version: 3, importA: { encoding: "windows-1252", delimiter: ";" }, importB: { encoding: "utf-8", delimiter: "\t" } });
   });
 
+  it("conserva la importación efectiva solo como traza de una revisión", () => {
+    expect(readComparisonConfiguration({ ...configuration, version: 3, effectiveImportA: { kind: "csv", encoding: "windows-1252", delimiter: ";" }, effectiveImportB: { kind: "xlsx" } })).toMatchObject({ effectiveImportA: { kind: "csv", encoding: "windows-1252", delimiter: ";" }, effectiveImportB: { kind: "xlsx" } });
+    expect(readComparisonConfiguration(configuration)).not.toHaveProperty("effectiveImportA");
+  });
+
   it("conserva la versión del motor en perfiles nuevos y admite perfiles antiguos", () => {
     expect(readComparisonConfiguration({ ...configuration, engineVersion: "PAYROLL-COMPARE-2026-09-1" })).toMatchObject({ engineVersion: "PAYROLL-COMPARE-2026-09-1" });
     expect(readComparisonConfiguration(configuration)).not.toHaveProperty("engineVersion");
@@ -127,6 +132,14 @@ describe("perfiles y resúmenes de comparación", () => {
 describe("eliminación de datos del producto", () => {
   it("incluye perfiles y resúmenes de comparación junto con los datos de cálculo", () => {
     expect(PRODUCT_DATA_DELETE_TABLES).toEqual(expect.arrayContaining(["comparisonProfile", "comparisonSummary"]));
+  });
+});
+
+describe("permisos de perfiles", () => {
+  it("exige un plan de pago para actualizar perfiles, sin bloquear su consulta o eliminación", () => {
+    expect(canManageComparisonProfile("gratis")).toBe(false);
+    expect(canManageComparisonProfile("profesional")).toBe(true);
+    expect(canManageComparisonProfile("despacho")).toBe(true);
   });
 });
 
