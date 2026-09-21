@@ -24,6 +24,7 @@ interface BootstrapData {
   session: { user: { id: string; name: string; email: string } } | null;
   companies?: Company[];
   plan?: PlanCode;
+  subscription?: { plan: Exclude<PlanCode, "gratis">; status: string; currentPeriodEnd: string | null } | null;
   limits?: (typeof PLAN_LIMITS)[PlanCode];
   usage?: { savedRuns: number; reminders: number };
   authAvailable: boolean;
@@ -49,6 +50,12 @@ interface Reminder {
   status: string;
   countryCode: CountryCode;
   ruleSetId: string;
+}
+
+interface PageResult<T> {
+  page: number;
+  hasMore: boolean;
+  [key: string]: T[] | number | boolean;
 }
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
@@ -77,11 +84,28 @@ function slugify(value: string): string {
     .slice(0, 48);
 }
 
+function displayDate(value: string | null): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("es", { dateStyle: "medium" }).format(date);
+}
+
+function subscriptionLabel(status: string): string {
+  if (status === "active" || status === "trialing") return "Activo";
+  if (status === "canceling") return "Cancelación programada";
+  if (status === "past_due") return "Pago pendiente";
+  return "Estado de suscripción pendiente";
+}
+
 export default function AccountApp() {
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
   const [activeCompanyId, setActiveCompanyId] = useState("");
   const [runs, setRuns] = useState<Run[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [runPage, setRunPage] = useState(1);
+  const [reminderPage, setReminderPage] = useState(1);
+  const [runsHaveMore, setRunsHaveMore] = useState(false);
+  const [remindersHaveMore, setRemindersHaveMore] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [countryCode, setCountryCode] = useState<CountryCode>("mx");
@@ -98,19 +122,23 @@ export default function AccountApp() {
     return data;
   }, []);
 
-  const refreshCompanyData = useCallback(async (organizationId: string) => {
+  const refreshCompanyData = useCallback(async (organizationId: string, requestedRunPage = 1, requestedReminderPage = 1) => {
     if (!organizationId) {
       setRuns([]);
       setReminders([]);
+      setRunsHaveMore(false);
+      setRemindersHaveMore(false);
       return;
     }
     const query = encodeURIComponent(organizationId);
     const [runData, reminderData] = await Promise.all([
-      api<{ runs: Run[] }>(`/api/v1/runs?organizationId=${query}`),
-      api<{ reminders: Reminder[] }>(`/api/v1/reminders?organizationId=${query}`),
+      api<PageResult<Run> & { runs: Run[] }>(`/api/v1/runs?organizationId=${query}&limit=50&page=${requestedRunPage}`),
+      api<PageResult<Reminder> & { reminders: Reminder[] }>(`/api/v1/reminders?organizationId=${query}&limit=50&page=${requestedReminderPage}`),
     ]);
     setRuns(runData.runs);
     setReminders(reminderData.reminders);
+    setRunsHaveMore(runData.hasMore);
+    setRemindersHaveMore(reminderData.hasMore);
   }, []);
 
   useEffect(() => {
@@ -157,8 +185,13 @@ export default function AccountApp() {
 
   useEffect(() => {
     if (!bootstrap?.session) return;
-    refreshCompanyData(activeCompanyId).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
-  }, [activeCompanyId, bootstrap?.session, refreshCompanyData]);
+    refreshCompanyData(activeCompanyId, runPage, reminderPage).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
+  }, [activeCompanyId, bootstrap?.session, refreshCompanyData, reminderPage, runPage]);
+
+  useEffect(() => {
+    setRunPage(1);
+    setReminderPage(1);
+  }, [activeCompanyId]);
 
   const activeCompany = useMemo(
     () => bootstrap?.companies?.find((company) => company.organizationId === activeCompanyId),
@@ -268,7 +301,8 @@ export default function AccountApp() {
         body: JSON.stringify(payload),
       });
       formElement.reset();
-      await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
+      setRunPage(1);
+      await Promise.all([refreshCompanyData(activeCompanyId, 1, reminderPage), refreshBootstrap()]);
       setMessage("Cálculo guardado con una nueva ejecución de la regla vigente.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el cálculo.");
@@ -295,7 +329,8 @@ export default function AccountApp() {
         }),
       });
       formElement.reset();
-      await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
+      setReminderPage(1);
+      await Promise.all([refreshCompanyData(activeCompanyId, runPage, 1), refreshBootstrap()]);
       setMessage("Recordatorio creado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo crear el recordatorio.");
@@ -311,7 +346,47 @@ export default function AccountApp() {
         method: "PATCH",
         body: JSON.stringify({ organizationId: activeCompanyId }),
       });
-      await refreshCompanyData(activeCompanyId);
+      await Promise.all([refreshCompanyData(activeCompanyId, runPage, reminderPage), refreshBootstrap()]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteRun(id: string) {
+    if (!activeCompanyId || !window.confirm("¿Eliminar este cálculo guardado? Esta acción no se puede deshacer.")) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api(`/api/v1/runs/${id}`, {
+        method: "DELETE",
+        body: JSON.stringify({ organizationId: activeCompanyId }),
+      });
+      const nextPage = runs.length === 1 && runPage > 1 ? runPage - 1 : runPage;
+      setRunPage(nextPage);
+      await Promise.all([refreshCompanyData(activeCompanyId, nextPage, reminderPage), refreshBootstrap()]);
+      setMessage("Cálculo eliminado.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo eliminar el cálculo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteReminder(id: string) {
+    if (!activeCompanyId || !window.confirm("¿Eliminar este recordatorio? Esta acción no se puede deshacer.")) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api(`/api/v1/reminders/${id}`, {
+        method: "DELETE",
+        body: JSON.stringify({ organizationId: activeCompanyId }),
+      });
+      const nextPage = reminders.length === 1 && reminderPage > 1 ? reminderPage - 1 : reminderPage;
+      setReminderPage(nextPage);
+      await Promise.all([refreshCompanyData(activeCompanyId, runPage, nextPage), refreshBootstrap()]);
+      setMessage("Recordatorio eliminado.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo eliminar el recordatorio.");
     } finally {
       setBusy(false);
     }
@@ -339,7 +414,9 @@ export default function AccountApp() {
     setBusy(true);
     try {
       await api("/api/v1/my-product-data", { method: "DELETE", body: "{}" });
-      await Promise.all([refreshCompanyData(activeCompanyId), refreshBootstrap()]);
+      setRunPage(1);
+      setReminderPage(1);
+      await Promise.all([refreshCompanyData(activeCompanyId, 1, 1), refreshBootstrap()]);
       setMessage("Tus cálculos y recordatorios fueron eliminados.");
     } finally {
       setBusy(false);
@@ -366,7 +443,7 @@ export default function AccountApp() {
   if (!bootstrap.session) {
     return (
       <section className="account-login" aria-labelledby="account-login-title">
-        <p className="eyebrow">Cuenta V1</p>
+        <p className="eyebrow">Cuenta</p>
         <h2 id="account-login-title">Historial y recordatorios sin subir tu Excel</h2>
         <p>El acceso usa Google. Solo se guardan los cálculos que elijas registrar expresamente; el validador Excel sigue funcionando de forma local.</p>
         <button className="button" type="button" disabled={!bootstrap.authAvailable} onClick={signIn}>
@@ -388,6 +465,7 @@ export default function AccountApp() {
           <p className="eyebrow">Área privada</p>
           <h2>{bootstrap.session.user.name}</h2>
           <p>{bootstrap.session.user.email} · Plan {limits.label}</p>
+          {bootstrap.subscription && <p>{subscriptionLabel(bootstrap.subscription.status)}{bootstrap.subscription.currentPeriodEnd && ` · ${bootstrap.subscription.status === "canceling" ? "Acceso hasta" : "Próxima renovación"}: ${displayDate(bootstrap.subscription.currentPeriodEnd)}`}</p>}
         </div>
         <button className="button secondary small" type="button" onClick={signOut}>Cerrar sesión</button>
       </div>
@@ -449,6 +527,7 @@ export default function AccountApp() {
 
           <section className="account-card">
             <h3>Recordatorio de aniversario</h3>
+            <p>{bootstrap.usage?.reminders || 0} de {limits.reminderLimit} pendientes</p>
             <p>Usa solo una referencia interna anónima.</p>
             <form className="form-grid" onSubmit={addReminder}>
               <label className="field"><span>País</span><select name="reminderCountry" value={reminderCountry} onChange={(event) => setReminderCountry(event.target.value as CountryCode)}>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
@@ -461,10 +540,18 @@ export default function AccountApp() {
               {reminders.map((reminder) => (
                 <div className="account-list-row" key={reminder.id}>
                   <div><strong>{reminder.employeeRef}</strong><span>{reminder.countryCode.toUpperCase()} · {reminder.dueDate} · {reminder.status === "pending" ? "Pendiente" : reminder.status === "completed" ? "Completado" : "Estado desconocido"}</span></div>
-                  {reminder.status === "pending" && <button type="button" disabled={busy} onClick={() => completeReminder(reminder.id)}>Completar</button>}
+                  <div className="account-list-actions">
+                    {reminder.status === "pending" && <button type="button" disabled={busy} onClick={() => completeReminder(reminder.id)}>Completar</button>}
+                    <button type="button" disabled={busy} onClick={() => deleteReminder(reminder.id)}>Eliminar</button>
+                  </div>
                 </div>
               ))}
               {reminders.length === 0 && <p>No hay recordatorios.</p>}
+            </div>
+            <div className="button-row">
+              <button type="button" className="button secondary small" disabled={busy || reminderPage === 1} onClick={() => setReminderPage((page) => page - 1)}>Anterior</button>
+              <span>Página {reminderPage}</span>
+              <button type="button" className="button secondary small" disabled={busy || !remindersHaveMore} onClick={() => setReminderPage((page) => page + 1)}>Siguiente</button>
             </div>
           </section>
         </div>
@@ -477,12 +564,17 @@ export default function AccountApp() {
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Referencia</th><th>País</th><th>Herramienta</th><th>Antigüedad</th><th>Resultado</th><th>Regla</th></tr></thead>
+            <thead><tr><th>Referencia</th><th>País</th><th>Herramienta</th><th>Antigüedad</th><th>Resultado</th><th>Regla</th><th>Fecha</th><th>Acciones</th></tr></thead>
             <tbody>
-              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td></tr>)}
-              {runs.length === 0 && <tr><td colSpan={6}>No hay cálculos guardados para esta empresa.</td></tr>}
+              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td><td>{displayDate(run.calculatedAt)}</td><td><button type="button" disabled={busy} onClick={() => deleteRun(run.id)}>Eliminar</button></td></tr>)}
+              {runs.length === 0 && <tr><td colSpan={8}>No hay cálculos guardados para esta empresa.</td></tr>}
             </tbody>
           </table>
+        </div>
+        <div className="button-row">
+          <button type="button" className="button secondary small" disabled={busy || runPage === 1} onClick={() => setRunPage((page) => page - 1)}>Anterior</button>
+          <span>Página {runPage}</span>
+          <button type="button" className="button secondary small" disabled={busy || !runsHaveMore} onClick={() => setRunPage((page) => page + 1)}>Siguiente</button>
         </div>
       </section>
 

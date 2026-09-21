@@ -25,6 +25,13 @@ interface BillingSubscriptionRow {
   userId: string;
   plan: string;
   status: string;
+  currentPeriodEnd: string | null;
+}
+
+export interface UserSubscription {
+  plan: Exclude<PlanCode, "gratis">;
+  status: string;
+  currentPeriodEnd: string | null;
 }
 
 export class BillingConflictError extends Error {}
@@ -124,13 +131,20 @@ export function isBillingConfigured(env: Env): boolean {
     && env.WAFFO_CURRENCY === "USD";
 }
 
-export async function getUserPlan(env: Env, userId: string): Promise<PlanCode> {
+export async function getUserSubscription(env: Env, userId: string): Promise<UserSubscription | null> {
   const row = await env.DB.prepare(
-    `SELECT plan FROM billingSubscription
+    `SELECT plan, status, currentPeriodEnd FROM billingSubscription
      WHERE userId = ? AND status IN (${ACTIVE_STATUSES})
      ORDER BY currentPeriodEnd DESC LIMIT 1`,
-  ).bind(userId).first<{ plan: string }>();
-  return normalizePlan(row?.plan);
+  ).bind(userId).first<BillingSubscriptionRow>();
+  const plan = normalizePlan(row?.plan);
+  return plan === "gratis" || !row
+    ? null
+    : { plan, status: row.status, currentPeriodEnd: row.currentPeriodEnd };
+}
+
+export async function getUserPlan(env: Env, userId: string): Promise<PlanCode> {
+  return (await getUserSubscription(env, userId))?.plan || "gratis";
 }
 
 export async function createCheckout(
@@ -140,7 +154,7 @@ export async function createCheckout(
   plan: Exclude<PlanCode, "gratis">,
 ): Promise<string> {
   const existing = await env.DB.prepare(
-    `SELECT id, userId, plan, status FROM billingSubscription
+    `SELECT id, userId, plan, status, currentPeriodEnd FROM billingSubscription
      WHERE userId = ? AND status IN (${ACTIVE_STATUSES})
      ORDER BY currentPeriodEnd DESC LIMIT 1`,
   ).bind(user.id).first<BillingSubscriptionRow>();

@@ -10,6 +10,7 @@ import {
   CheckoutProviderError,
   createCheckout,
   getUserPlan,
+  getUserSubscription,
   isBillingConfigured,
 } from "./billing";
 import type { Env } from "./types";
@@ -38,37 +39,6 @@ interface MembershipRow {
   defaultCountry: CountryCode;
 }
 
-interface CalculationRunRow {
-  id: string;
-  organizationId: string;
-  employeeRef: string | null;
-  serviceYear: number;
-  salaryType: SalaryType;
-  dailySalary: string;
-  aguinaldoDays: string;
-  vacationPremiumPct: string;
-  vacationDays: number;
-  displayedFactor: string;
-  estimatedFixedSbc: string | null;
-  resultStatus: string;
-  ruleSetId: string;
-  calculatedAt: string;
-  createdAt: string;
-}
-
-interface CountryCalculationRunRow {
-  id: string;
-  organizationId: string;
-  employeeRef: string | null;
-  countryCode: CountryCode;
-  toolCode: "vacaciones";
-  inputJson: string;
-  resultJson: string;
-  ruleSetId: string;
-  calculatedAt: string;
-  createdAt: string;
-}
-
 interface AccountRun {
   id: string;
   employeeRef: string | null;
@@ -80,6 +50,28 @@ interface AccountRun {
   ruleSetId: string;
   calculatedAt: string;
   createdAt: string;
+}
+
+interface UnifiedRunRow {
+  source: "legacy" | "country";
+  id: string;
+  employeeRef: string | null;
+  countryCode: CountryCode;
+  toolCode: "factor-imss" | "vacaciones";
+  serviceYear: number | null;
+  displayedFactor: string | null;
+  estimatedFixedSbc: string | null;
+  resultStatus: string;
+  ruleSetId: string;
+  calculatedAt: string;
+  createdAt: string;
+  inputJson: string | null;
+  resultJson: string | null;
+}
+
+interface Paginated<T> {
+  items: T[];
+  hasMore: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -151,6 +143,11 @@ function readOptionalInteger(value: unknown, label: string, minimum: number, max
   return parsed;
 }
 
+export function readQueryInteger(value: string | null, label: string, minimum: number, maximum: number, fallback: number): number {
+  if (value == null || value === "") return fallback;
+  return readInteger(Number(value), label, minimum, maximum);
+}
+
 function readDate(value: unknown, label: string): string {
   const date = readText(value, label, 10);
   try {
@@ -194,25 +191,27 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
     });
   }
 
-  const [memberships, plan, usage] = await Promise.all([
+  const [memberships, subscription, usage] = await Promise.all([
     env.DB.prepare(
       `SELECT m.organizationId, o.name, o.slug, m.role, o.defaultCountry
        FROM member m JOIN organization o ON o.id = m.organizationId
        WHERE m.userId = ? ORDER BY o.createdAt ASC`,
     ).bind(session.user.id).all<MembershipRow>(),
-    getUserPlan(env, session.user.id),
+    getUserSubscription(env, session.user.id),
     env.DB.prepare(
       `SELECT
         ((SELECT COUNT(*) FROM calculationRun WHERE createdBy = ?)
           + (SELECT COUNT(*) FROM countryCalculationRun WHERE createdBy = ?)) AS savedRuns,
-        (SELECT COUNT(*) FROM anniversaryReminder WHERE createdBy = ?) AS reminders`,
+        (SELECT COUNT(*) FROM anniversaryReminder WHERE createdBy = ? AND status = 'pending') AS reminders`,
     ).bind(session.user.id, session.user.id, session.user.id).first<{ savedRuns: number; reminders: number }>(),
   ]);
+  const plan = subscription?.plan || "gratis";
 
   return json({
     session: { user: { id: session.user.id, name: session.user.name, email: session.user.email } },
     companies: memberships.results,
     plan,
+    subscription,
     limits: PLAN_LIMITS[plan],
     usage: {
       savedRuns: Number(usage?.savedRuns || 0),
@@ -223,59 +222,60 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
   });
 }
 
-async function getRunsForOrganization(env: Env, organizationId: string): Promise<AccountRun[]> {
-  const [legacy, countryRuns] = await Promise.all([
-    env.DB.prepare(
-    `SELECT id, organizationId, employeeRef, serviceYear, salaryType, dailySalary,
-      aguinaldoDays, vacationPremiumPct, vacationDays, displayedFactor,
-      estimatedFixedSbc, resultStatus, ruleSetId, calculatedAt, createdAt
-     FROM calculationRun WHERE organizationId = ?
-     ORDER BY createdAt DESC LIMIT 100`,
-    ).bind(organizationId).all<CalculationRunRow>(),
-    env.DB.prepare(
-      `SELECT id, organizationId, employeeRef, countryCode, toolCode, inputJson,
-        resultJson, ruleSetId, calculatedAt, createdAt
+async function getRunsForOrganization(env: Env, organizationId: string, limit: number, offset: number): Promise<Paginated<AccountRun>> {
+  const result = await env.DB.prepare(
+    `SELECT * FROM (
+       SELECT 'legacy' AS source, id, employeeRef, 'mx' AS countryCode, 'factor-imss' AS toolCode,
+         serviceYear, displayedFactor, estimatedFixedSbc, resultStatus, ruleSetId, calculatedAt, createdAt,
+         NULL AS inputJson, NULL AS resultJson
+       FROM calculationRun WHERE organizationId = ?
+       UNION ALL
+       SELECT 'country' AS source, id, employeeRef, countryCode, toolCode,
+         NULL AS serviceYear, NULL AS displayedFactor, NULL AS estimatedFixedSbc, 'CALCULADO' AS resultStatus,
+         ruleSetId, calculatedAt, createdAt, inputJson, resultJson
        FROM countryCalculationRun WHERE organizationId = ?
-       ORDER BY createdAt DESC LIMIT 100`,
-    ).bind(organizationId).all<CountryCalculationRunRow>(),
-  ]);
-  const normalizedLegacy: AccountRun[] = legacy.results.map((run) => ({
-    id: run.id,
-    employeeRef: run.employeeRef,
-    countryCode: "mx",
-    toolCode: "factor-imss",
-    serviceYear: run.serviceYear,
-    resultSummary: run.estimatedFixedSbc ? `Factor ${run.displayedFactor} · SBC ${run.estimatedFixedSbc}` : `Factor ${run.displayedFactor}`,
-    resultStatus: run.resultStatus,
-    ruleSetId: run.ruleSetId,
-    calculatedAt: run.calculatedAt,
-    createdAt: run.createdAt,
-  }));
-  const normalizedCountry: AccountRun[] = countryRuns.results.map((run) => {
-    const input = JSON.parse(run.inputJson) as { completedYears?: number };
-    const result = JSON.parse(run.resultJson) as { vacationDays?: number | null; vacationUnit?: string };
+     ) ORDER BY createdAt DESC LIMIT ? OFFSET ?`,
+  ).bind(organizationId, organizationId, limit + 1, offset).all<UnifiedRunRow>();
+  const items = result.results.slice(0, limit).map((run): AccountRun => {
+    if (run.source === "legacy") return {
+      id: run.id, employeeRef: run.employeeRef, countryCode: "mx", toolCode: "factor-imss",
+      serviceYear: run.serviceYear,
+      resultSummary: run.estimatedFixedSbc ? `Factor ${run.displayedFactor} · SBC ${run.estimatedFixedSbc}` : `Factor ${run.displayedFactor}`,
+      resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
+    };
+    const input = JSON.parse(run.inputJson || "{}") as { completedYears?: number };
+    const calculation = JSON.parse(run.resultJson || "{}") as { vacationDays?: number | null; vacationUnit?: string };
     return {
-      id: run.id,
-      employeeRef: run.employeeRef,
-      countryCode: run.countryCode,
-      toolCode: run.toolCode,
+      id: run.id, employeeRef: run.employeeRef, countryCode: run.countryCode, toolCode: "vacaciones",
       serviceYear: typeof input.completedYears === "number" ? input.completedYears : null,
-      resultSummary: result.vacationDays == null ? "Aún no corresponde el mínimo anual" : `${result.vacationDays} ${result.vacationUnit || "días"}`,
-      resultStatus: "CALCULADO",
-      ruleSetId: run.ruleSetId,
-      calculatedAt: run.calculatedAt,
-      createdAt: run.createdAt,
+      resultSummary: calculation.vacationDays == null ? "Aún no corresponde el mínimo anual" : `${calculation.vacationDays} ${calculation.vacationUnit || "días"}`,
+      resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
     };
   });
-  return [...normalizedLegacy, ...normalizedCountry]
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 100);
+  return { items, hasMore: result.results.length > limit };
+}
+
+async function getAllRunsForOrganization(env: Env, organizationId: string): Promise<AccountRun[]> {
+  const allRuns: AccountRun[] = [];
+  const limit = 100;
+  let offset = 0;
+
+  while (true) {
+    const page = await getRunsForOrganization(env, organizationId, limit, offset);
+    allRuns.push(...page.items);
+    if (!page.hasMore) return allRuns;
+    offset += limit;
+  }
 }
 
 async function listRuns(request: Request, env: Env, userId: string) {
-  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  const url = new URL(request.url);
+  const organizationId = readText(url.searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
-  return json({ runs: await getRunsForOrganization(env, organizationId) });
+  const limit = readQueryInteger(url.searchParams.get("limit"), "El límite", 1, 100, 50);
+  const page = readQueryInteger(url.searchParams.get("page"), "La página", 1, 1_000, 1);
+  const result = await getRunsForOrganization(env, organizationId, limit, (page - 1) * limit);
+  return json({ runs: result.items, page, hasMore: result.hasMore });
 }
 
 async function updateOrganizationDefaultCountry(request: Request, env: Env, userId: string, organizationId: string) {
@@ -414,14 +414,17 @@ async function deleteRun(request: Request, env: Env, userId: string, id: string)
 }
 
 async function listReminders(request: Request, env: Env, userId: string) {
-  const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
+  const url = new URL(request.url);
+  const organizationId = readText(url.searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
+  const limit = readQueryInteger(url.searchParams.get("limit"), "El límite", 1, 100, 50);
+  const page = readQueryInteger(url.searchParams.get("page"), "La página", 1, 1_000, 1);
   const reminders = await env.DB.prepare(
     `SELECT id, employeeRef, dueDate, status, countryCode, ruleSetId, createdAt, updatedAt
      FROM anniversaryReminder WHERE organizationId = ?
-     ORDER BY status ASC, dueDate ASC LIMIT 200`,
-  ).bind(organizationId).all();
-  return json({ reminders: reminders.results });
+     ORDER BY status ASC, dueDate ASC LIMIT ? OFFSET ?`,
+  ).bind(organizationId, limit + 1, (page - 1) * limit).all();
+  return json({ reminders: reminders.results.slice(0, limit), page, hasMore: reminders.results.length > limit });
 }
 
 async function saveReminder(request: Request, env: Env, userId: string) {
@@ -432,7 +435,7 @@ async function saveReminder(request: Request, env: Env, userId: string) {
   const limits = PLAN_LIMITS[plan];
   if (limits.reminderLimit === 0) return json({ error: "paid_plan_required" }, 402);
   const usage = await env.DB.prepare(
-    "SELECT COUNT(*) AS count FROM anniversaryReminder WHERE createdBy = ?",
+    "SELECT COUNT(*) AS count FROM anniversaryReminder WHERE createdBy = ? AND status = 'pending'",
   ).bind(userId).first<{ count: number }>();
   if (Number(usage?.count || 0) >= limits.reminderLimit) {
     return json({ error: "reminder_limit_reached", limit: limits.reminderLimit }, 409);
@@ -473,10 +476,21 @@ async function completeReminder(request: Request, env: Env, userId: string, id: 
   return json({ success: true });
 }
 
+async function deleteReminder(request: Request, env: Env, userId: string, id: string) {
+  const body = await readJson(request);
+  const organizationId = readText(body.organizationId, "La empresa", 128);
+  await requireMembership(env, userId, organizationId);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM anniversaryReminder WHERE id = ? AND organizationId = ?").bind(id, organizationId),
+    auditStatement(env, userId, organizationId, "reminder.deleted", "anniversaryReminder", id),
+  ]);
+  return json({ success: true });
+}
+
 async function exportRuns(request: Request, env: Env, userId: string) {
   const organizationId = readText(new URL(request.url).searchParams.get("organizationId"), "La empresa", 128);
   await requireMembership(env, userId, organizationId);
-  const result = await getRunsForOrganization(env, organizationId);
+  const result = await getAllRunsForOrganization(env, organizationId);
   const rows = [
     ["referencia", "pais", "herramienta", "antiguedad", "resultado", "estado", "regla", "fecha_calculo"],
     ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),
@@ -568,6 +582,10 @@ export async function handleV1Api(request: Request, env: Env): Promise<Response>
     const reminderMatch = url.pathname.match(/^\/api\/v1\/reminders\/([a-f0-9-]+)\/complete$/i);
     if (reminderMatch && request.method === "PATCH") {
       return await completeReminder(request, env, session.user.id, reminderMatch[1]);
+    }
+    const reminderDeleteMatch = url.pathname.match(/^\/api\/v1\/reminders\/([a-f0-9-]+)$/i);
+    if (reminderDeleteMatch && request.method === "DELETE") {
+      return await deleteReminder(request, env, session.user.id, reminderDeleteMatch[1]);
     }
     if (url.pathname === "/api/v1/export" && request.method === "GET") {
       return await exportRuns(request, env, session.user.id);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readJson } from "./api";
+import { readJson, readQueryInteger } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -33,5 +33,20 @@ describe("límite real del cuerpo JSON", () => {
 
   it("rechaza JSON mal formado", async () => {
     await expect(readJson(requestWithBody("{"))).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe("paginación de la cuenta", () => {
+  it("usa el tamaño predeterminado cuando no se indica una página", () => {
+    expect(readQueryInteger(null, "La página", 1, 1_000, 1)).toBe(1);
+  });
+
+  it("acepta límites dentro del rango público", () => {
+    expect(readQueryInteger("50", "El límite", 1, 100, 50)).toBe(50);
+  });
+
+  it("rechaza páginas fuera del rango público", () => {
+    expect(() => readQueryInteger("0", "La página", 1, 1_000, 1)).toThrow("La página debe estar entre 1 y 1000.");
+    expect(() => readQueryInteger("1001", "La página", 1, 1_000, 1)).toThrow("La página debe estar entre 1 y 1000.");
   });
 });

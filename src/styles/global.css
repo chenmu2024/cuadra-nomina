@@ -201,6 +201,7 @@ tbody tr:nth-child(even) { background: rgba(247, 245, 238, .55); }
 .account-lock { padding: .7rem .8rem; border-radius: 8px; background: var(--lime-soft); font-size: .85rem; }
 .account-list { display: grid; gap: .55rem; margin-top: 1rem; }
 .account-list-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem; border: 1px solid var(--line); border-radius: 10px; }
+.account-list-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .account-list-row strong, .account-list-row span { display: block; }
 .account-list-row span { font-size: .78rem; }
 .account-list-row button, .danger-zone button { padding: .45rem .65rem; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); }
