@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, type PayrollCell } from "./payroll-compare";
+import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -87,6 +87,32 @@ describe("comparación universal de nómina", () => {
   it("solo agrega duplicados si la persona lo eligió explícitamente", () => {
     const result = comparePayrollRows([["A", "100"], ["A", "50"]], [["A", "150"]], { ...singleField, duplicateHandling: "sum" });
     expect(result.rows[0].fields[0]).toMatchObject({ amountA: 150, amountB: 150, status: "SIN_CAMBIO" });
+  });
+
+  it("calcula totales efectivos con la misma política de última fila", () => {
+    const result = comparePayrollRows([["A", "100"], ["A", "50"]], [["A", "50"]], { ...singleField, duplicateHandling: "last" });
+    expect(result.rows[0].status).toBe("SIN_CAMBIO");
+    expect(result.controlTotals[0]).toMatchObject({ totalA: 50, totalB: 50, difference: 0, validValuesA: 1, validValuesB: 1 });
+  });
+
+  it("respeta el tratamiento de vacío, precisión y tolerancia de cada campo", () => {
+    const result = comparePayrollRows(
+      [["A", "", "8.1250"]],
+      [["A", "0", "8.1300"]],
+      { keyMappings: singleField.keyMappings, fields: [{ label: "Bono", amountIndexA: 1, amountIndexB: 1, blankPolicy: "zero", decimals: 2 }, { label: "Horas", amountIndexA: 2, amountIndexB: 2, decimals: 4, unit: "hours", tolerance: { kind: "absolute", value: 0.005 } }] },
+    );
+    expect(result.rows[0].fields).toMatchObject([{ amountA: 0, amountB: 0, status: "SIN_CAMBIO", decimals: 2 }, { amountA: 8.125, amountB: 8.13, status: "DENTRO_TOLERANCIA", decimals: 4, unit: "hours" }]);
+  });
+
+  it("detecta mapeos repetidos antes de comparar", () => {
+    expect(validatePayrollMappings(singleField.keyMappings, [{ label: "Neto", amountIndexA: 1, amountIndexB: 1 }, { label: "Neto", amountIndexA: 1, amountIndexB: 1 }])).toContain("único");
+    expect(validatePayrollMappings([{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }, { label: "Empleado", keyIndexA: 1, keyIndexB: 1 }], singleField.fields)).toContain("único");
+  });
+
+  it("conserva el número de fila de origen seleccionado", () => {
+    const sourceRow = Object.assign(["", "100"], { sourceRowNumber: 6 }) as PayrollInputRow;
+    const result = comparePayrollRows([sourceRow], [["A", "100"]], singleField);
+    expect(result.invalidKeyRowsA).toEqual([{ rowNumber: 6, components: [""] }]);
   });
 
   it("compara repetidos por orden solamente cuando se solicita", () => {

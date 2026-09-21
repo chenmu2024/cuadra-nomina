@@ -1,19 +1,21 @@
 export type DifferenceStatus = "CAMBIO" | "DENTRO_TOLERANCIA" | "SOLO_ARCHIVO_A" | "SOLO_ARCHIVO_B" | "SIN_CAMBIO" | "IMPORTE_INVALIDO";
 export type DuplicateHandling = "block" | "sum" | "last" | "separate";
 export type NumericFormat = "auto" | "decimal-comma" | "decimal-dot";
+export type BlankPolicy = "review" | "zero";
+export type FieldUnit = "amount" | "hours" | "factor" | "quantity";
 
 export interface PayrollCell { displayText: string; rawValue: string | number | null; }
 export type PayrollInputCell = PayrollCell | string | number | null;
-export type PayrollInputRow = PayrollInputCell[];
+export type PayrollInputRow = PayrollInputCell[] & { sourceRowNumber?: number };
 export interface KeyMapping { label: string; keyIndexA: number; keyIndexB: number; }
-export interface FieldMapping { label: string; amountIndexA: number; amountIndexB: number; }
+export interface FieldMapping { label: string; amountIndexA: number; amountIndexB: number; decimals?: number; unit?: FieldUnit; blankPolicy?: BlankPolicy; tolerance?: Tolerance; }
 export interface Tolerance { kind: "exact" | "absolute" | "percent"; value?: number; }
-export interface FieldDifference { label: string; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; status: DifferenceStatus; }
+export interface FieldDifference { label: string; decimals: number; unit: FieldUnit; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; status: DifferenceStatus; }
 export interface DifferenceRow { key: string; fields: FieldDifference[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; status: DifferenceStatus; }
 export interface InvalidKeyRow { rowNumber: number; components: string[]; }
 export interface PreviewRow { rowNumber: number; key: string | null; values: Array<number | null>; }
 export interface PayrollDataQuality { totalRows: number; completeKeyRows: number; invalidKeyRows: InvalidKeyRow[]; duplicateKeys: string[]; invalidAmounts: number; previews: PreviewRow[]; }
-export interface ControlTotal { label: string; totalA: number; totalB: number; difference: number; validValuesA: number; validValuesB: number; }
+export interface ControlTotal { label: string; decimals: number; unit: FieldUnit; totalA: number; totalB: number; difference: number; validValuesA: number; validValuesB: number; }
 export interface CompareResult { rows: DifferenceRow[]; duplicateKeysA: string[]; duplicateKeysB: string[]; invalidKeyRowsA: InvalidKeyRow[]; invalidKeyRowsB: InvalidKeyRow[]; qualityA: PayrollDataQuality; qualityB: PayrollDataQuality; controlTotals: ControlTotal[]; blocked: boolean; }
 export interface CompareOptions { keyMappings: KeyMapping[]; fields: FieldMapping[]; duplicateHandling?: DuplicateHandling; tolerance?: Tolerance; numericFormatA?: NumericFormat; numericFormatB?: NumericFormat; }
 
@@ -24,6 +26,10 @@ function normalizeText(value: string): string { return value.normalize("NFD").re
 function round(value: number): number { return Number(value.toFixed(6)); }
 function cellDisplayText(value: PayrollInputCell): string { return value == null ? "" : typeof value === "object" ? value.displayText : String(value); }
 function cellRawValue(value: PayrollInputCell): string | number | null { return value == null ? null : typeof value === "object" ? value.rawValue : value; }
+function sourceRowNumber(row: PayrollInputRow, rowIndex: number): number { return row.sourceRowNumber ?? rowIndex + 1; }
+function fieldDecimals(field: FieldMapping): number { return Math.min(6, Math.max(0, Math.trunc(field.decimals ?? 2))); }
+function fieldUnit(field: FieldMapping): FieldUnit { return field.unit ?? "amount"; }
+function isBlankCell(value: PayrollInputCell): boolean { return cellDisplayText(value).trim() === ""; }
 
 export function normalizeEmployeeKey(value: string): string { return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleUpperCase("es"); }
 export function isAmbiguousPayrollAmount(raw: string): boolean {
@@ -53,7 +59,8 @@ export function parsePayrollAmount(raw: string, numericFormat: NumericFormat = "
   return Number.isFinite(parsed) ? negative ? -Math.abs(parsed) : parsed : null;
 }
 
-export function parsePayrollCellAmount(value: PayrollInputCell, numericFormat: NumericFormat = "auto"): number | null {
+export function parsePayrollCellAmount(value: PayrollInputCell, numericFormat: NumericFormat = "auto", blankPolicy: BlankPolicy = "review"): number | null {
+  if (blankPolicy === "zero" && isBlankCell(value)) return 0;
   const raw = cellRawValue(value);
   return typeof raw === "number" ? Number.isFinite(raw) ? raw : null : raw == null ? null : parsePayrollAmount(raw, numericFormat);
 }
@@ -72,12 +79,13 @@ function groupRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: F
   rows.forEach((row, rowIndex) => {
     const { key, components } = makeKey(row, keyMappings, side);
     const parsed = fields.map((field, fieldIndex) => {
-      const value = parsePayrollCellAmount(row[side === "A" ? field.amountIndexA : field.amountIndexB], numericFormat);
+      const value = parsePayrollCellAmount(row[side === "A" ? field.amountIndexA : field.amountIndexB], numericFormat, field.blankPolicy);
       if (value == null) invalidAmounts += 1; else { totals[fieldIndex].total += value; totals[fieldIndex].validValues += 1; }
       return value;
     });
-    if (previews.length < 10) previews.push({ rowNumber: rowIndex + 1, key, values: parsed });
-    if (!key) { invalidKeyRows.push({ rowNumber: rowIndex + 1, components }); return; }
+    const rowNumber = sourceRowNumber(row, rowIndex);
+    if (previews.length < 10) previews.push({ rowNumber, key, values: parsed });
+    if (!key) { invalidKeyRows.push({ rowNumber, components }); return; }
     completeKeyRows += 1;
     const existing = values.get(key) ?? [];
     existing.push({ key, values: parsed }); values.set(key, existing);
@@ -92,8 +100,27 @@ function aggregate(rows: IndexedRow[], handling: Exclude<DuplicateHandling, "blo
   return [{ key: rows[0].key, values: rows[0].values.map((_, fieldIndex) => { const amounts = rows.map((row) => row.values[fieldIndex]); return amounts.some((amount) => amount == null) ? null : round(amounts.reduce<number>((sum, amount) => sum + amount!, 0)); }) }];
 }
 function flatten(grouped: Map<string, IndexedRow[]>, handling: Exclude<DuplicateHandling, "block">, separateKeys: Set<string>) { const flattened = new Map<string, IndexedRow>(); for (const [key, rows] of grouped) for (const row of aggregate(rows, handling, separateKeys.has(key))) flattened.set(row.key, row); return flattened; }
+function controlTotals(fields: FieldMapping[], valuesA: Map<string, IndexedRow>, valuesB: Map<string, IndexedRow>): ControlTotal[] {
+  return fields.map((field, index) => {
+    const validA = [...valuesA.values()].map((row) => row.values[index]).filter((value): value is number => value != null);
+    const validB = [...valuesB.values()].map((row) => row.values[index]).filter((value): value is number => value != null);
+    const totalA = round(validA.reduce((sum, value) => sum + value, 0));
+    const totalB = round(validB.reduce((sum, value) => sum + value, 0));
+    return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), totalA, totalB, difference: round(totalB - totalA), validValuesA: validA.length, validValuesB: validB.length };
+  });
+}
 function fieldStatus(amountA: number | null, amountB: number | null, tolerance: Tolerance): DifferenceStatus { if (amountA == null || amountB == null) return "IMPORTE_INVALIDO"; const difference = Math.abs(amountB - amountA); if (difference === 0) return "SIN_CAMBIO"; if (tolerance.kind === "absolute" && difference <= (tolerance.value ?? 0) + Number.EPSILON * 100) return "DENTRO_TOLERANCIA"; if (tolerance.kind === "percent" && amountA !== 0 && (difference / Math.abs(amountA)) * 100 <= (tolerance.value ?? 0) + Number.EPSILON * 100) return "DENTRO_TOLERANCIA"; return "CAMBIO"; }
 function rowStatus(fields: FieldDifference[], hasA: boolean, hasB: boolean): DifferenceStatus { if (!hasA) return "SOLO_ARCHIVO_B"; if (!hasB) return "SOLO_ARCHIVO_A"; if (fields.some((field) => field.status === "IMPORTE_INVALIDO")) return "IMPORTE_INVALIDO"; if (fields.some((field) => field.status === "CAMBIO")) return "CAMBIO"; if (fields.some((field) => field.status === "DENTRO_TOLERANCIA")) return "DENTRO_TOLERANCIA"; return "SIN_CAMBIO"; }
+
+function duplicateLabel(labels: string[]): string | null { const seen = new Set<string>(); return labels.map(normalizeText).find((label) => label && (seen.has(label) || !seen.add(label))) ?? null; }
+function repeatedIndex(indices: number[]): boolean { return new Set(indices).size !== indices.length; }
+export function validatePayrollMappings(keyMappings: KeyMapping[], fields: FieldMapping[]): string | null {
+  if (duplicateLabel(keyMappings.map((mapping) => mapping.label))) return "Cada componente de clave debe tener un nombre único.";
+  if (duplicateLabel(fields.map((field) => field.label))) return "Cada campo a comparar debe tener un nombre único.";
+  if (repeatedIndex(keyMappings.map((mapping) => mapping.keyIndexA)) || repeatedIndex(keyMappings.map((mapping) => mapping.keyIndexB))) return "Una columna no puede repetirse dentro de la clave.";
+  if (repeatedIndex(fields.map((field) => field.amountIndexA)) || repeatedIndex(fields.map((field) => field.amountIndexB))) return "Una columna de importe no puede compararse dos veces.";
+  return null;
+}
 
 export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInputRow[], options: CompareOptions): CompareResult {
   const duplicateHandling = options.duplicateHandling ?? "block"; const tolerance = options.tolerance ?? { kind: "exact" };
@@ -101,18 +128,19 @@ export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInput
   const b = groupRows(rowsB, options.keyMappings, options.fields, "B", options.numericFormatB ?? "auto");
   const invalidKeyRowsA = a.quality.invalidKeyRows; const invalidKeyRowsB = b.quality.invalidKeyRows;
   const duplicateKeysA = a.quality.duplicateKeys; const duplicateKeysB = b.quality.duplicateKeys;
-  const controlTotals = options.fields.map((field, index) => ({ label: field.label, totalA: round(a.totals[index].total), totalB: round(b.totals[index].total), difference: round(b.totals[index].total - a.totals[index].total), validValuesA: a.totals[index].validValues, validValuesB: b.totals[index].validValues }));
-  if (invalidKeyRowsA.length || invalidKeyRowsB.length || duplicateHandling === "block" && (duplicateKeysA.length || duplicateKeysB.length)) return { rows: [], duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals, blocked: true };
+  const rawControlTotals = options.fields.map((field, index) => ({ label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), totalA: round(a.totals[index].total), totalB: round(b.totals[index].total), difference: round(b.totals[index].total - a.totals[index].total), validValuesA: a.totals[index].validValues, validValuesB: b.totals[index].validValues }));
+  if (invalidKeyRowsA.length || invalidKeyRowsB.length || duplicateHandling === "block" && (duplicateKeysA.length || duplicateKeysB.length)) return { rows: [], duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: rawControlTotals, blocked: true };
   const separateKeys = new Set([...duplicateKeysA, ...duplicateKeysB]); const valuesA = flatten(a.values, duplicateHandling === "block" ? "last" : duplicateHandling, separateKeys); const valuesB = flatten(b.values, duplicateHandling === "block" ? "last" : duplicateHandling, separateKeys);
+  const effectiveControlTotals = controlTotals(options.fields, valuesA, valuesB);
   const keys = [...new Set([...valuesA.keys(), ...valuesB.keys()])].sort((left, right) => left.localeCompare(right, "es"));
   const rows = keys.map<DifferenceRow>((key) => {
     const entryA = valuesA.get(key); const entryB = valuesB.get(key); const hasA = entryA != null; const hasB = entryB != null;
-    const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); return { label: field.label, amountA, amountB, difference, percentage, status: fieldStatus(amountA, amountB, tolerance) }; });
+    const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), amountA, amountB, difference, percentage, status: fieldStatus(amountA, amountB, field.tolerance ?? tolerance) }; });
     const largestField = fields.filter((field) => field.difference != null).sort((left, right) => Math.abs(right.difference!) - Math.abs(left.difference!))[0];
     const differences = fields.map((field) => field.difference == null ? null : Math.abs(field.difference)).filter((value): value is number => value != null); const percentages = fields.map((field) => field.percentage == null ? null : Math.abs(field.percentage)).filter((value): value is number => value != null);
     return { key, fields, maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, status: rowStatus(fields, hasA, hasB) };
   });
-  return { rows, duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals, blocked: false };
+  return { rows, duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: effectiveControlTotals, blocked: false };
 }
 
 export function inspectPayrollRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): PayrollDataQuality { return groupRows(rows, keyMappings, fields, side, numericFormat).quality; }

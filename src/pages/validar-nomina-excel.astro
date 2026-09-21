@@ -31,7 +31,9 @@ const schema = makeBreadcrumbSchema([
       <h2>CSV y fórmulas de Excel</h2>
       <p>El comparador detecta CSV separados por coma, punto y coma o tabulación. Si un importe de texto es ambiguo, te pedirá confirmar el formato de cada archivo por separado, por ejemplo 1.234,56 en A y 1,234.56 en B. No ejecuta fórmulas de Excel: cuando el archivo incluye un resultado guardado, usa ese valor y lo indica en pantalla.</p>
       <h2>Control y vista previa</h2>
-      <p>Antes de comparar puedes revisar filas leídas, claves completas, duplicados e importes por revisar. La vista previa muestra cómo se formará la clave y qué valores se compararán; después, los control totals ayudan a reconciliar cada campo antes de revisar los casos individuales.</p>
+      <p>Antes de comparar puedes revisar filas leídas, claves completas, duplicados e importes por revisar. La vista previa conserva la fila real del archivo y muestra cómo se formará la clave. Después, los totales efectivos aplican la opción elegida para claves repetidas, de modo que corresponden al detalle comparado.</p>
+      <h2>Reglas por campo</h2>
+      <p>Cada campo puede mostrar de 0 a 6 decimales y describirse como importe, horas, factor o cantidad. Por defecto un valor vacío queda para revisión; solo trátalo como cero si esa es la convención comprobada de tu archivo. También puedes mantener una tolerancia general o definir una distinta por campo.</p>
       <h2>Funciona con términos de distintos países</h2>
       <p>La columna puede llamarse neto, líquido, total a pagar, remuneración u otro nombre. También puedes identificar a cada persona mediante un ID, legajo, documento, RUT, CUIL, CURP o código interno. La detección inicial es solo una sugerencia: confirma las dos columnas antes de comparar.</p>
       <h2>Privacidad y límites</h2>

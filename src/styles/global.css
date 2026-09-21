@@ -161,6 +161,7 @@ p { margin: .8rem 0 0; }
 .mapping-preview { margin-top: 1.25rem; }
 .mapping-preview .table-wrap { margin-top: .65rem; }
 .control-totals { margin-top: 1rem; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; color: var(--ink-soft); font-size: .9rem; }
 .field-status { display: inline-flex; padding: .2rem .4rem; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
 .field-status-CAMBIO { background: #ffead8; color: #80420f; }
 .field-status-DENTRO_TOLERANCIA { background: #e3edf2; color: #315a6c; }
@@ -250,6 +251,7 @@ tbody tr:nth-child(even) { background: rgba(247, 245, 238, .55); }
 .danger-zone button { border-color: #cf918d; color: var(--red); }
 @media (max-width: 850px) {
   .hero-grid, .tool-shell, .footer-grid, .editorial-meta, .account-columns, .compare-upload-grid, .compare-mapping, .quality-grid, .preview-grid { grid-template-columns: 1fr; }
+  .pagination { align-items: stretch; flex-direction: column; }
   .editorial-meta dl { grid-template-columns: 1fr; }
   .hero { padding-top: 4rem; }
   .trust-list { grid-template-columns: repeat(2, 1fr); }
