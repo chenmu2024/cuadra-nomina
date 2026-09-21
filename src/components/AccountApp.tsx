@@ -36,6 +36,10 @@ interface Run {
   id: string;
   employeeRef: string | null;
   serviceYear: number | null;
+  startDate: string | null;
+  calculationDate: string | null;
+  inferredServiceYear: number | null;
+  manualServiceYearOverride: number | null;
   countryCode: CountryCode;
   toolCode: "factor-imss" | "vacaciones";
   resultSummary: string;
@@ -75,6 +79,7 @@ type RunFilterTool = "" | "factor-imss" | "vacaciones";
 interface FactorDraft {
   startDate: string;
   calculationDate: string;
+  manualServiceYearOverride?: number;
   salaryType: "fijo" | "variable" | "mixto";
   dailySalary: string;
   aguinaldoDays: string;
@@ -92,6 +97,7 @@ function readFactorDraft(): FactorDraft | null {
     if (!value || typeof value.startDate !== "string" || typeof value.calculationDate !== "string" || !["fijo", "variable", "mixto"].includes(value.salaryType || "")) return null;
     const draft = { ...defaultFactorDraft(), ...value };
     if ([draft.startDate, draft.calculationDate, draft.dailySalary, draft.aguinaldoDays, draft.vacationPremiumPct, draft.vacationDays].some((item) => typeof item !== "string" || item.length > 32)) return null;
+    if (draft.manualServiceYearOverride != null && (!Number.isInteger(draft.manualServiceYearOverride) || draft.manualServiceYearOverride < 1 || draft.manualServiceYearOverride > 100)) return null;
     return draft;
   } catch { return null; }
 }
@@ -286,7 +292,7 @@ export default function AccountApp() {
     setCountryCode("mx");
     setToolCode("factor-imss");
     setFactorDraft(draft);
-    setFactorServiceYearOverride("");
+    setFactorServiceYearOverride(draft.manualServiceYearOverride?.toString() || "");
     setFactorDraftRestored(true);
     window.history.replaceState({}, "", "/cuenta/");
   }, [bootstrap?.session]);
@@ -757,7 +763,7 @@ export default function AccountApp() {
           <table>
             <thead><tr><th>Referencia</th><th>País</th><th>Herramienta</th><th>Antigüedad</th><th>Resultado</th><th>Regla</th><th>Fecha</th><th>Acciones</th></tr></thead>
             <tbody>
-              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td><td>{displayDate(run.calculatedAt)}</td><td><button type="button" disabled={busy} onClick={() => deleteRun(run.id)}>Eliminar</button></td></tr>)}
+              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td><td>{displayDate(run.calculatedAt)}</td><td>{run.toolCode === "factor-imss" && <details><summary>Ver detalle</summary><dl><div><dt>Fecha de ingreso</dt><dd>{run.startDate || "No disponible"}</dd></div><div><dt>Fecha de cálculo</dt><dd>{run.calculationDate || "No disponible"}</dd></div><div><dt>Año inferido</dt><dd>{run.inferredServiceYear ?? "No disponible"}</dd></div><div><dt>Ajuste manual</dt><dd>{run.manualServiceYearOverride ?? "No"}</dd></div><div><dt>Año usado</dt><dd>{run.serviceYear ?? "—"}</dd></div></dl></details>}<button type="button" disabled={busy} onClick={() => deleteRun(run.id)}>Eliminar</button></td></tr>)}
               {runs.length === 0 && <tr><td colSpan={8}>No hay cálculos guardados para esta empresa.</td></tr>}
             </tbody>
           </table>

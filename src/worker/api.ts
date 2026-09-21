@@ -45,6 +45,10 @@ interface AccountRun {
   countryCode: CountryCode;
   toolCode: "factor-imss" | "vacaciones";
   serviceYear: number | null;
+  startDate: string | null;
+  calculationDate: string | null;
+  inferredServiceYear: number | null;
+  manualServiceYearOverride: number | null;
   resultSummary: string;
   resultStatus: string;
   ruleSetId: string;
@@ -59,6 +63,10 @@ interface UnifiedRunRow {
   countryCode: CountryCode;
   toolCode: "factor-imss" | "vacaciones";
   serviceYear: number | null;
+  startDate: string | null;
+  calculationDate: string | null;
+  inferredServiceYear: number | null;
+  manualServiceYearOverride: number | null;
   displayedFactor: string | null;
   estimatedFixedSbc: string | null;
   resultStatus: string;
@@ -439,12 +447,12 @@ async function getRunsForOrganization(
   const result = await env.DB.prepare(
     `SELECT * FROM (
        SELECT 'legacy' AS source, id, employeeRef, 'mx' AS countryCode, 'factor-imss' AS toolCode,
-         serviceYear, displayedFactor, estimatedFixedSbc, resultStatus, ruleSetId, calculatedAt, createdAt,
+         serviceYear, startDate, calculationDate, inferredServiceYear, manualServiceYearOverride, displayedFactor, estimatedFixedSbc, resultStatus, ruleSetId, calculatedAt, createdAt,
          NULL AS inputJson, NULL AS resultJson
        FROM calculationRun WHERE organizationId = ?
        UNION ALL
        SELECT 'country' AS source, id, employeeRef, countryCode, toolCode,
-         NULL AS serviceYear, NULL AS displayedFactor, NULL AS estimatedFixedSbc, 'CALCULADO' AS resultStatus,
+         NULL AS serviceYear, NULL AS startDate, NULL AS calculationDate, NULL AS inferredServiceYear, NULL AS manualServiceYearOverride, NULL AS displayedFactor, NULL AS estimatedFixedSbc, 'CALCULADO' AS resultStatus,
          ruleSetId, calculatedAt, createdAt, inputJson, resultJson
        FROM countryCalculationRun WHERE organizationId = ?
      ) ${where} ORDER BY createdAt DESC LIMIT ? OFFSET ?`,
@@ -452,7 +460,8 @@ async function getRunsForOrganization(
   const items = result.results.slice(0, limit).map((run): AccountRun => {
     if (run.source === "legacy") return {
       id: run.id, employeeRef: run.employeeRef, countryCode: "mx", toolCode: "factor-imss",
-      serviceYear: run.serviceYear,
+      serviceYear: run.serviceYear, startDate: run.startDate, calculationDate: run.calculationDate,
+      inferredServiceYear: run.inferredServiceYear, manualServiceYearOverride: run.manualServiceYearOverride,
       resultSummary: run.estimatedFixedSbc ? `Factor ${run.displayedFactor} · SBC ${run.estimatedFixedSbc}` : `Factor ${run.displayedFactor}`,
       resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
     };
@@ -461,6 +470,7 @@ async function getRunsForOrganization(
     return {
       id: run.id, employeeRef: run.employeeRef, countryCode: run.countryCode, toolCode: "vacaciones",
       serviceYear: typeof input.completedYears === "number" ? input.completedYears : null,
+      startDate: null, calculationDate: null, inferredServiceYear: null, manualServiceYearOverride: null,
       resultSummary: calculation.vacationDays == null ? "Aún no corresponde el mínimo anual" : `${calculation.vacationDays} ${calculation.vacationUnit || "días"}`,
       resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
     };
@@ -709,8 +719,8 @@ async function exportRuns(request: Request, env: Env, userId: string) {
   await enforceUserRateLimit(env, userId, "export");
   const result = await getAllRunsForOrganization(env, organizationId, readRunFilters(url));
   const rows = [
-    ["referencia", "pais", "herramienta", "antiguedad", "resultado", "estado", "regla", "fecha_calculo"],
-    ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),
+    ["referencia", "pais", "herramienta", "antiguedad", "fecha_ingreso", "fecha_calculo_factor", "anio_inferido", "ajuste_manual", "resultado", "estado", "regla", "fecha_guardado"],
+    ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.startDate, row.calculationDate, row.inferredServiceYear, row.manualServiceYearOverride, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),
   ];
   await auditStatement(env, userId, organizationId, "calculations.exported", "organization", organizationId).run();
   return new Response(`\uFEFF${toCsv(rows)}`, {

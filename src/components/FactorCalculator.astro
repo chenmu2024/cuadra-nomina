@@ -202,9 +202,12 @@
     });
     saveAccountButton.addEventListener("click", () => {
       if (!lastResult) return;
+      const inferredServiceYear = inferServiceYear(startDate.value, calculationDate.value);
+      const manualServiceYearOverride = Number(serviceYear.value) === inferredServiceYear ? undefined : Number(serviceYear.value);
       sessionStorage.setItem("cn-factor-save-draft", JSON.stringify({
         startDate: startDate.value,
         calculationDate: calculationDate.value,
+        ...(manualServiceYearOverride == null ? {} : { manualServiceYearOverride }),
         salaryType: salaryType.value,
         dailySalary: dailySalary.value,
         aguinaldoDays: aguinaldoDays.value,

@@ -34,7 +34,7 @@ Estas comprobaciones requieren observación humana o coordinación externa. Son 
 - [x] Esquema base de `0001_auth.sql` y `0002_v1_product.sql` presente en producción; registro de migraciones comprobado el 15 de septiembre de 2026.
 - [x] `0003_country_calculations.sql` aplicado en producción el 20 de septiembre de 2026 para historial y recordatorios multipaís.
 - [x] `0006_comparison_workflow.sql` aplicado en producción el 21 de septiembre de 2026; crea de forma aditiva los perfiles y resúmenes de comparación.
-- [ ] Aplicar `0007_factor_run_dates.sql` antes de publicar esta revisión; añade de forma aditiva las fechas y la trazabilidad del año inferido para los nuevos cálculos de Factor IMSS.
+- [x] `0007_factor_run_dates.sql` aplicado en producción el 21 de septiembre de 2026; añade de forma aditiva las fechas y la trazabilidad del año inferido para los nuevos cálculos de Factor IMSS.
 - [x] Tres secretos de producción para Better Auth y Google OAuth presentes en el Worker; inicio, sesión y cierre de sesión comprobados con una cuenta real.
 - [x] Guardar la clave privada de producción de Waffo Pancake únicamente como secreto cifrado del Worker.
 - [x] Crear tienda y productos de suscripción Profesional y Despacho en Waffo Pancake.
