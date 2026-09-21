@@ -108,7 +108,7 @@ interface ProductRateLimitRow {
 }
 
 interface ComparisonProfileConfiguration {
-  version: 2;
+  version: 3;
   engineVersion?: string;
   sheetAName: string;
   sheetBName: string;
@@ -116,6 +116,8 @@ interface ComparisonProfileConfiguration {
   sheetBIndex?: number;
   headerRowA: number;
   headerRowB: number;
+  importA: { encoding: "auto" | "utf-8" | "windows-1252"; delimiter: "auto" | "," | ";" | "\t" };
+  importB: { encoding: "auto" | "utf-8" | "windows-1252"; delimiter: "auto" | "," | ";" | "\t" };
   keyMappings: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number }>;
   fields: Array<{ label: string; columnA: string; columnB: string; columnAIndex?: number; columnBIndex?: number; decimals: number; unit: string; currency: string; blankPolicy: string; tolerance?: { kind: string; value?: number } }>;
   numericFormatA: string;
@@ -230,8 +232,8 @@ function readOptionalNumber(value: unknown, label: string, minimum: number, maxi
 
 export function migrateComparisonProfile(value: unknown): ComparisonProfileConfiguration {
   const record = readPlainObject(value, "La configuración");
-  const version = record.version == null ? 1 : readInteger(record.version, "La versión del perfil", 1, 2);
-  if (version !== 1 && version !== 2) throw new ApiError(400, "La versión del perfil no está permitida.");
+  const version = record.version == null ? 1 : readInteger(record.version, "La versión del perfil", 1, 3);
+  if (version !== 1 && version !== 2 && version !== 3) throw new ApiError(400, "La versión del perfil no está permitida.");
   const keyMappings = Array.isArray(record.keyMappings) ? record.keyMappings : [];
   const fields = Array.isArray(record.fields) ? record.fields : [];
   if (keyMappings.length < 1 || keyMappings.length > 6 || fields.length < 1 || fields.length > 20) throw new ApiError(400, "La configuración debe incluir de 1 a 6 claves y de 1 a 20 campos.");
@@ -256,10 +258,18 @@ export function migrateComparisonProfile(value: unknown): ComparisonProfileConfi
   const numericFormatB = readText(record.numericFormatB, "El formato del archivo B", 16);
   const duplicateHandling = readText(record.duplicateHandling, "El tratamiento de duplicados", 16);
   if (!( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatA as "auto" | "decimal-comma" | "decimal-dot") || !( ["auto", "decimal-comma", "decimal-dot"] as const).includes(numericFormatB as "auto" | "decimal-comma" | "decimal-dot") || !( ["block", "sum", "last", "separate"] as const).includes(duplicateHandling as "block" | "sum" | "last" | "separate")) throw new ApiError(400, "La configuración de comparación no está permitida.");
-  const sheetAIndex = version === 2 ? readOptionalInteger(record.sheetAIndex, "La posición de hoja A", 0, 100) : undefined;
-  const sheetBIndex = version === 2 ? readOptionalInteger(record.sheetBIndex, "La posición de hoja B", 0, 100) : undefined;
+  const sheetAIndex = version >= 2 ? readOptionalInteger(record.sheetAIndex, "La posición de hoja A", 0, 100) : undefined;
+  const sheetBIndex = version >= 2 ? readOptionalInteger(record.sheetBIndex, "La posición de hoja B", 0, 100) : undefined;
+  const importSettings = (value: unknown, label: string) => {
+    if (value == null) return { encoding: "auto" as const, delimiter: "auto" as const };
+    const entry = readPlainObject(value, label);
+    const encoding = readText(entry.encoding, `${label} codificación`, 16) as "auto" | "utf-8" | "windows-1252";
+    const delimiter = typeof entry.delimiter === "string" ? entry.delimiter as "auto" | "," | ";" | "\t" : "" as "auto" | "," | ";" | "\t";
+    if (!( ["auto", "utf-8", "windows-1252"] as const).includes(encoding) || !( ["auto", ",", ";", "\t"] as const).includes(delimiter)) throw new ApiError(400, "La configuración de importación no está permitida.");
+    return { encoding, delimiter };
+  };
   const engineVersion = record.engineVersion == null ? undefined : readText(record.engineVersion, "La versión del motor", 64);
-  return { version: 2, ...(engineVersion ? { engineVersion } : {}), sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
+  return { version: 3, ...(engineVersion ? { engineVersion } : {}), sheetAName: readText(record.sheetAName, "La hoja A", 80), sheetBName: readText(record.sheetBName, "La hoja B", 80), ...(sheetAIndex == null ? {} : { sheetAIndex }), ...(sheetBIndex == null ? {} : { sheetBIndex }), headerRowA: readInteger(record.headerRowA, "La fila de encabezados A", 1, 100), headerRowB: readInteger(record.headerRowB, "La fila de encabezados B", 1, 100), importA: importSettings(record.importA, "La importación A"), importB: importSettings(record.importB, "La importación B"), keyMappings: keyMappings.map((item, index) => mapping(item, `La clave ${index + 1}`)), fields: parsedFields, numericFormatA, numericFormatB, duplicateHandling, tolerance: readComparisonTolerance(record.tolerance, "La tolerancia general") };
 }
 
 export const readComparisonConfiguration = migrateComparisonProfile;
@@ -844,13 +854,11 @@ async function deleteComparisonSummary(request: Request, env: Env, userId: strin
   return json({ success: true });
 }
 
+export const PRODUCT_DATA_DELETE_TABLES = ["calculationRun", "countryCalculationRun", "anniversaryReminder", "comparisonProfile", "comparisonSummary"] as const;
+
 async function deleteMyProductData(env: Env, userId: string) {
   await env.DB.batch([
-    env.DB.prepare("DELETE FROM calculationRun WHERE createdBy = ?").bind(userId),
-    env.DB.prepare("DELETE FROM countryCalculationRun WHERE createdBy = ?").bind(userId),
-    env.DB.prepare("DELETE FROM anniversaryReminder WHERE createdBy = ?").bind(userId),
-    env.DB.prepare("DELETE FROM comparisonProfile WHERE createdBy = ?").bind(userId),
-    env.DB.prepare("DELETE FROM comparisonSummary WHERE createdBy = ?").bind(userId),
+    ...PRODUCT_DATA_DELETE_TABLES.map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE createdBy = ?`).bind(userId)),
     env.DB.prepare("DELETE FROM auditEvent WHERE userId = ?").bind(userId),
   ]);
   return json({ success: true });

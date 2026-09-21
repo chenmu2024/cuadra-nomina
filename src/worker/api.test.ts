@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeSqlLike, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
+import { escapeSqlLike, PRODUCT_DATA_DELETE_TABLES, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -84,12 +84,13 @@ describe("perfiles y resúmenes de comparación", () => {
     numericFormatA: "decimal-comma", numericFormatB: "decimal-dot", duplicateHandling: "block", tolerance: { kind: "exact" },
   };
 
-  it("migra un perfil V1 sin archivos ni filas de nómina a V2", () => {
-    expect(readComparisonConfiguration(configuration)).toMatchObject({ version: 2, keyMappings: configuration.keyMappings, fields: configuration.fields });
+  it("migra un perfil V1 sin archivos ni filas de nómina a V3", () => {
+    expect(readComparisonConfiguration(configuration)).toMatchObject({ version: 3, importA: { encoding: "auto", delimiter: "auto" }, importB: { encoding: "auto", delimiter: "auto" }, keyMappings: configuration.keyMappings, fields: configuration.fields });
   });
 
-  it("conserva posiciones de hoja en un perfil V2", () => {
-    expect(readComparisonConfiguration({ ...configuration, version: 2, sheetAIndex: 1, sheetBIndex: 2 })).toMatchObject({ version: 2, sheetAIndex: 1, sheetBIndex: 2 });
+  it("migra posiciones de hoja V2 y ajustes CSV V3", () => {
+    expect(readComparisonConfiguration({ ...configuration, version: 2, sheetAIndex: 1, sheetBIndex: 2 })).toMatchObject({ version: 3, sheetAIndex: 1, sheetBIndex: 2, importA: { encoding: "auto", delimiter: "auto" } });
+    expect(readComparisonConfiguration({ ...configuration, version: 3, importA: { encoding: "windows-1252", delimiter: ";" }, importB: { encoding: "utf-8", delimiter: "\t" } })).toMatchObject({ version: 3, importA: { encoding: "windows-1252", delimiter: ";" }, importB: { encoding: "utf-8", delimiter: "\t" } });
   });
 
   it("conserva la versión del motor en perfiles nuevos y admite perfiles antiguos", () => {
@@ -120,6 +121,12 @@ describe("perfiles y resúmenes de comparación", () => {
 
   it("rechaza unidades no admitidas en totales de control", () => {
     expect(() => readComparisonSummary({ totalRowsA: 0, totalRowsB: 0, completeKeysA: 0, completeKeysB: 0, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, controlTotals: [{ label: "Neto", unit: "salary", decimals: 2, totalA: 0, totalB: 0, difference: 0, validValuesA: 0, validValuesB: 0, isPartialA: false, isPartialB: false }] })).toThrow("no está permitida");
+  });
+});
+
+describe("eliminación de datos del producto", () => {
+  it("incluye perfiles y resúmenes de comparación junto con los datos de cálculo", () => {
+    expect(PRODUCT_DATA_DELETE_TABLES).toEqual(expect.arrayContaining(["comparisonProfile", "comparisonSummary"]));
   });
 });
 

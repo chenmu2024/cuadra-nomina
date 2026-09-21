@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
+import { compareDifferenceSeverity, comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -134,6 +134,13 @@ describe("comparación universal de nómina", () => {
     const percent = comparePayrollRows([["A", "100"]], [["A", "101"]], { ...singleField, tolerance: { kind: "percent", value: 1 } });
     expect(absolute.rows[0].status).toBe("DENTRO_TOLERANCIA");
     expect(percent.rows[0].status).toBe("DENTRO_TOLERANCIA");
+  });
+
+  it("prioriza un cambio desde cero sin inventar un porcentaje", () => {
+    const result = comparePayrollRows([["Desde cero", "0"], ["Cambio menor", "100"]], [["Desde cero", "10000"], ["Cambio menor", "102"]], singleField);
+    expect(result.rows.find((row) => row.key === "DESDE CERO")?.fields[0]).toMatchObject({ percentage: null, zeroBaseChange: true });
+    expect(result.rows.find((row) => row.key === "CAMBIO MENOR")?.fields[0]).toMatchObject({ percentage: 2, zeroBaseChange: false });
+    expect([...result.rows].sort(compareDifferenceSeverity).map((row) => row.key)).toEqual(["DESDE CERO", "CAMBIO MENOR"]);
   });
 
   it("señala importes ambiguos para que se confirme el formato", () => expect(findAmbiguousAmountCells([["A", "1000.000"]], [1])).toBe(true));

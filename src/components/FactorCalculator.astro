@@ -109,6 +109,16 @@
     if (!form || !startDate || !calculationDate || !serviceYear || !manualServiceYearEnabled || !inferredServiceYear || !manualServiceYearLabel || !salaryType || !dailySalary || !aguinaldoDays || !premiumPct || !vacationDays || !error || !empty || !output || !copyButton || !saveAccountButton) continue;
 
     let lastResult: FactorResult | null = null;
+    const invalidateResult = () => {
+      if (!lastResult) return;
+      lastResult = null;
+      output.hidden = true;
+      empty.hidden = false;
+      copyButton.disabled = true;
+      saveAccountButton.disabled = true;
+      error.textContent = "Los datos cambiaron. Vuelve a calcular para actualizar el resultado.";
+      error.hidden = false;
+    };
     let started = false;
     const markStarted = () => {
       if (started) return;
@@ -162,14 +172,20 @@
       empty.hidden = true;
       output.hidden = false;
       copyButton.textContent = "Copiar cálculo";
+      copyButton.disabled = false;
+      saveAccountButton.disabled = false;
     };
 
     calculationDate.value = toLocalIsoDate();
     updateServiceYear();
+    copyButton.disabled = true;
+    saveAccountButton.disabled = true;
     form.addEventListener("input", markStarted, { once: true });
-    startDate.addEventListener("change", updateServiceYear);
-    calculationDate.addEventListener("change", updateServiceYear);
-    manualServiceYearEnabled.addEventListener("change", updateManualServiceYear);
+    form.addEventListener("input", invalidateResult);
+    form.addEventListener("change", invalidateResult);
+    startDate.addEventListener("change", () => { invalidateResult(); updateServiceYear(); });
+    calculationDate.addEventListener("change", () => { invalidateResult(); updateServiceYear(); });
+    manualServiceYearEnabled.addEventListener("change", () => { invalidateResult(); updateManualServiceYear(); });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       markStarted();

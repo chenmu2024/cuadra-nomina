@@ -13,8 +13,8 @@ export type PayrollInputRow = PayrollInputCell[] & { sourceRowNumber?: number };
 export interface KeyMapping { label: string; keyIndexA: number; keyIndexB: number; }
 export interface FieldMapping { label: string; amountIndexA: number; amountIndexB: number; decimals?: number; unit?: FieldUnit; currency?: CurrencyCode; blankPolicy?: BlankPolicy; tolerance?: Tolerance; }
 export interface Tolerance { kind: "exact" | "absolute" | "percent"; value?: number; }
-export interface FieldDifference { label: string; decimals: number; unit: FieldUnit; currency: CurrencyCode; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; status: DifferenceStatus; }
-export interface DifferenceRow { key: string; fields: FieldDifference[]; sourceRowsA: number[]; sourceRowsB: number[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; status: DifferenceStatus; }
+export interface FieldDifference { label: string; decimals: number; unit: FieldUnit; currency: CurrencyCode; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; zeroBaseChange: boolean; status: DifferenceStatus; }
+export interface DifferenceRow { key: string; fields: FieldDifference[]; sourceRowsA: number[]; sourceRowsB: number[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; hasZeroBaseChange: boolean; status: DifferenceStatus; }
 export interface InvalidKeyRow { rowNumber: number; components: string[]; }
 export interface PreviewRow { rowNumber: number; key: string | null; values: Array<number | null>; }
 export interface PayrollDataQuality { totalRows: number; completeKeyRows: number; invalidKeyRows: InvalidKeyRow[]; duplicateKeys: string[]; invalidAmounts: number; previews: PreviewRow[]; }
@@ -139,12 +139,19 @@ export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInput
   const keys = [...new Set([...valuesA.keys(), ...valuesB.keys()])].sort((left, right) => left.localeCompare(right, "es"));
   const rows = keys.map<DifferenceRow>((key) => {
     const entryA = valuesA.get(key); const entryB = valuesB.get(key); const hasA = entryA != null; const hasB = entryB != null;
-    const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), currency: fieldCurrency(field), amountA, amountB, difference, percentage, status: fieldStatus(amountA, amountB, field.tolerance ?? tolerance) }; });
+    const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); const zeroBaseChange = amountA === 0 && amountB != null && amountB !== 0; return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), currency: fieldCurrency(field), amountA, amountB, difference, percentage, zeroBaseChange, status: fieldStatus(amountA, amountB, field.tolerance ?? tolerance) }; });
     const largestField = fields.filter((field) => field.difference != null).sort((left, right) => Math.abs(right.difference!) - Math.abs(left.difference!))[0];
     const differences = fields.map((field) => field.difference == null ? null : Math.abs(field.difference)).filter((value): value is number => value != null); const percentages = fields.map((field) => field.percentage == null ? null : Math.abs(field.percentage)).filter((value): value is number => value != null);
-    return { key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, status: rowStatus(fields, hasA, hasB) };
+    return { key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, hasZeroBaseChange: fields.some((field) => field.zeroBaseChange), status: rowStatus(fields, hasA, hasB) };
   });
   return { rows, duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: effectiveControlTotals, blocked: false };
+}
+
+export function compareDifferenceSeverity(left: DifferenceRow, right: DifferenceRow): number {
+  if (left.hasZeroBaseChange !== right.hasZeroBaseChange) return left.hasZeroBaseChange ? -1 : 1;
+  const percentage = (right.maxPercentage ?? -1) - (left.maxPercentage ?? -1);
+  if (percentage !== 0) return percentage;
+  return (right.maxAbsoluteDifference ?? -1) - (left.maxAbsoluteDifference ?? -1);
 }
 
 export function inspectPayrollRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): PayrollDataQuality { return groupRows(rows, keyMappings, fields, side, numericFormat).quality; }
