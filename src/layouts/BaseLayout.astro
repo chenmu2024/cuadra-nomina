@@ -80,7 +80,8 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
         <nav id="primary-navigation" class="nav-links" aria-label="Navegación principal">
           <a href="/validar-nomina-excel/">Comparar nóminas</a>
           <a href="/#paises">Países</a>
-          <a href="/#paises">Calculadoras</a>
+          <a href="/calculadoras/">Calculadoras</a>
+          <a href="/precios/">Precios</a>
           <a class="button small" href="/cuenta/">Cuenta</a>
         </nav>
       </div>
@@ -98,6 +99,7 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
             <h3>Herramientas y países</h3>
             <div class="footer-links">
               <a href="/validar-nomina-excel/">Comparar dos nóminas</a>
+              <a href="/calculadoras/">Calculadoras</a>
               <a href="/mx/">México</a><a href="/es/">España</a>
               <a href="/co/">Colombia</a><a href="/ar/">Argentina</a>
               <a href="/pe/">Perú</a><a href="/cl/">Chile</a>
@@ -108,7 +110,7 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
             <p>Las reglas, autoridades y términos cambian según el país. Cada recurso indica su ámbito y sus fuentes.</p>
             <div class="footer-links">
               <a href="/metodologia-editorial/">Metodología editorial</a>
-              <a href="/#planes">Planes y precios</a>
+              <a href="/precios/">Planes y precios</a>
               <a href="/privacidad/">Privacidad</a>
               <a href="/terminos/">Términos de uso</a>
               <a href="/cuenta/">Cuenta</a>
@@ -126,18 +128,23 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
       const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
       const navigation = document.querySelector<HTMLElement>("#primary-navigation");
       const header = document.querySelector<HTMLElement>(".site-header");
+      const toggleLabel = toggle?.querySelector<HTMLElement>(".sr-only");
+
+      function setNavigation(open: boolean) {
+        if (!toggle || !navigation) return;
+        toggle.setAttribute("aria-expanded", String(open));
+        navigation.dataset.open = String(open);
+        if (toggleLabel) toggleLabel.textContent = open ? "Cerrar menú" : "Abrir menú";
+      }
 
       function closeNavigation() {
-        if (!toggle || !navigation) return;
-        toggle.setAttribute("aria-expanded", "false");
-        navigation.dataset.open = "false";
+        setNavigation(false);
       }
 
       if (toggle && navigation && header) {
         toggle.addEventListener("click", () => {
           const isOpen = toggle.getAttribute("aria-expanded") === "true";
-          toggle.setAttribute("aria-expanded", String(!isOpen));
-          navigation.dataset.open = String(!isOpen);
+          setNavigation(!isOpen);
         });
         navigation.addEventListener("click", (event) => {
           if (event.target instanceof HTMLAnchorElement) closeNavigation();

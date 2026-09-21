@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PLAN_LIMITS } from "../lib/plans";
+import { makeBreadcrumbSchema } from "../lib/seo";
+
+const title = "Precios y planes | CuadraNómina";
+const description = "Consulta los planes Gratis, Profesional y Despacho de CuadraNómina: empresas, historial, exportación y seguimientos de fechas.";
+const schema = makeBreadcrumbSchema([
+  { name: "Inicio", path: "/" },
+  { name: "Precios", path: "/precios/" },
+]);
+---
+<BaseLayout {title} {description} canonicalPath="/precios/" {schema}>
+  <header class="page-head">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Precios</span></nav>
+      <p class="eyebrow">Planes claros</p>
+      <h1>Elige el nivel que necesitas</h1>
+      <p class="lede">La comparación local de archivos es gratuita. Los planes de pago añaden historial, empresas y seguimientos de fechas dentro de tu cuenta.</p>
+    </div>
+  </header>
+
+  <section class="section compact">
+    <div class="container">
+      <div class="plan-grid plan-grid-wide">
+        {Object.values(PLAN_LIMITS).map((plan) => (
+          <article>
+            <h2 class="card-heading">{plan.label}</h2>
+            <p><strong class="price">{plan.monthlyPriceUsd} USD</strong> al mes</p>
+            <p>{plan.code === "gratis" ? "Para comparar archivos localmente y conocer las herramientas por país." : plan.code === "profesional" ? "Para una persona o equipo pequeño que necesita conservar trabajo recurrente." : "Para despachos o personas que gestionan varias empresas o clientes."}</p>
+            <a class="button small" href={plan.code === "gratis" ? "/cuenta/" : `/cuenta/?plan=${plan.code}`}>{plan.code === "gratis" ? "Crear cuenta gratis" : `Elegir ${plan.label}`}</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Incluye</th><th>Gratis</th><th>Profesional</th><th>Despacho</th></tr></thead>
+          <tbody>
+            <tr><td>Precio mensual base</td><td>0 USD</td><td>15 USD</td><td>29 USD</td></tr>
+            <tr><td>Empresas</td><td>{PLAN_LIMITS.gratis.companyLimit}</td><td>{PLAN_LIMITS.profesional.companyLimit}</td><td>{PLAN_LIMITS.despacho.companyLimit}</td></tr>
+            <tr><td>Cálculos guardados</td><td>—</td><td>{PLAN_LIMITS.profesional.savedRunLimit}</td><td>{PLAN_LIMITS.despacho.savedRunLimit}</td></tr>
+            <tr><td>Seguimientos de fechas en cuenta</td><td>—</td><td>{PLAN_LIMITS.profesional.reminderLimit}</td><td>{PLAN_LIMITS.despacho.reminderLimit}</td></tr>
+            <tr><td>Historial, versión de regla y CSV</td><td>—</td><td>Incluidos</td><td>Incluidos</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="notice info">Los precios están expresados en USD. Waffo Pancake muestra impuestos, moneda de cobro y total definitivo antes de confirmar el pago.</p>
+    </div>
+  </section>
+
+  <section class="section compact">
+    <div class="container prose">
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq">
+        <details><summary>¿Puedo cancelar?</summary><p>Sí. La renovación se gestiona desde el portal de comprador de Waffo Pancake. Consulta los plazos y condiciones en los <a href="/terminos/">términos de uso</a>.</p></details>
+        <details><summary>¿Se suben mis archivos Excel o CSV?</summary><p>No. El comparador procesa los archivos en la memoria del navegador; no los envía a la API.</p></details>
+        <details><summary>¿Qué ocurre al cancelar?</summary><p>El estado y la fecha de acceso se muestran en tu cuenta. Los cambios de suscripción se gestionan desde el portal de facturación.</p></details>
+        <details><summary>¿Los seguimientos envían correos?</summary><p>No por ahora. Son fechas guardadas que puedes consultar desde tu cuenta; no se envían correos ni notificaciones automáticas.</p></details>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

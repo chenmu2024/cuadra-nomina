@@ -74,6 +74,14 @@ interface Paginated<T> {
   hasMore: boolean;
 }
 
+interface RunFilters {
+  countryCode?: CountryCode;
+  toolCode?: "factor-imss" | "vacaciones";
+  employeeRef?: string;
+  from?: string;
+  to?: string;
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
@@ -158,6 +166,31 @@ function readDate(value: unknown, label: string): string {
   return date;
 }
 
+export function readRunFilters(url: URL): RunFilters {
+  const country = readText(url.searchParams.get("country"), "El país", 2, false) as CountryCode | "";
+  if (country && !("mx es co ar pe cl".split(" ") as CountryCode[]).includes(country)) {
+    throw new ApiError(400, "El país no está permitido.");
+  }
+  const tool = readText(url.searchParams.get("tool"), "La herramienta", 32, false);
+  if (tool && tool !== "factor-imss" && tool !== "vacaciones") {
+    throw new ApiError(400, "La herramienta no está permitida.");
+  }
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
+  const parsedFrom = from ? readDate(from, "La fecha inicial") : undefined;
+  const parsedTo = to ? readDate(to, "La fecha final") : undefined;
+  if (parsedFrom && parsedTo && parsedFrom > parsedTo) {
+    throw new ApiError(400, "La fecha inicial no puede ser posterior a la fecha final.");
+  }
+  return {
+    countryCode: country || undefined,
+    toolCode: tool as RunFilters["toolCode"] | undefined,
+    employeeRef: readText(url.searchParams.get("q"), "La referencia", 80, false) || undefined,
+    from: parsedFrom,
+    to: parsedTo,
+  };
+}
+
 async function requireMembership(env: Env, userId: string, organizationId: string) {
   const member = await env.DB.prepare(
     "SELECT role FROM member WHERE userId = ? AND organizationId = ? LIMIT 1",
@@ -222,7 +255,36 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
   });
 }
 
-async function getRunsForOrganization(env: Env, organizationId: string, limit: number, offset: number): Promise<Paginated<AccountRun>> {
+async function getRunsForOrganization(
+  env: Env,
+  organizationId: string,
+  limit: number,
+  offset: number,
+  filters: RunFilters = {},
+): Promise<Paginated<AccountRun>> {
+  const clauses: string[] = [];
+  const values: (string | number)[] = [organizationId, organizationId];
+  if (filters.countryCode) {
+    clauses.push("countryCode = ?");
+    values.push(filters.countryCode);
+  }
+  if (filters.toolCode) {
+    clauses.push("toolCode = ?");
+    values.push(filters.toolCode);
+  }
+  if (filters.employeeRef) {
+    clauses.push("employeeRef LIKE ?");
+    values.push(`%${filters.employeeRef}%`);
+  }
+  if (filters.from) {
+    clauses.push("substr(calculatedAt, 1, 10) >= ?");
+    values.push(filters.from);
+  }
+  if (filters.to) {
+    clauses.push("substr(calculatedAt, 1, 10) <= ?");
+    values.push(filters.to);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
   const result = await env.DB.prepare(
     `SELECT * FROM (
        SELECT 'legacy' AS source, id, employeeRef, 'mx' AS countryCode, 'factor-imss' AS toolCode,
@@ -234,8 +296,8 @@ async function getRunsForOrganization(env: Env, organizationId: string, limit: n
          NULL AS serviceYear, NULL AS displayedFactor, NULL AS estimatedFixedSbc, 'CALCULADO' AS resultStatus,
          ruleSetId, calculatedAt, createdAt, inputJson, resultJson
        FROM countryCalculationRun WHERE organizationId = ?
-     ) ORDER BY createdAt DESC LIMIT ? OFFSET ?`,
-  ).bind(organizationId, organizationId, limit + 1, offset).all<UnifiedRunRow>();
+     ) ${where} ORDER BY createdAt DESC LIMIT ? OFFSET ?`,
+  ).bind(...values, limit + 1, offset).all<UnifiedRunRow>();
   const items = result.results.slice(0, limit).map((run): AccountRun => {
     if (run.source === "legacy") return {
       id: run.id, employeeRef: run.employeeRef, countryCode: "mx", toolCode: "factor-imss",
@@ -274,7 +336,7 @@ async function listRuns(request: Request, env: Env, userId: string) {
   await requireMembership(env, userId, organizationId);
   const limit = readQueryInteger(url.searchParams.get("limit"), "El límite", 1, 100, 50);
   const page = readQueryInteger(url.searchParams.get("page"), "La página", 1, 1_000, 1);
-  const result = await getRunsForOrganization(env, organizationId, limit, (page - 1) * limit);
+  const result = await getRunsForOrganization(env, organizationId, limit, (page - 1) * limit, readRunFilters(url));
   return json({ runs: result.items, page, hasMore: result.hasMore });
 }
 

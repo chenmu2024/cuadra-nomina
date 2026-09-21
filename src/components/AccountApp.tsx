@@ -58,6 +58,9 @@ interface PageResult<T> {
   [key: string]: T[] | number | boolean;
 }
 
+type RunFilterCountry = CountryCode | "";
+type RunFilterTool = "" | "factor-imss" | "vacaciones";
+
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     credentials: "same-origin",
@@ -106,6 +109,11 @@ export default function AccountApp() {
   const [reminderPage, setReminderPage] = useState(1);
   const [runsHaveMore, setRunsHaveMore] = useState(false);
   const [remindersHaveMore, setRemindersHaveMore] = useState(false);
+  const [runSearch, setRunSearch] = useState("");
+  const [runCountry, setRunCountry] = useState<RunFilterCountry>("");
+  const [runTool, setRunTool] = useState<RunFilterTool>("");
+  const [runFrom, setRunFrom] = useState("");
+  const [runTo, setRunTo] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [countryCode, setCountryCode] = useState<CountryCode>("mx");
@@ -114,6 +122,15 @@ export default function AccountApp() {
   const [toolCode, setToolCode] = useState<"factor-imss" | "vacaciones">("factor-imss");
   const [billingReturn, setBillingReturn] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("billing") === "return");
   const [billingRefreshAvailable, setBillingRefreshAvailable] = useState(false);
+  const [planIntent] = useState<"profesional" | "despacho" | null>(() => {
+    if (typeof window === "undefined") return null;
+    const plan = new URLSearchParams(window.location.search).get("plan");
+    return plan === "profesional" || plan === "despacho" ? plan : null;
+  });
+
+  const runFilters = useMemo(() => ({
+    q: runSearch.trim(), country: runCountry, tool: runTool, from: runFrom, to: runTo,
+  }), [runCountry, runFrom, runSearch, runTo, runTool]);
 
   const refreshBootstrap = useCallback(async () => {
     const data = await api<BootstrapData>("/api/v1/bootstrap");
@@ -122,7 +139,12 @@ export default function AccountApp() {
     return data;
   }, []);
 
-  const refreshCompanyData = useCallback(async (organizationId: string, requestedRunPage = 1, requestedReminderPage = 1) => {
+  const refreshCompanyData = useCallback(async (
+    organizationId: string,
+    requestedRunPage = 1,
+    requestedReminderPage = 1,
+    filters = { q: "", country: "", tool: "", from: "", to: "" },
+  ) => {
     if (!organizationId) {
       setRuns([]);
       setReminders([]);
@@ -130,10 +152,12 @@ export default function AccountApp() {
       setRemindersHaveMore(false);
       return;
     }
-    const query = encodeURIComponent(organizationId);
+    const runQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedRunPage) });
+    for (const [key, value] of Object.entries(filters)) if (value) runQuery.set(key, value);
+    const reminderQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedReminderPage) });
     const [runData, reminderData] = await Promise.all([
-      api<PageResult<Run> & { runs: Run[] }>(`/api/v1/runs?organizationId=${query}&limit=50&page=${requestedRunPage}`),
-      api<PageResult<Reminder> & { reminders: Reminder[] }>(`/api/v1/reminders?organizationId=${query}&limit=50&page=${requestedReminderPage}`),
+      api<PageResult<Run> & { runs: Run[] }>(`/api/v1/runs?${runQuery}`),
+      api<PageResult<Reminder> & { reminders: Reminder[] }>(`/api/v1/reminders?${reminderQuery}`),
     ]);
     setRuns(runData.runs);
     setReminders(reminderData.reminders);
@@ -185,13 +209,17 @@ export default function AccountApp() {
 
   useEffect(() => {
     if (!bootstrap?.session) return;
-    refreshCompanyData(activeCompanyId, runPage, reminderPage).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
-  }, [activeCompanyId, bootstrap?.session, refreshCompanyData, reminderPage, runPage]);
+    refreshCompanyData(activeCompanyId, runPage, reminderPage, runFilters).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudo cargar la empresa."));
+  }, [activeCompanyId, bootstrap?.session, refreshCompanyData, reminderPage, runFilters, runPage]);
 
   useEffect(() => {
     setRunPage(1);
     setReminderPage(1);
   }, [activeCompanyId]);
+
+  useEffect(() => {
+    setRunPage(1);
+  }, [runFilters]);
 
   const activeCompany = useMemo(
     () => bootstrap?.companies?.find((company) => company.organizationId === activeCompanyId),
@@ -204,11 +232,16 @@ export default function AccountApp() {
     setReminderCountry(activeCompany.defaultCountry);
   }, [activeCompany]);
 
+  useEffect(() => {
+    if (!bootstrap?.session || !planIntent) return;
+    document.getElementById("planes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [bootstrap?.session, planIntent]);
+
   async function signIn() {
     setMessage("");
     sessionStorage.setItem("cn-signup-intent", "1");
     trackEvent("signup_clicked");
-    await authClient.signIn.social({ provider: "google", callbackURL: "/cuenta/" });
+    await authClient.signIn.social({ provider: "google", callbackURL: planIntent ? `/cuenta/?plan=${planIntent}` : "/cuenta/" });
   }
 
   async function signOut() {
@@ -302,7 +335,7 @@ export default function AccountApp() {
       });
       formElement.reset();
       setRunPage(1);
-      await Promise.all([refreshCompanyData(activeCompanyId, 1, reminderPage), refreshBootstrap()]);
+      await Promise.all([refreshCompanyData(activeCompanyId, 1, reminderPage, runFilters), refreshBootstrap()]);
       setMessage("Cálculo guardado con una nueva ejecución de la regla vigente.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el cálculo.");
@@ -330,7 +363,7 @@ export default function AccountApp() {
       });
       formElement.reset();
       setReminderPage(1);
-      await Promise.all([refreshCompanyData(activeCompanyId, runPage, 1), refreshBootstrap()]);
+      await Promise.all([refreshCompanyData(activeCompanyId, runPage, 1, runFilters), refreshBootstrap()]);
       setMessage("Seguimiento de fecha guardado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el seguimiento de fecha.");
@@ -346,7 +379,7 @@ export default function AccountApp() {
         method: "PATCH",
         body: JSON.stringify({ organizationId: activeCompanyId }),
       });
-      await Promise.all([refreshCompanyData(activeCompanyId, runPage, reminderPage), refreshBootstrap()]);
+      await Promise.all([refreshCompanyData(activeCompanyId, runPage, reminderPage, runFilters), refreshBootstrap()]);
     } finally {
       setBusy(false);
     }
@@ -363,7 +396,7 @@ export default function AccountApp() {
       });
       const nextPage = runs.length === 1 && runPage > 1 ? runPage - 1 : runPage;
       setRunPage(nextPage);
-      await Promise.all([refreshCompanyData(activeCompanyId, nextPage, reminderPage), refreshBootstrap()]);
+      await Promise.all([refreshCompanyData(activeCompanyId, nextPage, reminderPage, runFilters), refreshBootstrap()]);
       setMessage("Cálculo eliminado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo eliminar el cálculo.");
@@ -383,7 +416,7 @@ export default function AccountApp() {
       });
       const nextPage = reminders.length === 1 && reminderPage > 1 ? reminderPage - 1 : reminderPage;
       setReminderPage(nextPage);
-      await Promise.all([refreshCompanyData(activeCompanyId, runPage, nextPage), refreshBootstrap()]);
+      await Promise.all([refreshCompanyData(activeCompanyId, runPage, nextPage, runFilters), refreshBootstrap()]);
       setMessage("Seguimiento de fecha eliminado.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo eliminar el seguimiento de fecha.");
@@ -416,7 +449,7 @@ export default function AccountApp() {
       await api("/api/v1/my-product-data", { method: "DELETE", body: "{}" });
       setRunPage(1);
       setReminderPage(1);
-      await Promise.all([refreshCompanyData(activeCompanyId, 1, 1), refreshBootstrap()]);
+      await Promise.all([refreshCompanyData(activeCompanyId, 1, 1, runFilters), refreshBootstrap()]);
       setMessage("Tus cálculos y seguimientos de fechas fueron eliminados.");
     } finally {
       setBusy(false);
@@ -562,6 +595,14 @@ export default function AccountApp() {
           <div><h3>Historial</h3><p>{bootstrap.usage?.savedRuns || 0} de {limits.savedRunLimit} guardados</p></div>
           {activeCompanyId && <a className="button secondary small" href={`/api/v1/export?organizationId=${encodeURIComponent(activeCompanyId)}`}>Exportar CSV</a>}
         </div>
+        <div className="form-grid history-filters">
+          <label className="field"><span>Buscar referencia</span><input value={runSearch} maxLength={80} placeholder="EMP-001" onChange={(event) => setRunSearch(event.target.value)} /></label>
+          <label className="field"><span>País</span><select value={runCountry} onChange={(event) => setRunCountry(event.target.value as RunFilterCountry)}><option value="">Todos</option>{COUNTRY_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+          <label className="field"><span>Herramienta</span><select value={runTool} onChange={(event) => setRunTool(event.target.value as RunFilterTool)}><option value="">Todas</option><option value="vacaciones">Vacaciones</option><option value="factor-imss">Factor de Integración IMSS</option></select></label>
+          <label className="field"><span>Desde</span><input value={runFrom} type="date" onChange={(event) => setRunFrom(event.target.value)} /></label>
+          <label className="field"><span>Hasta</span><input value={runTo} type="date" onChange={(event) => setRunTo(event.target.value)} /></label>
+          <div className="button-row"><button className="button secondary small" type="button" onClick={() => { setRunSearch(""); setRunCountry(""); setRunTool(""); setRunFrom(""); setRunTo(""); }}>Limpiar filtros</button></div>
+        </div>
         <div className="table-wrap">
           <table>
             <thead><tr><th>Referencia</th><th>País</th><th>Herramienta</th><th>Antigüedad</th><th>Resultado</th><th>Regla</th><th>Fecha</th><th>Acciones</th></tr></thead>
@@ -578,7 +619,7 @@ export default function AccountApp() {
         </div>
       </section>
 
-      <section className="account-card">
+      <section className="account-card" id="planes">
         <h3>Planes y precios</h3>
         <p>La comparación universal es gratuita. Los planes de pago guardan cálculos y seguimientos de fechas en la cuenta, separados por país y versión de regla.</p>
         <div className="plan-grid">
@@ -589,7 +630,7 @@ export default function AccountApp() {
               : "Límites más altos para gestionar varias empresas o clientes, con historial, seguimientos de fechas en cuenta, versión de regla y exportación por empresa.";
             const isCurrentPlan = plan === code;
             const hasPaidPlan = plan !== "gratis";
-            return <article key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} seguimientos de fechas</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
+            return <article className={planIntent === code ? "selected-plan" : undefined} key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} seguimientos de fechas</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
           })}
         </div>
         {!bootstrap.billingAvailable && <p className="account-lock">El pago se habilitará al verificar que los productos de Waffo Pancake coincidan con estos precios.</p>}

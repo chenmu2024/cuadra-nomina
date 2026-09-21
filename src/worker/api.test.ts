@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readJson, readQueryInteger } from "./api";
+import { readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -48,5 +48,19 @@ describe("paginación de la cuenta", () => {
   it("rechaza páginas fuera del rango público", () => {
     expect(() => readQueryInteger("0", "La página", 1, 1_000, 1)).toThrow("La página debe estar entre 1 y 1000.");
     expect(() => readQueryInteger("1001", "La página", 1, 1_000, 1)).toThrow("La página debe estar entre 1 y 1000.");
+  });
+});
+
+describe("filtros del historial", () => {
+  it("acepta los filtros permitidos", () => {
+    const url = new URL("https://cuadranomina.com/api/v1/runs?country=mx&tool=vacaciones&q=EMP-001&from=2026-01-01&to=2026-12-31");
+    expect(readRunFilters(url)).toEqual({
+      countryCode: "mx", toolCode: "vacaciones", employeeRef: "EMP-001", from: "2026-01-01", to: "2026-12-31",
+    });
+  });
+
+  it("rechaza países y periodos no válidos", () => {
+    expect(() => readRunFilters(new URL("https://cuadranomina.com/api/v1/runs?country=xx"))).toThrow("El país no está permitido.");
+    expect(() => readRunFilters(new URL("https://cuadranomina.com/api/v1/runs?from=2026-12-31&to=2026-01-01"))).toThrow("La fecha inicial no puede ser posterior a la fecha final.");
   });
 });
