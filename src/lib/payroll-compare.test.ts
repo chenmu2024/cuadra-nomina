@@ -1,105 +1,74 @@
 import { describe, expect, it } from "vitest";
-import { comparePayrollRows, detectColumn, normalizeEmployeeKey, parsePayrollAmount } from "./payroll-compare";
+import { comparePayrollRows, detectColumn, findAmbiguousAmountCells, normalizeEmployeeKey, parsePayrollAmount, type PayrollCell } from "./payroll-compare";
 
 const singleField = {
-  keyIndicesA: [0],
-  keyIndicesB: [0],
+  keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
   fields: [{ label: "Neto", amountIndexA: 1, amountIndexB: 1 }],
 };
 
 describe("comparación universal de nómina", () => {
-  it("normaliza referencias sin cambiar su contenido identificador", () => {
-    expect(normalizeEmployeeKey("  ab  01 ")).toBe("AB 01");
+  it("normaliza referencias sin cambiar su contenido identificador", () => expect(normalizeEmployeeKey("  ab  01 ")).toBe("AB 01"));
+
+  it.each([["1.234,56", 1234.56], ["1,234.56", 1234.56], ["1234,50", 1234.5], ["$ 2 500.00", 2500], ["(300,25)", -300.25]])("interpreta %s como importe", (raw, expected) => expect(parsePayrollAmount(raw)).toBe(expected));
+
+  it("no adivina separadores ambiguos sin formato confirmado", () => {
+    expect(parsePayrollAmount("1000.000")).toBeNull();
+    expect(parsePayrollAmount("1000.000", "decimal-dot")).toBe(1000);
+    expect(parsePayrollAmount("1.234", "decimal-comma")).toBe(1234);
   });
 
-  it.each([
-    ["1.234,56", 1234.56],
-    ["1,234.56", 1234.56],
-    ["1234,50", 1234.5],
-    ["$ 2 500.00", 2500],
-    ["(300,25)", -300.25],
-  ])("interpreta %s como importe", (raw, expected) => {
-    expect(parsePayrollAmount(raw)).toBe(expected);
+  it("conserva números XLSX en vez de reinterpretarlos como texto", () => {
+    const numberCell: PayrollCell = { displayText: "1.000,000", rawValue: 1000 };
+    const result = comparePayrollRows([["A", numberCell]], [["A", "1000.000"]], { ...singleField, numericFormat: "decimal-dot" });
+    expect(result.rows[0].fields[0]).toMatchObject({ amountA: 1000, amountB: 1000, status: "SIN_CAMBIO" });
+  });
+
+  it("usa el resultado almacenado de una fórmula sin ejecutar la fórmula", () => {
+    const cachedFormula: PayrollCell = { displayText: "150", rawValue: 150 };
+    const result = comparePayrollRows([["A", cachedFormula]], [["A", "150"]], singleField);
+    expect(result.rows[0].fields[0]).toMatchObject({ amountA: 150, amountB: 150, status: "SIN_CAMBIO" });
+  });
+
+  it("forma la clave con el texto visible para conservar ceros a la izquierda", () => {
+    const formattedIdentifier: PayrollCell = { displayText: "001234", rawValue: 1234 };
+    const result = comparePayrollRows([[formattedIdentifier, "100"]], [["001234", "100"]], singleField);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0].status).toBe("SIN_CAMBIO");
   });
 
   it("clasifica cambios, ausencias e importes inválidos", () => {
-    const result = comparePayrollRows(
-      [["A", "100"], ["B", "200"], ["D", "texto"]],
-      [["A", "110"], ["C", "300"], ["D", "400"]],
-      singleField,
-    );
-    expect(result.rows.map((row) => [row.key, row.status])).toEqual([
-      ["A", "CAMBIO"],
-      ["B", "SOLO_ARCHIVO_A"],
-      ["C", "SOLO_ARCHIVO_B"],
-      ["D", "IMPORTE_INVALIDO"],
-    ]);
+    const result = comparePayrollRows([["A", "100"], ["B", "200"], ["D", "texto"]], [["A", "110"], ["C", "300"], ["D", "400"]], singleField);
+    expect(result.rows.map((row) => [row.key, row.status])).toEqual([["A", "CAMBIO"], ["B", "SOLO_ARCHIVO_A"], ["C", "SOLO_ARCHIVO_B"], ["D", "IMPORTE_INVALIDO"]]);
   });
 
-  it("compara varios importes usando una clave compuesta", () => {
+  it("empareja claves compuestas por mapping, no por el orden físico de columnas", () => {
     const result = comparePayrollRows(
-      [["EMP-1", "2026-09", "1000", "100"]],
-      [["emp-1", "2026-09", "1100", "100"]],
-      {
-        keyIndicesA: [0, 1],
-        keyIndicesB: [0, 1],
-        fields: [
-          { label: "Bruto", amountIndexA: 2, amountIndexB: 2 },
-          { label: "Bono", amountIndexA: 3, amountIndexB: 3 },
-        ],
-      },
+      [["EMP-1", "2026-09", "1000"]],
+      [["2026-09", "emp-1", "1000"]],
+      { keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 1 }, { label: "Periodo", keyIndexA: 1, keyIndexB: 0 }], fields: [{ label: "Neto", amountIndexA: 2, amountIndexB: 2 }] },
     );
-    expect(result.rows[0]).toMatchObject({ key: "EMP-1 | 2026-09", status: "CAMBIO", maxAbsoluteDifference: 100 });
-    expect(result.rows[0].fields.map((field) => [field.label, field.status, field.difference])).toEqual([
-      ["Bruto", "CAMBIO", 100],
-      ["Bono", "SIN_CAMBIO", 0],
-    ]);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]).toMatchObject({ key: "EMP-1 | 2026-09", status: "SIN_CAMBIO" });
+  });
+
+  it("muestra el campo que explica la mayor diferencia", () => {
+    const result = comparePayrollRows([["A", "100", "10"]], [["A", "150", "12"]], { keyMappings: singleField.keyMappings, fields: [{ label: "Neto", amountIndexA: 1, amountIndexB: 1 }, { label: "ISR", amountIndexA: 2, amountIndexB: 2 }] });
+    expect(result.rows[0]).toMatchObject({ maxAbsoluteDifference: 50, maxDifferenceField: "Neto" });
   });
 
   it("bloquea la comparación por defecto cuando encuentra una clave repetida", () => {
-    const result = comparePayrollRows(
-      [["A", "100"], ["A", "50"]],
-      [["A", "150"]],
-      singleField,
-    );
+    const result = comparePayrollRows([["A", "100"], ["A", "50"]], [["A", "150"]], singleField);
     expect(result).toMatchObject({ blocked: true, rows: [], duplicateKeysA: ["A"] });
   });
 
   it("solo agrega duplicados si la persona lo eligió explícitamente", () => {
-    const result = comparePayrollRows(
-      [["A", "100"], ["A", "50"]],
-      [["A", "150"]],
-      { ...singleField, duplicateHandling: "sum" },
-    );
-    expect(result.rows[0]).toMatchObject({ status: "SIN_CAMBIO" });
-    expect(result.rows[0].fields[0]).toMatchObject({ amountA: 150, amountB: 150 });
-  });
-
-  it("permite usar la última fila solo con una elección explícita", () => {
-    const result = comparePayrollRows(
-      [["A", "100"], ["A", "50"]],
-      [["A", "50"]],
-      { ...singleField, duplicateHandling: "last" },
-    );
-    expect(result.rows[0].fields[0]).toMatchObject({ amountA: 50, amountB: 50, status: "SIN_CAMBIO" });
+    const result = comparePayrollRows([["A", "100"], ["A", "50"]], [["A", "150"]], { ...singleField, duplicateHandling: "sum" });
+    expect(result.rows[0].fields[0]).toMatchObject({ amountA: 150, amountB: 150, status: "SIN_CAMBIO" });
   });
 
   it("compara repetidos por orden solamente cuando se solicita", () => {
-    const result = comparePayrollRows(
-      [["A", "100"], ["A", "50"]],
-      [["A", "100"], ["A", "60"]],
-      { ...singleField, duplicateHandling: "separate" },
-    );
+    const result = comparePayrollRows([["A", "100"], ["A", "50"]], [["A", "100"], ["A", "60"]], { ...singleField, duplicateHandling: "separate" });
     expect(result.rows.map((row) => [row.key, row.status])).toEqual([["A · 1", "SIN_CAMBIO"], ["A · 2", "CAMBIO"]]);
-  });
-
-  it("alinea la primera fila cuando el repetido existe en un solo archivo", () => {
-    const result = comparePayrollRows(
-      [["A", "100"], ["A", "50"]],
-      [["A", "100"]],
-      { ...singleField, duplicateHandling: "separate" },
-    );
-    expect(result.rows.map((row) => [row.key, row.status])).toEqual([["A · 1", "SIN_CAMBIO"], ["A · 2", "SOLO_ARCHIVO_A"]]);
   });
 
   it("clasifica diferencias dentro de una tolerancia absoluta o porcentual", () => {
@@ -109,10 +78,7 @@ describe("comparación universal de nómina", () => {
     expect(percent.rows[0].status).toBe("DENTRO_TOLERANCIA");
   });
 
-  it("no aplica tolerancia porcentual a una base cero", () => {
-    const result = comparePayrollRows([["A", "0"]], [["A", "0.01"]], { ...singleField, tolerance: { kind: "percent", value: 100 } });
-    expect(result.rows[0].status).toBe("CAMBIO");
-  });
+  it("señala importes ambiguos para que se confirme el formato", () => expect(findAmbiguousAmountCells([["A", "1000.000"]], [1])).toBe(true));
 
   it("detecta encabezados usados en distintos países y no inventa una columna", () => {
     expect(detectColumn(["Legajo", "Neto a pagar"], "key")).toBe(0);

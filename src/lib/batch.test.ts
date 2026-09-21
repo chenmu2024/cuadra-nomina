@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluateBatchRow, findUnexpectedHeaders, rowsToRecords } from "./batch";
-import { escapeCsvFormula, parseCsv, toCsv } from "./csv";
+import { detectCsvDelimiter, escapeCsvFormula, parseCsv, toCsv } from "./csv";
 
 describe("validación por lote", () => {
   it("compara una fila válida", () => {
@@ -52,6 +52,13 @@ describe("validación por lote", () => {
 describe("CSV seguro", () => {
   it("analiza comas y comillas", () => {
     expect(parseCsv('a,b\r\n"uno, dos","tres"')).toEqual([["a", "b"], ["uno, dos", "tres"]]);
+  });
+
+  it("detecta CSV con punto y coma o tabulación", () => {
+    const semicolon = "Empleado;Neto;Bruto\n001;1.050,20;1.234,56";
+    expect(detectCsvDelimiter(semicolon)).toBe(";");
+    expect(parseCsv(semicolon)).toEqual([["Empleado", "Neto", "Bruto"], ["001", "1.050,20", "1.234,56"]]);
+    expect(detectCsvDelimiter("Empleado\tNeto\n001\t100")).toBe("\t");
   });
 
   it("neutraliza fórmulas al exportar", () => {

@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { makeBreadcrumbSchema } from "../lib/seo";
 
 const title = "Comparar nóminas en Excel o CSV gratis | CuadraNómina";
-const description = "Compara dos archivos de nómina en Excel o CSV sin subirlos. Usa claves compuestas, varios importes, tolerancias y exporta las diferencias.";
+const description = "Compara dos archivos de nómina en Excel o CSV sin subirlos. Empareja claves, varios importes, tolerancias y exporta anomalías.";
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "Comparar nóminas", path: "/validar-nomina-excel/" },
@@ -25,9 +25,11 @@ const schema = makeBreadcrumbSchema([
   <section class="section">
     <div class="container prose">
       <h2>Qué puede encontrar el comparador</h2>
-      <p>Une las filas por una o varias columnas que tú selecciones, por ejemplo empleado + período. Compara a la vez neto, bruto, bonos, deducciones, horas u otros conceptos que relaciones entre ambos archivos. Clasifica cambios, referencias presentes en un solo archivo, coincidencias e importes que no se pudieron interpretar.</p>
+      <p>Une las filas por una o varias columnas que emparejas entre ambos archivos, por ejemplo empleado + período. Compara a la vez neto, bruto, bonos, deducciones, horas u otros conceptos. Clasifica cambios, referencias presentes en un solo archivo, coincidencias e importes que no se pudieron interpretar.</p>
       <h2>Claves repetidas y tolerancias</h2>
       <p>Si encuentra una clave repetida, el comparador se detiene. Debes corregir el archivo o elegir expresamente si corresponde sumar los importes, usar la última fila o comparar las filas por su orden. También puedes ignorar diferencias pequeñas con una tolerancia por importe o porcentaje; úsala solo cuando la regla de redondeo sea conocida.</p>
+      <h2>CSV y fórmulas de Excel</h2>
+      <p>El comparador detecta CSV separados por coma, punto y coma o tabulación. Si un importe de texto es ambiguo, te pedirá confirmar si el formato es 1.234,56 o 1,234.56 antes de comparar. No ejecuta fórmulas de Excel: cuando el archivo incluye un resultado guardado, usa ese valor y lo indica en pantalla.</p>
       <h2>Funciona con términos de distintos países</h2>
       <p>La columna puede llamarse neto, líquido, total a pagar, remuneración u otro nombre. También puedes identificar a cada persona mediante un ID, legajo, documento, RUT, CUIL, CURP o código interno. La detección inicial es solo una sugerencia: confirma las dos columnas antes de comparar.</p>
       <h2>Privacidad y límites</h2>

@@ -1,5 +1,5 @@
 ---
-import type { CountryCode } from "../lib/country-rules";
+import { getCountryRulePack, type CountryCode } from "../lib/country-rules";
 
 interface Props {
   countryCode: CountryCode;
@@ -10,6 +10,7 @@ interface Props {
 }
 
 const { countryCode, countryName, vacationUnit, minimumDescription, limitations } = Astro.props;
+const ruleSetId = getCountryRulePack(countryCode).ruleSetId;
 ---
 <div class="tool-shell" data-country-vacation-calculator data-country-code={countryCode}>
   <section class="panel" aria-labelledby="country-vacation-title">
@@ -32,7 +33,7 @@ const { countryCode, countryName, vacationUnit, minimumDescription, limitations 
       <p class="result-label">Referencia legal configurada</p>
       <div class="result-number"><span data-days></span> <small>{vacationUnit}</small></div>
       <p data-summary></p>
-      <div class="result-grid"><div class="result-item"><span data-years-label>{countryCode === "ar" ? "Años al 31 de diciembre" : "Años completos"}</span><strong data-completed-years></strong></div><div class="result-item"><span>Regla</span><strong>{countryCode.toUpperCase()} · V1</strong></div></div>
+      <div class="result-grid"><div class="result-item"><span data-years-label>{countryCode === "ar" ? "Años al 31 de diciembre" : "Años completos"}</span><strong data-completed-years></strong></div><div class="result-item"><span>Regla</span><strong>{ruleSetId}</strong></div></div>
       <div class="notice info"><p>Es una referencia informativa; confirma convenio, contrato, jornada y régimen antes de liquidar.</p></div>
     </div>
     <div class="result-empty" data-empty><div><h3>Tu referencia aparecerá aquí</h3><p>El cálculo ocurre en tu navegador y no sube las fechas.</p></div></div>
@@ -41,7 +42,6 @@ const { countryCode, countryName, vacationUnit, minimumDescription, limitations 
 </div>
 
 <script>
-  import { toLocalIsoDate } from "../lib/dates";
   import { calculateCountryVacation, getCountryRulePack, type CountryCode } from "../lib/country-rules";
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-country-vacation-calculator]")) {
@@ -87,10 +87,6 @@ const { countryCode, countryName, vacationUnit, minimumDescription, limitations 
         empty.hidden = false;
       }
     };
-    if (calculationDate) calculationDate.value = toLocalIsoDate();
-    if (vacationYear) vacationYear.value = String(new Date().getFullYear());
-    startDate.value = `${new Date().getFullYear() - 1}-01-01`;
     form.addEventListener("submit", (event) => { event.preventDefault(); calculate(); });
-    calculate();
   }
 </script>

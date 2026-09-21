@@ -1,4 +1,6 @@
-export function parseCsv(text: string): string[][] {
+export type CsvDelimiter = "," | ";" | "\t";
+
+function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -12,7 +14,7 @@ export function parseCsv(text: string): string[][] {
       index += 1;
     } else if (character === '"') {
       quoted = !quoted;
-    } else if (character === "," && !quoted) {
+    } else if (character === delimiter && !quoted) {
       row.push(field.trim());
       field = "";
     } else if ((character === "\n" || character === "\r") && !quoted) {
@@ -30,6 +32,24 @@ export function parseCsv(text: string): string[][] {
   row.push(field.trim());
   if (row.some((cell) => cell !== "")) rows.push(row);
   return rows;
+}
+
+export function detectCsvDelimiter(text: string): CsvDelimiter {
+  const candidates: CsvDelimiter[] = [",", ";", "\t"];
+  const samples = candidates.map((delimiter) => {
+    const rows = parseWithDelimiter(text, delimiter).slice(0, 20);
+    const widths = rows.map((row) => row.length).filter((width) => width > 1);
+    if (!widths.length) return { delimiter, score: 0 };
+    const frequencies = new Map<number, number>();
+    for (const width of widths) frequencies.set(width, (frequencies.get(width) ?? 0) + 1);
+    const [mode, count] = [...frequencies.entries()].sort((left, right) => right[1] - left[1] || right[0] - left[0])[0];
+    return { delimiter, score: mode * (count / Math.max(rows.length, 1)) };
+  });
+  return samples.sort((left, right) => right.score - left.score || candidates.indexOf(left.delimiter) - candidates.indexOf(right.delimiter))[0].delimiter;
+}
+
+export function parseCsv(text: string, delimiter = detectCsvDelimiter(text)): string[][] {
+  return parseWithDelimiter(text, delimiter);
 }
 
 export function escapeCsvFormula(value: string): string {

@@ -151,6 +151,11 @@ p { margin: .8rem 0 0; }
 .top-differences { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #f0f5ed; }
 .top-differences h3 { margin: 0; }
 .top-differences ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .45rem 1.2rem; margin: .8rem 0 0; padding-left: 1.2rem; }
+.field-status { display: inline-flex; padding: .2rem .4rem; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.field-status-CAMBIO { background: #ffead8; color: #80420f; }
+.field-status-DENTRO_TOLERANCIA { background: #e3edf2; color: #315a6c; }
+.field-status-SIN_CAMBIO { background: #dff2df; color: #235e2d; }
+.field-status-SOLO_ARCHIVO_A, .field-status-SOLO_ARCHIVO_B, .field-status-IMPORTE_INVALIDO { background: #fff0e8; color: #874317; }
 .file-ready { overflow-wrap: anywhere; padding: .65rem; border-radius: 8px; background: var(--lime-soft); color: var(--brand-dark) !important; font-size: .82rem; }
 .privacy-badge { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .65rem; border-radius: 999px; background: var(--lime-soft); color: var(--brand-dark); font-size: .78rem; font-weight: 800; }
 .error { margin-top: 1rem; color: var(--red); font-weight: 700; }
