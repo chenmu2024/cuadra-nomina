@@ -11,7 +11,7 @@ export interface KeyMapping { label: string; keyIndexA: number; keyIndexB: numbe
 export interface FieldMapping { label: string; amountIndexA: number; amountIndexB: number; decimals?: number; unit?: FieldUnit; blankPolicy?: BlankPolicy; tolerance?: Tolerance; }
 export interface Tolerance { kind: "exact" | "absolute" | "percent"; value?: number; }
 export interface FieldDifference { label: string; decimals: number; unit: FieldUnit; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; status: DifferenceStatus; }
-export interface DifferenceRow { key: string; fields: FieldDifference[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; status: DifferenceStatus; }
+export interface DifferenceRow { key: string; fields: FieldDifference[]; sourceRowsA: number[]; sourceRowsB: number[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; status: DifferenceStatus; }
 export interface InvalidKeyRow { rowNumber: number; components: string[]; }
 export interface PreviewRow { rowNumber: number; key: string | null; values: Array<number | null>; }
 export interface PayrollDataQuality { totalRows: number; completeKeyRows: number; invalidKeyRows: InvalidKeyRow[]; duplicateKeys: string[]; invalidAmounts: number; previews: PreviewRow[]; }
@@ -19,7 +19,7 @@ export interface ControlTotal { label: string; decimals: number; unit: FieldUnit
 export interface CompareResult { rows: DifferenceRow[]; duplicateKeysA: string[]; duplicateKeysB: string[]; invalidKeyRowsA: InvalidKeyRow[]; invalidKeyRowsB: InvalidKeyRow[]; qualityA: PayrollDataQuality; qualityB: PayrollDataQuality; controlTotals: ControlTotal[]; blocked: boolean; }
 export interface CompareOptions { keyMappings: KeyMapping[]; fields: FieldMapping[]; duplicateHandling?: DuplicateHandling; tolerance?: Tolerance; numericFormatA?: NumericFormat; numericFormatB?: NumericFormat; }
 
-interface IndexedRow { key: string; values: (number | null)[]; }
+interface IndexedRow { key: string; values: (number | null)[]; sourceRows: number[]; }
 interface GroupedRows { values: Map<string, IndexedRow[]>; quality: PayrollDataQuality; totals: Array<{ total: number; validValues: number }>; }
 
 function normalizeText(value: string): string { return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es"); }
@@ -88,7 +88,7 @@ function groupRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: F
     if (!key) { invalidKeyRows.push({ rowNumber, components }); return; }
     completeKeyRows += 1;
     const existing = values.get(key) ?? [];
-    existing.push({ key, values: parsed }); values.set(key, existing);
+    existing.push({ key, values: parsed, sourceRows: [rowNumber] }); values.set(key, existing);
   });
   const duplicateKeys = [...values.entries()].filter(([, indexed]) => indexed.length > 1).map(([key]) => key).sort((a, b) => a.localeCompare(b, "es"));
   return { values, totals, quality: { totalRows: rows.length, completeKeyRows, invalidKeyRows, duplicateKeys, invalidAmounts, previews } };
@@ -97,7 +97,7 @@ function groupRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: F
 function aggregate(rows: IndexedRow[], handling: Exclude<DuplicateHandling, "block">, separateKey: boolean): IndexedRow[] {
   if (handling === "separate") return rows.map((row, index) => ({ ...row, key: separateKey ? `${row.key} · ${index + 1}` : row.key }));
   if (handling === "last") return [rows.at(-1)!];
-  return [{ key: rows[0].key, values: rows[0].values.map((_, fieldIndex) => { const amounts = rows.map((row) => row.values[fieldIndex]); return amounts.some((amount) => amount == null) ? null : round(amounts.reduce<number>((sum, amount) => sum + amount!, 0)); }) }];
+  return [{ key: rows[0].key, sourceRows: rows.flatMap((row) => row.sourceRows), values: rows[0].values.map((_, fieldIndex) => { const amounts = rows.map((row) => row.values[fieldIndex]); return amounts.some((amount) => amount == null) ? null : round(amounts.reduce<number>((sum, amount) => sum + amount!, 0)); }) }];
 }
 function flatten(grouped: Map<string, IndexedRow[]>, handling: Exclude<DuplicateHandling, "block">, separateKeys: Set<string>) { const flattened = new Map<string, IndexedRow>(); for (const [key, rows] of grouped) for (const row of aggregate(rows, handling, separateKeys.has(key))) flattened.set(row.key, row); return flattened; }
 function controlTotals(fields: FieldMapping[], valuesA: Map<string, IndexedRow>, valuesB: Map<string, IndexedRow>): ControlTotal[] {
@@ -138,7 +138,7 @@ export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInput
     const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), amountA, amountB, difference, percentage, status: fieldStatus(amountA, amountB, field.tolerance ?? tolerance) }; });
     const largestField = fields.filter((field) => field.difference != null).sort((left, right) => Math.abs(right.difference!) - Math.abs(left.difference!))[0];
     const differences = fields.map((field) => field.difference == null ? null : Math.abs(field.difference)).filter((value): value is number => value != null); const percentages = fields.map((field) => field.percentage == null ? null : Math.abs(field.percentage)).filter((value): value is number => value != null);
-    return { key, fields, maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, status: rowStatus(fields, hasA, hasB) };
+    return { key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, status: rowStatus(fields, hasA, hasB) };
   });
   return { rows, duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: effectiveControlTotals, blocked: false };
 }

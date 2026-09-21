@@ -120,6 +120,14 @@ describe("comparación universal de nómina", () => {
     expect(result.rows.map((row) => [row.key, row.status])).toEqual([["A · 1", "SIN_CAMBIO"], ["A · 2", "CAMBIO"]]);
   });
 
+  it("conserva filas reales de origen en el resultado y al agrupar duplicados", () => {
+    const a1 = Object.assign(["A", "100"], { sourceRowNumber: 6 }) as PayrollInputRow;
+    const a2 = Object.assign(["A", "50"], { sourceRowNumber: 7 }) as PayrollInputRow;
+    const b = Object.assign(["A", "150"], { sourceRowNumber: 9 }) as PayrollInputRow;
+    const result = comparePayrollRows([a1, a2], [b], { ...singleField, duplicateHandling: "sum" });
+    expect(result.rows[0]).toMatchObject({ sourceRowsA: [6, 7], sourceRowsB: [9] });
+  });
+
   it("clasifica diferencias dentro de una tolerancia absoluta o porcentual", () => {
     const absolute = comparePayrollRows([["A", "100"]], [["A", "100.01"]], { ...singleField, tolerance: { kind: "absolute", value: 0.01 } });
     const percent = comparePayrollRows([["A", "100"]], [["A", "101"]], { ...singleField, tolerance: { kind: "percent", value: 1 } });

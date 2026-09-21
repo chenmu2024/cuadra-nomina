@@ -73,7 +73,7 @@ describe("perfiles y resúmenes de comparación", () => {
   const configuration = {
     sheetAName: "Nómina A", sheetBName: "Nómina B", headerRowA: 1, headerRowB: 1,
     keyMappings: [{ label: "Empleado", columnA: "Código", columnB: "Legajo" }],
-    fields: [{ label: "Neto", columnA: "Neto", columnB: "Líquido", decimals: 2, unit: "amount", blankPolicy: "review" }],
+    fields: [{ label: "Neto", columnA: "Neto", columnB: "Líquido", columnAIndex: 2, columnBIndex: 4, decimals: 2, unit: "amount", blankPolicy: "review" }],
     numericFormatA: "decimal-comma", numericFormatB: "decimal-dot", duplicateHandling: "block", tolerance: { kind: "exact" },
   };
 
@@ -87,11 +87,11 @@ describe("perfiles y resúmenes de comparación", () => {
   });
 
   it("acepta solo el resumen agregado de una revisión", () => {
-    const summary = readComparisonSummary({ totalRowsA: 2, totalRowsB: 2, completeKeysA: 2, completeKeysB: 2, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: { CAMBIO: 1, DENTRO_TOLERANCIA: 0, SOLO_ARCHIVO_A: 0, SOLO_ARCHIVO_B: 0, SIN_CAMBIO: 1, IMPORTE_INVALIDO: 0 }, controlTotals: [{ label: "Neto", unit: "amount", decimals: 2, totalA: 100, totalB: 120, difference: 20 }] });
-    expect(summary).toMatchObject({ totalRowsA: 2, counts: { CAMBIO: 1 }, controlTotals: [{ label: "Neto", difference: 20 }] });
+    const summary = readComparisonSummary({ totalRowsA: 2, totalRowsB: 2, completeKeysA: 2, completeKeysB: 2, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: { CAMBIO: 1, DENTRO_TOLERANCIA: 0, SOLO_ARCHIVO_A: 0, SOLO_ARCHIVO_B: 0, SIN_CAMBIO: 1, IMPORTE_INVALIDO: 0 }, controlTotals: [{ label: "Neto", unit: "amount", decimals: 2, totalA: 100, totalB: 120, difference: 20, validValuesA: 1, validValuesB: 2, isPartialA: true, isPartialB: false }] });
+    expect(summary).toMatchObject({ totalRowsA: 2, counts: { CAMBIO: 1 }, controlTotals: [{ label: "Neto", difference: 20, isPartialA: true }] });
   });
 
   it("rechaza unidades no admitidas en totales de control", () => {
-    expect(() => readComparisonSummary({ totalRowsA: 0, totalRowsB: 0, completeKeysA: 0, completeKeysB: 0, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, controlTotals: [{ label: "Neto", unit: "salary", decimals: 2, totalA: 0, totalB: 0, difference: 0 }] })).toThrow("no está permitida");
+    expect(() => readComparisonSummary({ totalRowsA: 0, totalRowsB: 0, completeKeysA: 0, completeKeysB: 0, incompleteKeysA: 0, incompleteKeysB: 0, duplicateKeysA: 0, duplicateKeysB: 0, invalidAmountsA: 0, invalidAmountsB: 0, counts: {}, controlTotals: [{ label: "Neto", unit: "salary", decimals: 2, totalA: 0, totalB: 0, difference: 0, validValuesA: 0, validValuesB: 0, isPartialA: false, isPartialB: false }] })).toThrow("no está permitida");
   });
 });

@@ -58,7 +58,8 @@ interface ComparisonSummary {
   periodA: string | null;
   periodB: string | null;
   createdAt: string;
-  summary: { counts: Record<string, number>; controlTotals: Array<{ label: string; totalA: number; totalB: number; difference: number; decimals: number }> };
+  summary: { totalRowsA: number; totalRowsB: number; incompleteKeysA: number; incompleteKeysB: number; invalidAmountsA: number; invalidAmountsB: number; counts: Record<string, number>; controlTotals: Array<{ label: string; totalA: number; totalB: number; difference: number; decimals: number; validValuesA?: number; validValuesB?: number; isPartialA?: boolean; isPartialB?: boolean }> };
+  configuration: { sheetAName: string; sheetBName: string; headerRowA: number; headerRowB: number; duplicateHandling: string; tolerance: { kind: string; value?: number } };
 }
 
 interface PageResult<T> {
@@ -121,6 +122,7 @@ export default function AccountApp() {
   const [runsHaveMore, setRunsHaveMore] = useState(false);
   const [remindersHaveMore, setRemindersHaveMore] = useState(false);
   const [comparisonSummariesHaveMore, setComparisonSummariesHaveMore] = useState(false);
+  const [comparisonSummaryCompanyCount, setComparisonSummaryCompanyCount] = useState(0);
   const [runSearchInput, setRunSearchInput] = useState("");
   const [runSearch, setRunSearch] = useState("");
   const [runCountry, setRunCountry] = useState<RunFilterCountry>("");
@@ -196,10 +198,11 @@ export default function AccountApp() {
   }, []);
 
   const refreshComparisonSummaries = useCallback(async (organizationId: string, requestedPage = 1, signal?: AbortSignal) => {
-    if (!organizationId) { setComparisonSummaries([]); setComparisonSummariesHaveMore(false); return; }
-    const data = await api<PageResult<ComparisonSummary> & { summaries: ComparisonSummary[] }>(`/api/v1/comparison-summaries?${new URLSearchParams({ organizationId, limit: "50", page: String(requestedPage) })}`, { signal });
+    if (!organizationId) { setComparisonSummaries([]); setComparisonSummariesHaveMore(false); setComparisonSummaryCompanyCount(0); return; }
+    const data = await api<PageResult<ComparisonSummary> & { summaries: ComparisonSummary[]; companyCount: number }>(`/api/v1/comparison-summaries?${new URLSearchParams({ organizationId, limit: "50", page: String(requestedPage) })}`, { signal });
     setComparisonSummaries(data.summaries);
     setComparisonSummariesHaveMore(data.hasMore);
+    setComparisonSummaryCompanyCount(data.companyCount);
   }, []);
 
   useEffect(() => {
@@ -711,10 +714,10 @@ export default function AccountApp() {
       </section>
 
       <section className="account-card">
-        <div className="account-card-head"><div><h3>Revisiones de nómina</h3><p>{bootstrap.usage?.comparisonSummaries || 0} resúmenes guardados · {bootstrap.usage?.comparisonProfiles || 0} perfiles</p></div><a className="button secondary small" href="/validar-nomina-excel/">Abrir comparador</a></div>
-        <p>Los resúmenes conservan conteos y totales por campo; no contienen archivos ni referencias de personas.</p>
+        <div className="account-card-head"><div><h3>Revisiones de nómina</h3><p>{comparisonSummaryCompanyCount} resúmenes en esta empresa · {bootstrap.usage?.comparisonSummaries || 0} de {bootstrap.limits?.comparisonSummaryLimit || 0} usados en tu cuenta</p></div><a className="button secondary small" href="/validar-nomina-excel/">Abrir comparador</a></div>
+        <p>Los resúmenes conservan conteos, configuración y totales por campo; no contienen archivos ni referencias de personas.</p>
         <div className="account-list">
-          {comparisonSummaries.map((summary) => <div className="account-list-row" key={summary.id}><div><strong>{summary.title}</strong><span>{summary.periodA || "Archivo A"} → {summary.periodB || "Archivo B"} · {summary.summary.counts.CAMBIO || 0} cambios · {displayDate(summary.createdAt)}</span></div><div className="account-list-actions"><button type="button" disabled={busy} onClick={() => deleteComparisonSummary(summary.id)}>Eliminar</button></div></div>)}
+          {comparisonSummaries.map((summary) => <div className="account-list-row" key={summary.id}><div><strong>{summary.title}</strong><span>{summary.periodA || "Archivo A"} → {summary.periodB || "Archivo B"} · {summary.summary.counts.CAMBIO || 0} cambios · {displayDate(summary.createdAt)}</span><details><summary>Ver detalle</summary><dl><div><dt>Registros A / B</dt><dd>{summary.summary.totalRowsA} / {summary.summary.totalRowsB}</dd></div><div><dt>Altas / bajas</dt><dd>{summary.summary.counts.SOLO_ARCHIVO_B || 0} / {summary.summary.counts.SOLO_ARCHIVO_A || 0}</dd></div><div><dt>Importes por revisar</dt><dd>{summary.summary.counts.IMPORTE_INVALIDO || 0}</dd></div><div><dt>Configuración</dt><dd>{summary.configuration.sheetAName} (fila {summary.configuration.headerRowA}) → {summary.configuration.sheetBName} (fila {summary.configuration.headerRowB})</dd></div></dl><div className="table-wrap"><table><thead><tr><th>Campo</th><th>Total A</th><th>Total B</th><th>Diferencia</th><th>Valores válidos A / B</th></tr></thead><tbody>{summary.summary.controlTotals.map((total) => <tr key={total.label}><td>{total.label}</td><td>{total.totalA}</td><td>{total.totalB}</td><td>{total.difference}</td><td>{total.validValuesA ?? "—"}{total.isPartialA ? " parcial" : ""} / {total.validValuesB ?? "—"}{total.isPartialB ? " parcial" : ""}</td></tr>)}</tbody></table></div></details></div><div className="account-list-actions"><button type="button" disabled={busy} onClick={() => deleteComparisonSummary(summary.id)}>Eliminar</button></div></div>)}
           {comparisonSummaries.length === 0 && <p>No hay resúmenes de comparación para esta empresa.</p>}
         </div>
         <div className="button-row">
