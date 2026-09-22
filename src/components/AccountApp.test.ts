@@ -13,4 +13,12 @@ describe("creación de empresas", () => {
     expect(handler).toContain("formElement.reset();");
     expect(handler).not.toContain("event.currentTarget.reset()");
   });
+
+  it("ignora abortos esperados al recargar datos de la cuenta", async () => {
+    const source = await readFile(new URL("./AccountApp.tsx", import.meta.url), "utf8");
+
+    expect(source).toContain("function isExpectedAbort(error: unknown): boolean");
+    expect(source).toContain('error.message.toLowerCase().includes("signal is aborted")');
+    expect(source.match(/if \(isExpectedAbort\(error\)\) return;/g)).toHaveLength(3);
+  });
 });

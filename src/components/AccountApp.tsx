@@ -81,6 +81,19 @@ interface PageResult<T> {
 type RunFilterCountry = CountryCode | "";
 type RunFilterTool = "" | "factor-imss" | "vacaciones";
 
+function isExpectedAbort(error: unknown): boolean {
+  return (
+    error instanceof DOMException &&
+    error.name === "AbortError"
+  ) || (
+    error instanceof Error &&
+    (
+      error.name === "AbortError" ||
+      error.message.toLowerCase().includes("signal is aborted")
+    )
+  );
+}
+
 interface FactorDraft {
   startDate: string;
   calculationDate: string;
@@ -349,7 +362,8 @@ export default function AccountApp() {
     if (!bootstrap?.session) return;
     const controller = new AbortController();
     refreshRuns(activeCompanyId, runPage, runFilters, controller.signal).catch((error) => {
-      if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
+      if (isExpectedAbort(error)) return;
+      setMessage(error instanceof Error ? error.message : "No se pudieron cargar los cálculos.");
     });
     return () => controller.abort();
   }, [activeCompanyId, bootstrap?.session, refreshRuns, runFilters, runPage]);
@@ -358,7 +372,8 @@ export default function AccountApp() {
     if (!bootstrap?.session) return;
     const controller = new AbortController();
     refreshReminders(activeCompanyId, reminderPage, controller.signal).catch((error) => {
-      if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
+      if (isExpectedAbort(error)) return;
+      setMessage(error instanceof Error ? error.message : "No se pudieron cargar los seguimientos.");
     });
     return () => controller.abort();
   }, [activeCompanyId, bootstrap?.session, refreshReminders, reminderPage]);
@@ -366,7 +381,10 @@ export default function AccountApp() {
   useEffect(() => {
     if (!bootstrap?.session) return;
     const controller = new AbortController();
-    refreshComparisonSummaries(activeCompanyId, comparisonSummaryPage, controller.signal).catch((error) => setMessage(error instanceof Error ? error.message : "No se pudieron cargar las revisiones."));
+    refreshComparisonSummaries(activeCompanyId, comparisonSummaryPage, controller.signal).catch((error) => {
+      if (isExpectedAbort(error)) return;
+      setMessage(error instanceof Error ? error.message : "No se pudieron cargar las revisiones.");
+    });
     return () => controller.abort();
   }, [activeCompanyId, bootstrap?.session, comparisonSummaryPage, refreshComparisonSummaries]);
 
