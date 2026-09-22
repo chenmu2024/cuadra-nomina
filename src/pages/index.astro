@@ -74,9 +74,13 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
           <article class="card country-card">
             <span class="country-code">{country.code.toLocaleUpperCase("es")}</span>
             <h3>{country.name}</h3>
-            <p>{country.code === "mx" ? "Vacaciones y Factor de Integración IMSS." : "Vacaciones por antigüedad."}</p>
-            <a class="card-link" href={country.vacationToolPath}>Calcular vacaciones en {country.name} →</a>
-            {country.code === "mx" && <a class="card-link" href="/mx/factor-de-integracion-imss/">Calcular Factor IMSS →</a>}
+            <p>{country.code === "mx" ? "Días de vacaciones por año y Factor de Integración IMSS." : "Vacaciones por antigüedad."}</p>
+            <a class="card-link" href={country.vacationToolPath}>
+              {country.code === "mx"
+                ? "Días de vacaciones por año en México →"
+                : `Calcular vacaciones en ${country.name} →`}
+            </a>
+            {country.code === "mx" && <a class="card-link" href="/mx/factor-de-integracion-imss/">Factor de Integración IMSS →</a>}
           </article>
         ))}
       </div>

@@ -182,6 +182,21 @@ if (!home.includes('"areaServed":["México","España","Colombia","Argentina","Pe
 for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
   if (!home.includes(price)) throw new Error(`La portada no muestra ${price}.`);
 }
+for (const expected of [
+  "<title>CuadraNómina | Compara nóminas en Excel y revisa por país</title>",
+  "Encuentra diferencias <span>sin mezclar países</span>",
+  "Días de vacaciones por año y Factor de Integración IMSS.",
+  'href="/mx/dias-de-vacaciones-mexico/">Días de vacaciones por año en México →</a>',
+  'href="/mx/factor-de-integracion-imss/">Factor de Integración IMSS →</a>',
+]) {
+  if (!home.includes(expected)) {
+    throw new Error(`La portada no contiene el contenido esperado: ${expected}`);
+  }
+}
+for (const country of ["España", "Colombia", "Argentina", "Perú", "Chile"]) {
+  const expected = `Calcular vacaciones en ${country} →`;
+  if (!home.includes(expected)) throw new Error(`La tarjeta de ${country} cambió de forma inesperada.`);
+}
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
 for (const [relative, html] of [["validar-nomina-excel", toolPage], ["factor-de-integracion-imss", mexicoTool], ["vacaciones-mexico", await readFile(path.join(root, "dist", "mx", "dias-de-vacaciones-mexico", "index.html"), "utf8")]]) {
   if (!html.includes('"@type":"WebApplication"')) throw new Error(`${relative} no declara WebApplication.`);
