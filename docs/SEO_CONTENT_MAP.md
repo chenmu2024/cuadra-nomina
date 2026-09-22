@@ -1,6 +1,6 @@
 # Mapa de contenido SEO
 
-Fecha de revisión: 2026-09-14
+Fecha de revisión: 2026-09-22
 
 La fuente de los términos, volúmenes, KD y CPC es el apéndice A de `MASTER_SPEC.md`. Antes de usar esos valores como serie histórica todavía se debe registrar la base regional de SEMrush, el dispositivo, la fecha de exportación y la moneda del CPC. Los volúmenes de sinónimos no se suman.
 
@@ -15,6 +15,15 @@ La fuente de los términos, volúmenes, KD y CPC es el apéndice A de `MASTER_SP
 | Aprender método México | `/mx/como-calcular-factor-de-integracion` | cómo calcular, cómo se calcula, qué es | Guía |
 | Diagnosticar diferencias México | `/mx/errores-factor-integracion-imss` | errores de antigüedad, prestaciones, redondeo | Lista práctica P1 |
 | Revisar aniversarios México | `/mx/sbc-modificacion-aniversario` | cambio de prestación, nuevo factor, SBC | Flujo profesional P1 |
+
+La antigua ruta `/mx/calculadora-vacaciones/` se consolida mediante redirección 301 en `/mx/dias-de-vacaciones-mexico/`. México conserva así una sola URL indexable para la intención de calcular y consultar días de vacaciones; los demás países mantienen su propia calculadora bajo `/{país}/calculadora-vacaciones/`.
+
+## Criterios SEO y recuperación generativa
+
+- No se declara `SoftwareApplication` ni `WebApplication` mientras no existan reseñas auténticas que permitan cumplir los requisitos de Google; nunca se publican valoraciones ficticias.
+- Las calculadoras ofrecen una respuesta directa, el ámbito territorial, la versión de regla, límites y fuentes oficiales en HTML estático rastreable.
+- La portada concentra la identidad `Organization` y `WebSite`; las páginas internas la referencian sin duplicar la entidad completa.
+- No se crea contenido especial para un bot ni archivos con promesas de posicionamiento. La misma información clara, verificable y útil sirve a personas, buscadores y sistemas generativos.
 
 ## Decisiones para evitar canibalización
 

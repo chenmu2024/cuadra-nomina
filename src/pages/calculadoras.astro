@@ -1,22 +1,29 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { COUNTRIES } from "../data/countries";
-import { makeBreadcrumbSchema } from "../lib/seo";
+import { makeBreadcrumbSchema, makeItemListSchema } from "../lib/seo";
 
 const title = "Calculadoras laborales por país | CuadraNómina";
 const description = "Accede a las calculadoras laborales de CuadraNómina para México, España, Colombia, Argentina, Perú y Chile.";
-const schema = makeBreadcrumbSchema([
-  { name: "Inicio", path: "/" },
-  { name: "Calculadoras", path: "/calculadoras/" },
-]);
+const schema = [
+  makeBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Calculadoras", path: "/calculadoras/" },
+  ]),
+  makeItemListSchema([
+    ...COUNTRIES.map((country) => ({ name: `Calculadora de vacaciones en ${country.name}`, path: country.vacationToolPath })),
+    { name: "Calculadora de Factor de Integración IMSS", path: "/mx/factor-de-integracion-imss/" },
+  ], "Calculadoras laborales de CuadraNómina"),
+];
 ---
-<BaseLayout {title} {description} canonicalPath="/calculadoras/" {schema}>
+<BaseLayout {title} {description} canonicalPath="/calculadoras/" modifiedTime="2026-09-22" {schema}>
   <header class="page-head">
     <div class="container narrow">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Calculadoras</span></nav>
       <p class="eyebrow">Herramientas por país</p>
       <h1>Calculadoras laborales</h1>
       <p class="lede">Elige el país antes de calcular. Cada herramienta aplica solo la regla y las fuentes del ámbito indicado.</p>
+      <span class="updated">Seis países · reglas independientes · fuentes oficiales enlazadas</span>
     </div>
   </header>
 

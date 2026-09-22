@@ -5,6 +5,8 @@
 /como-calcular-factor-de-integracion /mx/como-calcular-factor-de-integracion/ 301
 /errores-factor-integracion-imss /mx/errores-factor-integracion-imss/ 301
 /sbc-modificacion-aniversario /mx/sbc-modificacion-aniversario/ 301
+/mx/calculadora-vacaciones /mx/dias-de-vacaciones-mexico/ 301
+/mx/calculadora-vacaciones/* /mx/dias-de-vacaciones-mexico/ 301
 /factor-de-integracion-imss/* /mx/factor-de-integracion-imss/:splat 301
 /dias-de-vacaciones-mexico/* /mx/dias-de-vacaciones-mexico/:splat 301
 /tabla-factor-de-integracion/* /mx/tabla-factor-de-integracion/:splat 301

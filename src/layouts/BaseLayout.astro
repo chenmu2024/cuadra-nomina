@@ -19,20 +19,43 @@ const canonical = new URL(normalizedCanonicalPath, Astro.site);
 const socialImage = new URL("/og-default.png", Astro.site);
 const isHome = canonical.pathname === "/";
 const baseSchema = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "CuadraNómina",
-    url: new URL("/", Astro.site),
-    description: "Herramientas locales para comparar archivos de nómina y recursos laborales organizados por país.",
-  },
   ...(isHome ? [{
     "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": new URL("/#organization", Astro.site),
+    name: "CuadraNómina",
+    alternateName: "CuadraNomina",
+    url: new URL("/", Astro.site),
+    logo: new URL("/apple-touch-icon.png", Astro.site),
+    email: releaseConfig.legal.supportEmail,
+    description: "Herramientas locales para comparar archivos de nómina y recursos laborales organizados por país.",
+    contactPoint: [{
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: releaseConfig.legal.supportEmail,
+      availableLanguage: "Spanish",
+    }],
+  }, {
+    "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": new URL("/#website", Astro.site),
     name: releaseConfig.site.name,
+    alternateName: "CuadraNomina",
     url: new URL("/", Astro.site),
     inLanguage: "es",
   }] : []),
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": new URL(`${normalizedCanonicalPath}#webpage`, Astro.site),
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: htmlLang,
+    isPartOf: { "@id": new URL("/#website", Astro.site) },
+    publisher: { "@id": new URL("/#organization", Astro.site) },
+    ...(modifiedTime ? { dateModified: modifiedTime } : {}),
+  },
 ];
 const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [schema])] : baseSchema;
 ---
@@ -62,6 +85,8 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
     <meta property="og:image:alt" content="CuadraNómina: herramientas para revisar nóminas en español" />
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schemas)} />
   </head>

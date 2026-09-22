@@ -14,14 +14,14 @@ const schema = makeBreadcrumbSchema([
   { name: "Factor de Integración IMSS", path: "/mx/factor-de-integracion-imss/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-14" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-22" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Factor de Integración IMSS</span></nav>
       <p class="eyebrow">Calculadora + revisión por lote</p>
       <h1>Calculadora y validador de Factor de Integración IMSS</h1>
       <p class="lede">El factor de integración IMSS 2026 incorpora al salario diario ciertas prestaciones fijas para estimar el componente fijo del SBC. Calcula un caso y revisa la operación antes de presentar movimientos.</p>
-      <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el 14 sep 2026</span>
+      <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el 22 sep 2026</span>
     </div>
   </header>
 
@@ -87,10 +87,10 @@ const schema = makeBreadcrumbSchema([
 
   <section class="section compact">
     <div class="container band">
-      <p class="eyebrow">Beta para despachos</p>
-      <h2>Prepara una prueba con datos anónimos</h2>
-      <p>La solicitud de acceso se habilitará cuando estén definidos el responsable de datos, el aviso de privacidad y un canal con protección contra abuso. Mientras tanto, puedes probar toda la revisión local sin registro.</p>
-      <div class="button-row"><a class="button" href="/mx/plantilla-factor-integracion-imss-excel/">Obtener plantilla →</a></div>
+      <p class="eyebrow">Flujo para despachos</p>
+      <h2>Prueba la revisión con datos anónimos</h2>
+      <p>Descarga la plantilla, revisa el lote localmente y crea una cuenta solo si necesitas conservar resúmenes, perfiles de comparación o historial. Los archivos originales no se guardan en la cuenta.</p>
+      <div class="button-row"><a class="button" href="/mx/plantilla-factor-integracion-imss-excel/">Obtener plantilla →</a><a class="button secondary" href="/precios/">Comparar planes →</a></div>
     </div>
   </section>
 </BaseLayout>

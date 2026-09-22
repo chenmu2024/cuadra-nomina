@@ -65,7 +65,7 @@ Estas comprobaciones requieren observación humana o coordinación externa. Son 
 - [x] Enviar `https://cuadranomina.com/sitemap-index.xml` (confirmado por la persona operadora); observar la aceptación y cobertura sigue pendiente.
 - [ ] Inspeccionar las cinco páginas objetivo y confirmar el HTML renderizado.
 - [ ] Validar datos estructurados y Core Web Vitals.
-- [ ] No volver a declarar `SoftwareApplication` hasta disponer de una oferta real y reseñas auténticas que cumplan los requisitos de Google.
+- [ ] No declarar `SoftwareApplication` o `WebApplication` hasta disponer de una oferta visible y reseñas auténticas que cumplan los requisitos de Google.
 - [ ] Registrar consultas reales y conversiones sin salarios, fechas, referencias ni nombres de archivo.
 
 ## Analítica y rendimiento

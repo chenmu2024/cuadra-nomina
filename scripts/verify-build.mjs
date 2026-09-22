@@ -60,15 +60,25 @@ const countryPages = [
   ["mx", "México"], ["es", "España"], ["co", "Colombia"],
   ["ar", "Argentina"], ["pe", "Perú"], ["cl", "Chile"],
 ];
+const vacationPaths = {
+  mx: "/mx/dias-de-vacaciones-mexico/",
+  es: "/es/calculadora-vacaciones/",
+  co: "/co/calculadora-vacaciones/",
+  ar: "/ar/calculadora-vacaciones/",
+  pe: "/pe/calculadora-vacaciones/",
+  cl: "/cl/calculadora-vacaciones/",
+};
 const pages = [
   ["index.html", "Encuentra diferencias", `${siteUrl}/`],
   ["validar-nomina-excel/index.html", "Compara dos nóminas", `${siteUrl}/validar-nomina-excel/`],
-  ...countryPages.flatMap(([code, name]) => [
-    [`${code}/index.html`, `Nómina en ${name}`, `${siteUrl}/${code}/`],
-    [`${code}/calculadora-vacaciones/index.html`, `Calculadora de vacaciones en ${name}`, `${siteUrl}/${code}/calculadora-vacaciones/`],
+  ["calculadoras/index.html", "Calculadoras laborales", `${siteUrl}/calculadoras/`],
+  ["precios/index.html", "Elige el nivel", `${siteUrl}/precios/`],
+  ...countryPages.map(([code, name]) => [`${code}/index.html`, `Nómina en ${name}`, `${siteUrl}/${code}/`]),
+  ...countryPages.filter(([code]) => code !== "mx").map(([code, name]) => [
+    `${code}/calculadora-vacaciones/index.html`, `Calculadora de vacaciones en ${name}`, `${siteUrl}${vacationPaths[code]}`,
   ]),
   ["mx/factor-de-integracion-imss/index.html", "Calculadora y validador", `${siteUrl}/mx/factor-de-integracion-imss/`],
-  ["mx/dias-de-vacaciones-mexico/index.html", "Calculadora de días de vacaciones", `${siteUrl}/mx/dias-de-vacaciones-mexico/`],
+  ["mx/dias-de-vacaciones-mexico/index.html", "Calculadora de vacaciones en México", `${siteUrl}/mx/dias-de-vacaciones-mexico/`],
   ["mx/tabla-factor-de-integracion/index.html", "Tabla de referencia", `${siteUrl}/mx/tabla-factor-de-integracion/`],
   ["mx/plantilla-factor-integracion-imss-excel/index.html", "Plantilla Excel", `${siteUrl}/mx/plantilla-factor-integracion-imss-excel/`],
   ["mx/como-calcular-factor-de-integracion/index.html", "Guía paso a paso", `${siteUrl}/mx/como-calcular-factor-de-integracion/`],
@@ -95,8 +105,10 @@ for (const [relative, expectedText, canonical] of pages) {
   if (html.includes('content="noindex')) throw new Error(`${relative} quedó marcado como noindex.`);
   if (!html.includes(`content="${siteUrl}/og-default.png"`)) throw new Error(`${relative} no contiene la imagen social.`);
   if (relative !== "index.html" && !html.includes('"@type":"BreadcrumbList"')) throw new Error(`${relative} no contiene BreadcrumbList.`);
+  if (!html.includes('"@type":"WebPage"')) throw new Error(`${relative} no contiene WebPage.`);
   if (relative === "index.html" && !html.includes('"@type":"WebSite"')) throw new Error("La portada no contiene WebSite.");
   if (relative !== "index.html" && html.includes('"@type":"WebSite"')) throw new Error(`${relative} repite WebSite.`);
+  if (relative !== "index.html" && html.includes('"@type":"Organization"')) throw new Error(`${relative} repite Organization fuera de la portada.`);
 }
 
 for (const relative of ["index.html", ...countryPages.map(([code]) => `${code}/index.html`)]) {
@@ -126,14 +138,16 @@ const robots = await readFile(path.join(root, "dist", "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap-index.xml`)) throw new Error("robots.txt no apunta al sitemap canónico.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
-const requiredPaths = ["/validar-nomina-excel/", ...countryPages.flatMap(([code]) => [`/${code}/`, `/${code}/calculadora-vacaciones/`]), "/mx/factor-de-integracion-imss/", "/mx/dias-de-vacaciones-mexico/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
+const requiredPaths = ["/validar-nomina-excel/", "/calculadoras/", "/precios/", "/metodologia-editorial/", ...countryPages.map(([code]) => `/${code}/`), ...Object.values(vacationPaths), "/mx/factor-de-integracion-imss/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
 for (const required of requiredPaths) if (!sitemap.includes(required)) throw new Error(`El sitemap no incluye ${required}.`);
+if (sitemap.includes(`<loc>${siteUrl}/mx/calculadora-vacaciones/</loc>`)) throw new Error("El sitemap conserva la URL duplicada de vacaciones en México.");
 for (const oldPath of ["/factor-de-integracion-imss/", "/dias-de-vacaciones-mexico/", "/tabla-factor-de-integracion/", "/plantilla-factor-integracion-imss-excel/", "/como-calcular-factor-de-integracion/"]) {
   if (sitemap.includes(`<loc>${siteUrl}${oldPath}</loc>`)) throw new Error(`El sitemap conserva la URL antigua ${oldPath}.`);
 }
 
 const redirects = await readFile(path.join(root, "dist", "_redirects"), "utf8");
 if (!redirects.includes("/factor-de-integracion-imss /mx/factor-de-integracion-imss/ 301")) throw new Error("Falta el redirect principal de México.");
+if (!redirects.includes("/mx/calculadora-vacaciones /mx/dias-de-vacaciones-mexico/ 301")) throw new Error("Falta consolidar la calculadora duplicada de vacaciones en México.");
 
 const toolPage = await readFile(path.join(root, "dist", "validar-nomina-excel", "index.html"), "utf8");
 if (!toolPage.includes("los archivos no salen de tu navegador")) throw new Error("El comparador no muestra su garantía de procesamiento local.");
@@ -142,6 +156,10 @@ for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
   if (!home.includes(price)) throw new Error(`La portada no muestra ${price}.`);
 }
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
-if (mexicoTool.includes('"@type":"SoftwareApplication"')) throw new Error("La calculadora no debe declarar SoftwareApplication sin ofertas reales.");
+for (const [relative, html] of [["validar-nomina-excel", toolPage], ["factor-de-integracion-imss", mexicoTool]]) {
+  if (html.includes('"@type":"SoftwareApplication"') || html.includes('"@type":"WebApplication"')) {
+    throw new Error(`${relative} no debe declarar una aplicación sin reseñas auténticas.`);
+  }
+}
 
 console.log("Build verificado: marca, países, herramienta local, canonicals, sin hreflang cruzado inapropiado, redirects, sitemap, noindex y activos presentes.");

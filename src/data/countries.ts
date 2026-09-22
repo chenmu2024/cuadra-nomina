@@ -29,7 +29,7 @@ export const COUNTRIES: CountryGuide[] = [
       "Separa salario fijo, variable o mixto antes de interpretar el SBC.",
     ],
     terms: ["CFDI de nómina", "IMSS", "salario base de cotización", "factor de integración"],
-    vacationToolPath: "/mx/calculadora-vacaciones/",
+    vacationToolPath: "/mx/dias-de-vacaciones-mexico/",
     sources: [
       { title: "SAT: recibo de nómina", url: "https://wwwmat.sat.gob.mx/consultas/97722/comprobante-de-nomina" },
       { title: "IMSS: salario base de cotización", url: "https://www.imss.gob.mx/pensiones/preguntas-frecuentes/salario-pensionable" },

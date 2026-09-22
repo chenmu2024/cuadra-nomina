@@ -8,6 +8,14 @@ const countryRules = await readFile(path.join(root, "src", "lib", "country-rules
 const countryData = await readFile(path.join(root, "src", "data", "countries.ts"), "utf8");
 const failures = [];
 const countries = ["mx", "es", "co", "ar", "pe", "cl"];
+const vacationToolPaths = {
+  mx: "/mx/dias-de-vacaciones-mexico/",
+  es: "/es/calculadora-vacaciones/",
+  co: "/co/calculadora-vacaciones/",
+  ar: "/ar/calculadora-vacaciones/",
+  pe: "/pe/calculadora-vacaciones/",
+  cl: "/cl/calculadora-vacaciones/",
+};
 const commercial = process.argv.includes("--commercial");
 
 const fail = (message) => failures.push(message);
@@ -36,7 +44,7 @@ for (const country of countries) {
   if (typeof review.ruleSetId !== "string" || !review.ruleSetId || /DRAFT/i.test(review.ruleSetId)) fail(`País ${country}: ruleSetId ausente o en borrador.`);
   if (!countryRules.includes(`code: "${country}"`)) fail(`País ${country}: no existe un Rule Pack independiente.`);
   if (!countryData.includes(`code: "${country}"`)) fail(`País ${country}: falta la página de zona.`);
-  if (!countryData.includes(`/${country}/calculadora-vacaciones/`)) fail(`País ${country}: falta enlazar su herramienta ejecutable.`);
+  if (!countryData.includes(vacationToolPaths[country])) fail(`País ${country}: falta enlazar su herramienta ejecutable.`);
 }
 if (config.pricing?.currency !== "USD" || config.pricing?.interval !== "month" || config.pricing?.plans?.gratis !== 0 || config.pricing?.plans?.profesional !== 15 || config.pricing?.plans?.despacho !== 29) fail("Mantén los precios: Gratis 0, Profesional 15 y Despacho 29 USD al mes.");
 requireText(config.legal?.responsibleName, "Completa la identidad del responsable.");

@@ -18,7 +18,7 @@ const responsible = releaseConfig.legal.responsibleName || "Identidad del respon
   <dl>
     <div><dt>Responsable editorial</dt><dd>{responsible}</dd></div>
     <div><dt>Revisión de reglas</dt><dd>{review.internalReviewed ? "Revisión interna asistida por IA" : "Pendiente"}</dd></div>
-    <div><dt>Última revisión documental</dt><dd>17 de septiembre de 2026</dd></div>
+    <div><dt>Última revisión documental</dt><dd>{RULE_SET.reviewedAt}</dd></div>
     <div><dt>Versión de regla</dt><dd><code>{RULE_SET.id}</code></dd></div>
   </dl>
   <details>

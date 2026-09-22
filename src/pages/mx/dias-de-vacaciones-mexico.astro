@@ -1,13 +1,15 @@
 ---
 import EditorialMeta from "../../components/EditorialMeta.astro";
-import VacationCalculator from "../../components/VacationCalculator.astro";
+import CountryVacationCalculator from "../../components/CountryVacationCalculator.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCountryRulePack } from "../../lib/country-rules";
 import { getStatutoryVacationDays, RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 const title = "Días de vacaciones por año en México 2026 | CuadraNómina";
 const description = "Consulta cuántos días de vacaciones corresponden por año trabajado en México. Calculadora por fechas, tabla 2026 y prima vacacional explicada.";
 const rows = RULE_SET.vacationBands;
+const pack = getCountryRulePack("mx");
 const quickAnswers = [
   { year: 1, question: "¿Cuántos días de vacaciones por 1 año?", answerIntro: "Si te preguntas cuántos días de vacaciones me tocan por 1 año, la referencia es" },
   { year: 2, question: "¿Cuántos días de vacaciones tocan por 2 años?", answerIntro: "La referencia para cuántos días de vacaciones por 2 años es" },
@@ -23,21 +25,21 @@ const schema = makeBreadcrumbSchema([
   { name: "Días de vacaciones en México", path: "/mx/dias-de-vacaciones-mexico/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/dias-de-vacaciones-mexico/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-14" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/dias-de-vacaciones-mexico/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-22" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Días de vacaciones en México</span></nav>
       <p class="eyebrow">Consulta por antigüedad</p>
       <h1>Días de vacaciones por año en México</h1>
       <p class="lede">Al cumplir el primer año de servicio, la referencia mínima es de 12 días laborables. Aumenta dos días por año hasta llegar a 20 y, desde el sexto año, dos días por cada cinco años de servicio.</p>
-      <span class="updated">Tabla 2026 · actualizada el 14 sep 2026</span>
+      <span class="updated">Tabla 2026 · actualizada el 22 sep 2026</span>
     </div>
   </header>
 
   <section class="section compact">
     <div class="container">
       <div class="notice draft"><p><strong>Referencia informativa.</strong> Confirma contrato, antigüedad reconocida y situaciones especiales. Esta calculadora no determina vacaciones proporcionales ni saldos.</p></div>
-      <VacationCalculator />
+      <CountryVacationCalculator countryCode={pack.code} countryName={pack.name} vacationUnit={pack.vacationUnit} minimumDescription={pack.minimumDescription} limitations={pack.limitations} />
     </div>
   </section>
 
