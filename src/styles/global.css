@@ -112,6 +112,7 @@ p { margin: .8rem 0 0; }
 .field label { font-size: .82rem; font-weight: 780; }
 .field small { color: var(--ink-soft); font-size: .75rem; }
 .field input, .field select { width: 100%; min-height: 2.9rem; padding: .65rem .78rem; border: 1px solid #bdc8c1; border-radius: 10px; background: white; color: var(--ink); }
+.field input[type="checkbox"], .field input[type="radio"] { width: auto; min-height: auto; padding: 0; }
 .field input:focus, .field select:focus { border-color: var(--brand); outline: 3px solid rgba(13, 107, 93, .12); }
 .result-panel { min-height: 100%; background: var(--ink); color: white; }
 .result-panel p, .result-panel small { color: #cbd8d5; }

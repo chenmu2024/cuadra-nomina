@@ -28,7 +28,7 @@ const schema = makeBreadcrumbSchema([
   { name: "Días de vacaciones en México", path: "/mx/dias-de-vacaciones-mexico/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/dias-de-vacaciones-mexico/" htmlLang="es-MX" ogLocale="es_MX" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/dias-de-vacaciones-mexico/" htmlLang="es-MX" ogLocale="es_MX" schemaType="webapp" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Días de vacaciones en México</span></nav>
@@ -36,6 +36,7 @@ const schema = makeBreadcrumbSchema([
       <h1>Días de vacaciones por año en México</h1>
       <p class="lede">Al cumplir el primer año de servicio, la referencia mínima es de 12 días laborables. Aumenta dos días por año hasta llegar a 20 y, desde el sexto año, dos días por cada cinco años de servicio.</p>
       <span class="updated">Tabla 2026 · actualizada el {contentDate}</span>
+      <div class="notice info"><p><strong>Respuesta rápida.</strong> En México corresponden 12 días laborables al completar el primer año, 14 al segundo, 16 al tercero, 18 al cuarto y 20 al quinto; después aumentan dos días por cada cinco años. Ámbito: mínimo anual por antigüedad. Regla: {RULE_SET.id}. Fuente primaria: Ley Federal del Trabajo, artículos 76 y 80.</p></div>
     </div>
   </header>
 

@@ -10,11 +10,12 @@ interface Props {
   noindex?: boolean;
   modifiedTime?: string;
   schema?: Record<string, unknown> | Array<Record<string, unknown>>;
+  schemaType?: "article" | "webapp";
   htmlLang?: string;
   ogLocale?: string;
 }
 
-const { title, description, canonicalPath = Astro.url.pathname, noindex = false, modifiedTime: modifiedTimeOverride, schema, htmlLang = "es", ogLocale = "es_ES" } = Astro.props;
+const { title, description, canonicalPath = Astro.url.pathname, noindex = false, modifiedTime: modifiedTimeOverride, schema, schemaType, htmlLang = "es", ogLocale = "es_ES" } = Astro.props;
 const normalizedCanonicalPath = canonicalPath === "/" ? "/" : `${canonicalPath.replace(/\/+$/, "")}/`;
 const modifiedTime = modifiedTimeOverride ?? (contentMetadata as Record<string, { contentUpdatedAt: string }>)[normalizedCanonicalPath]?.contentUpdatedAt;
 const canonical = new URL(normalizedCanonicalPath, Astro.site);
@@ -26,7 +27,6 @@ const baseSchema = [
     "@type": "Organization",
     "@id": new URL("/#organization", Astro.site),
     name: "CuadraNómina",
-    alternateName: "CuadraNomina",
     url: new URL("/", Astro.site),
     logo: new URL("/apple-touch-icon.png", Astro.site),
     email: releaseConfig.legal.supportEmail,
@@ -43,7 +43,6 @@ const baseSchema = [
     "@type": "WebSite",
     "@id": new URL("/#website", Astro.site),
     name: releaseConfig.site.name,
-    alternateName: "CuadraNomina",
     url: new URL("/", Astro.site),
     inLanguage: "es",
   }] : []),
@@ -61,6 +60,38 @@ const baseSchema = [
   },
 ];
 const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [schema])] : baseSchema;
+if (schemaType === "article") {
+  schemas.push({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": new URL(`${normalizedCanonicalPath}#article`, Astro.site),
+    headline: title,
+    description,
+    url: canonical,
+    inLanguage: htmlLang,
+    mainEntityOfPage: { "@id": new URL(`${normalizedCanonicalPath}#webpage`, Astro.site) },
+    author: { "@id": new URL("/#organization", Astro.site) },
+    publisher: { "@id": new URL("/#organization", Astro.site) },
+    ...(modifiedTime ? { dateModified: modifiedTime } : {}),
+  });
+}
+if (schemaType === "webapp") {
+  schemas.push({
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": new URL(`${normalizedCanonicalPath}#application`, Astro.site),
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: htmlLang,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Cualquier sistema con un navegador web moderno",
+    browserRequirements: "JavaScript y un navegador web moderno",
+    isAccessibleForFree: true,
+    publisher: { "@id": new URL("/#organization", Astro.site) },
+    ...(modifiedTime ? { dateModified: modifiedTime } : {}),
+  });
+}
 ---
 <!doctype html>
 <html lang={htmlLang}>

@@ -64,6 +64,7 @@ const schema = makeBreadcrumbSchema([
 
       <h2>Fuentes y versión de las reglas</h2>
       <p>La versión numérica de México es <code>{RULE_SET.id}</code>, con estado <strong>{RULE_SET.status === "approved" ? "aprobado" : "preliminar"}</strong>. España, Colombia, Argentina, Perú y Chile mantienen Rule Packs independientes; sus páginas enlazan sus propias fuentes oficiales.</p>
+      <p>La regla mexicana también está disponible como <a href="/rules/mx/current.json">documento JSON actual</a> y <a href="/rules/mx/versions.json">registro de versiones publicadas</a>. Ambos se generan desde la misma configuración que usa la calculadora.</p>
       <ul class="source-list">
         {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
       </ul>

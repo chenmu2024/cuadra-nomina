@@ -23,6 +23,9 @@ export const RULE_SET = {
   yearDaysDenominator: "365",
   defaultAguinaldoDays: "15",
   defaultVacationPremiumPct: "25",
+  factorDisplayDecimals: 4,
+  sbcDisplayDecimals: 2,
+  roundingMode: "ROUND_HALF_UP",
   vacationBands,
   sources: [
     {

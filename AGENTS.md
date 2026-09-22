@@ -1,14 +1,14 @@
-# CuadraNomina project rules
+# CuadraNómina project rules
 
 ## Brand and canonical domain
 
-- The only public brand spelling is `CuadraNomina` (no space and no accent).
+- The only public brand spelling is `CuadraNómina` (no space, with the accent).
 - The canonical production domain is `https://cuadranomina.com/`.
-- Do not publish `Cuadra Nómina`, `CuadraNómina`, `LaboraFacil` or any other legacy spelling in website-authored content.
+- Do not publish `Cuadra Nómina`, `CuadraNomina`, `Cuadranomina`, `LaboraFacil` or any other legacy spelling in website-authored content. Technical identifiers such as the domain, repository, Worker, database, IDs, slugs and environment variables remain unaccented.
 
 ## Product audience
 
-- CuadraNomina is for Spanish-speaking users globally. It is not a Mexico-only website.
+- CuadraNómina is for Spanish-speaking users globally. It is not a Mexico-only website.
 - Use neutral, internationally understandable Spanish on the home page, shared navigation, account area, generic tools and other country-independent pages.
 - Keep country-specific payroll terminology, laws, formulas, sources and professional-review claims inside the matching `/{country}/` section.
 - Mexico is one country section (`/mx/`) alongside Spain, Colombia, Argentina, Peru and Chile. Never reuse Mexican IMSS, SBC, LFT or CFDI rules as global defaults.

@@ -38,6 +38,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname.replace(/\/$/, "");
+        if (pathname.endsWith(".json")) return false;
         if (["/404", "/privacidad", "/terminos", "/cuenta"].includes(pathname)) return false;
         if (pathname === "/metodologia-editorial") return globalEditorialReady;
         if (["/mx/errores-factor-integracion-imss", "/mx/sbc-modificacion-aniversario"].includes(pathname)) return mexicoTrustReady;

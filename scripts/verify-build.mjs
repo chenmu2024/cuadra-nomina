@@ -97,6 +97,7 @@ for (const [relative, expectedText, canonical] of pages) {
   const html = await readFile(path.join(root, "dist", relative), "utf8");
   const pageTitle = html.match(/<title>(.*?)<\/title>/)?.[1];
   if (!pageTitle) throw new Error(`${relative} no contiene title.`);
+  if (html.includes("CuadraNomina") || html.includes("Cuadra Nómina") || html.includes("Cuadranomina")) throw new Error(`${relative} conserva una variante pública antigua de la marca.`);
   if (titles.has(pageTitle)) throw new Error(`${relative} repite el title de otra página.`);
   titles.add(pageTitle);
   if ((html.match(/<h1(?:\s|>)/g) ?? []).length !== 1) throw new Error(`${relative} debe contener un solo H1.`);
@@ -131,14 +132,30 @@ for (const section of ["Incumplimientos y medidas", "Cancelación y reembolsos"]
 
 for (const relative of [
   "dist/robots.txt", "dist/sitemap-index.xml", "dist/404.html", "dist/og-default.png", "dist/apple-touch-icon.png", "dist/_redirects",
+  "dist/rules/mx/current.json", "dist/rules/mx/versions.json", `dist/${"48fc803035b248c698cc734d09501de6"}.txt`,
   "dist/downloads/plantilla-factor-integracion.xlsx", "dist/downloads/ejemplo-factor-integracion.xlsx", "dist/downloads/ejemplo-factor-integracion.csv",
   "dist/downloads/tabla-factor-integracion.csv", "dist/downloads/checklist-revision-factor-imss.csv",
 ]) await access(path.join(root, relative));
 
 const robots = await readFile(path.join(root, "dist", "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap-index.xml`)) throw new Error("robots.txt no apunta al sitemap canónico.");
+for (const crawler of ["Googlebot", "Bingbot", "OAI-SearchBot"]) {
+  if (!robots.includes(`User-agent: ${crawler}\nAllow: /`)) throw new Error(`robots.txt no permite explícitamente ${crawler}.`);
+}
+if (!robots.includes("User-agent: GPTBot\nDisallow: /")) throw new Error("robots.txt no separa el rastreador de entrenamiento GPTBot.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
+if (sitemap.includes("/rules/mx/current.json") || sitemap.includes("/rules/mx/versions.json")) throw new Error("El sitemap XML no debe mezclar endpoints JSON con páginas indexables.");
+const sitemapEntries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)];
+for (const [, loc, lastmod] of sitemapEntries) {
+  const pathname = new URL(loc).pathname;
+  const metadata = (await import("../src/config/content-metadata.json", { with: { type: "json" } })).default[pathname];
+  if (!metadata) throw new Error(`El sitemap incluye ${pathname} sin metadata editorial.`);
+  if (lastmod !== `${metadata.contentUpdatedAt}T00:00:00.000Z`) throw new Error(`El lastmod de ${pathname} no coincide con su fecha editorial.`);
+  const relativeHtml = pathname === "/" ? "index.html" : `${pathname.replace(/^\//, "")}index.html`;
+  const html = await readFile(path.join(root, "dist", relativeHtml), "utf8");
+  if (!html.includes(`<link rel="canonical" href="${loc}">`)) throw new Error(`${pathname} no tiene canonical autoconsistente.`);
+}
 const requiredPaths = ["/validar-nomina-excel/", "/calculadoras/", "/acerca-de/", "/precios/", "/metodologia-editorial/", ...countryPages.map(([code]) => `/${code}/`), ...Object.values(vacationPaths), "/mx/factor-de-integracion-imss/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
 for (const required of requiredPaths) if (!sitemap.includes(required)) throw new Error(`El sitemap no incluye ${required}.`);
 for (const required of requiredPaths) {
@@ -166,10 +183,19 @@ for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
   if (!home.includes(price)) throw new Error(`La portada no muestra ${price}.`);
 }
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
-for (const [relative, html] of [["validar-nomina-excel", toolPage], ["factor-de-integracion-imss", mexicoTool]]) {
-  if (html.includes('"@type":"SoftwareApplication"') || html.includes('"@type":"WebApplication"')) {
-    throw new Error(`${relative} no debe declarar una aplicación sin reseñas auténticas.`);
-  }
+for (const [relative, html] of [["validar-nomina-excel", toolPage], ["factor-de-integracion-imss", mexicoTool], ["vacaciones-mexico", await readFile(path.join(root, "dist", "mx", "dias-de-vacaciones-mexico", "index.html"), "utf8")]]) {
+  if (!html.includes('"@type":"WebApplication"')) throw new Error(`${relative} no declara WebApplication.`);
+  if (html.includes('"aggregateRating"') || html.includes('"review"')) throw new Error(`${relative} inventa reseñas o valoraciones.`);
+  if (!html.includes('#application"')) throw new Error(`${relative} no usa un @id estable para la aplicación.`);
 }
+for (const relative of ["mx/como-calcular-factor-de-integracion/index.html", "mx/errores-factor-integracion-imss/index.html", "mx/sbc-modificacion-aniversario/index.html"]) {
+  const html = await readFile(path.join(root, "dist", relative), "utf8");
+  if (!html.includes('"@type":"Article"') || !html.includes('#article"')) throw new Error(`${relative} no declara Article con @id estable.`);
+  if (!html.includes('"author":{"@id":"https://cuadranomina.com/#organization"}')) throw new Error(`${relative} no enlaza la autoría editorial.`);
+}
+
+const machineRule = JSON.parse(await readFile(path.join(root, "dist", "rules", "mx", "current.json"), "utf8"));
+if (machineRule.rulePack?.id !== releaseConfig.ruleSet.id) throw new Error("El Rule Pack JSON no coincide con la versión activa.");
+if (machineRule.rules?.factorIntegration?.yearDays !== 365) throw new Error("El Rule Pack JSON no conserva el denominador de la calculadora.");
 
 console.log("Build verificado: marca, países, herramienta local, canonicals, sin hreflang cruzado inapropiado, redirects, sitemap, noindex y activos presentes.");

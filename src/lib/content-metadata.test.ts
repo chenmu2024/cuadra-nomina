@@ -3,8 +3,8 @@ import { formatSpanishDate, getContentMetadata } from "./content-metadata";
 
 describe("metadata editorial", () => {
   it("normaliza rutas y conserva fechas editoriales estables", () => {
-    expect(getContentMetadata("/es/calculadora-vacaciones").contentUpdatedAt).toBe("2026-09-22");
-    expect(getContentMetadata("/mx/dias-de-vacaciones-mexico/").contentUpdatedAt).toBe("2026-09-22");
+    expect(getContentMetadata("/es/calculadora-vacaciones").contentUpdatedAt).toBe("2026-09-23");
+    expect(getContentMetadata("/mx/dias-de-vacaciones-mexico/").contentUpdatedAt).toBe("2026-09-23");
   });
 
   it("rechaza páginas indexables sin metadata registrada", () => {

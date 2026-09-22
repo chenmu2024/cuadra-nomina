@@ -16,7 +16,7 @@ const schema = makeBreadcrumbSchema([
   { name: "Factor de Integración IMSS", path: "/mx/factor-de-integracion-imss/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" schemaType="webapp" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Factor de Integración IMSS</span></nav>
@@ -24,6 +24,7 @@ const schema = makeBreadcrumbSchema([
       <h1>Calculadora y validador de Factor de Integración IMSS</h1>
       <p class="lede">El factor de integración IMSS 2026 incorpora al salario diario ciertas prestaciones fijas para estimar el componente fijo del SBC. Calcula un caso y revisa la operación antes de presentar movimientos.</p>
       <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el {contentDate}</span>
+      <div class="notice info"><p><strong>Respuesta breve.</strong> En México, el componente fijo mostrado suma a 365 los días de aguinaldo y la equivalencia de vacaciones por prima vacacional, y divide el total entre 365. Ámbito: prestaciones fijas para IMSS. Regla: {RULE_SET.id}. Fuente primaria: Ley Federal del Trabajo y Ley del Seguro Social.</p></div>
     </div>
   </header>
 
@@ -73,6 +74,7 @@ const schema = makeBreadcrumbSchema([
         {RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}
       </ul>
       <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha de revisión interna: {RULE_SET.reviewedAt}. Método: {RULE_SET.reviewedBy}.</p></div>
+      <p><a href="/rules/mx/current.json">Consultar esta regla en formato JSON</a> · <a href="/rules/mx/versions.json">Ver el registro de versiones publicado</a>.</p>
 
       <h2>Preguntas frecuentes</h2>
       <div class="faq">

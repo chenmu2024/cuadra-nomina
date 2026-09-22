@@ -29,7 +29,7 @@ const iconSvg = `
 await Promise.all([
   sharp(Buffer.from(socialSvg)).png({ compressionLevel: 9 }).toFile(path.join(publicDir, "og-default.png")),
   sharp(Buffer.from(iconSvg)).png({ compressionLevel: 9 }).toFile(path.join(publicDir, "apple-touch-icon.png")),
-  writeFile(path.join(publicDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${releaseConfig.site.url}/sitemap-index.xml\n`, "utf8"),
+  writeFile(path.join(publicDir, "robots.txt"), `User-agent: Googlebot\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${releaseConfig.site.url}/sitemap-index.xml\n`, "utf8"),
 ]);
 
 console.log("Activos sociales generados.");

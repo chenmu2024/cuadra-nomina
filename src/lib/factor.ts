@@ -77,10 +77,10 @@ export function calculateFixedFactor(input: FactorInput): FactorResult {
     .plus(aguinaldo)
     .plus(premiumDays)
     .div(RULE_SET.yearDaysDenominator);
-  const displayedFactor = exactFactor.toDecimalPlaces(4, Decimal.ROUND_HALF_UP);
+  const displayedFactor = exactFactor.toDecimalPlaces(RULE_SET.factorDisplayDecimals, Decimal.ROUND_HALF_UP);
   const estimatedFixedSbc =
     salaryType === "fijo"
-      ? salary.mul(displayedFactor).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2)
+      ? salary.mul(displayedFactor).toDecimalPlaces(RULE_SET.sbcDisplayDecimals, Decimal.ROUND_HALF_UP).toFixed(RULE_SET.sbcDisplayDecimals)
       : null;
 
   return {
@@ -90,9 +90,9 @@ export function calculateFixedFactor(input: FactorInput): FactorResult {
     vacationDaysUsed: vacationDays,
     aguinaldoDays: aguinaldo.toString(),
     vacationPremiumPct: premiumPct.toString(),
-    premiumDays: premiumDays.toFixed(4),
+    premiumDays: premiumDays.toFixed(RULE_SET.factorDisplayDecimals),
     exactFactor: exactFactor.toFixed(12),
-    displayedFactor: displayedFactor.toFixed(4),
+    displayedFactor: displayedFactor.toFixed(RULE_SET.factorDisplayDecimals),
     estimatedFixedSbc,
     formula: `(365 + ${aguinaldo.toString()} + (${vacationDays} × ${premiumPct.toString()}%)) ÷ 365`,
     warnings,
