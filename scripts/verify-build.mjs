@@ -72,6 +72,7 @@ const pages = [
   ["index.html", "Encuentra diferencias", `${siteUrl}/`],
   ["validar-nomina-excel/index.html", "Compara dos nóminas", `${siteUrl}/validar-nomina-excel/`],
   ["calculadoras/index.html", "Calculadoras laborales", `${siteUrl}/calculadoras/`],
+  ["acerca-de/index.html", "Qué es CuadraNómina", `${siteUrl}/acerca-de/`],
   ["precios/index.html", "Elige el nivel", `${siteUrl}/precios/`],
   ...countryPages.map(([code, name]) => [`${code}/index.html`, `Nómina en ${name}`, `${siteUrl}/${code}/`]),
   ...countryPages.filter(([code]) => code !== "mx").map(([code, name]) => [
@@ -138,8 +139,14 @@ const robots = await readFile(path.join(root, "dist", "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap-index.xml`)) throw new Error("robots.txt no apunta al sitemap canónico.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
-const requiredPaths = ["/validar-nomina-excel/", "/calculadoras/", "/precios/", "/metodologia-editorial/", ...countryPages.map(([code]) => `/${code}/`), ...Object.values(vacationPaths), "/mx/factor-de-integracion-imss/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
+const requiredPaths = ["/validar-nomina-excel/", "/calculadoras/", "/acerca-de/", "/precios/", "/metodologia-editorial/", ...countryPages.map(([code]) => `/${code}/`), ...Object.values(vacationPaths), "/mx/factor-de-integracion-imss/", "/mx/tabla-factor-de-integracion/", "/mx/plantilla-factor-integracion-imss-excel/", "/mx/como-calcular-factor-de-integracion/"];
 for (const required of requiredPaths) if (!sitemap.includes(required)) throw new Error(`El sitemap no incluye ${required}.`);
+for (const required of requiredPaths) {
+  const escaped = required.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!new RegExp(`<loc>${siteUrl}${escaped}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}T00:00:00\\.000Z</lastmod>`).test(sitemap)) {
+    throw new Error(`El sitemap no registra lastmod editorial para ${required}.`);
+  }
+}
 if (sitemap.includes(`<loc>${siteUrl}/mx/calculadora-vacaciones/</loc>`)) throw new Error("El sitemap conserva la URL duplicada de vacaciones en México.");
 for (const oldPath of ["/factor-de-integracion-imss/", "/dias-de-vacaciones-mexico/", "/tabla-factor-de-integracion/", "/plantilla-factor-integracion-imss-excel/", "/como-calcular-factor-de-integracion/"]) {
   if (sitemap.includes(`<loc>${siteUrl}${oldPath}</loc>`)) throw new Error(`El sitemap conserva la URL antigua ${oldPath}.`);
@@ -152,6 +159,7 @@ if (!redirects.includes("/mx/calculadora-vacaciones /mx/dias-de-vacaciones-mexic
 const toolPage = await readFile(path.join(root, "dist", "validar-nomina-excel", "index.html"), "utf8");
 if (!toolPage.includes("los archivos no salen de tu navegador")) throw new Error("El comparador no muestra su garantía de procesamiento local.");
 const home = await readFile(path.join(root, "dist", "index.html"), "utf8");
+if (!home.includes('"areaServed":["México","España","Colombia","Argentina","Perú","Chile"]')) throw new Error("Organization no declara los seis ámbitos cubiertos.");
 for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
   if (!home.includes(price)) throw new Error(`La portada no muestra ${price}.`);
 }

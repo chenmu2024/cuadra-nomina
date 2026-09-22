@@ -194,6 +194,16 @@ tbody tr:nth-child(even) { background: rgba(247, 245, 238, .55); }
 .prose code { padding: .15rem .35rem; border-radius: 5px; background: #e8ece5; color: var(--ink); }
 .source-list { display: grid; gap: .8rem; margin-top: 1.2rem; padding: 0; list-style: none; }
 .source-list a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 750; text-decoration: none; }
+.context-source { padding-left: .8rem; border-left: 3px solid var(--lime); font-size: .88rem; }
+.rule-facts, .case-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1.2rem 0 0; }
+.rule-facts div, .case-facts div { padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.rule-facts dt, .case-facts dt { color: var(--ink-soft); font-size: .75rem; font-weight: 750; }
+.rule-facts dd, .case-facts dd { margin: .25rem 0 0; color: var(--ink); font-size: .9rem; }
+.evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+.evidence-grid .case-facts { grid-template-columns: 1fr; }
+.country-context-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: 1rem; }
+.country-context-links a { display: grid; gap: .2rem; padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-decoration: none; }
+.country-context-links span { color: var(--ink-soft); font-size: .78rem; }
 .faq { border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
 .faq summary { cursor: pointer; font-weight: 800; }
@@ -275,6 +285,7 @@ tbody tr:nth-child(even) { background: rgba(247, 245, 238, .55); }
   .account-toolbar, .account-card-head, .inline-form { align-items: stretch; flex-direction: column; }
   .inline-form input { min-width: 0; width: 100%; }
   .plan-grid, .plan-grid-wide { grid-template-columns: 1fr; }
+  .rule-facts, .case-facts, .evidence-grid, .country-context-links { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }

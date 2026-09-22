@@ -2,24 +2,26 @@
 import EditorialMeta from "../../components/EditorialMeta.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { RULE_SET } from "../../lib/rules";
+import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 const title = "Cómo calcular el factor de integración IMSS 2026 | CuadraNómina";
 const description = "Aprende cómo se calcula el factor de integración IMSS: fórmula, prestaciones, dos ejemplos y límites antes de estimar el SBC fijo.";
+const contentDate = formatSpanishDate(getContentMetadata("/mx/como-calcular-factor-de-integracion/").contentUpdatedAt);
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "México", path: "/mx/" },
   { name: "Cómo calcular el factor de integración", path: "/mx/como-calcular-factor-de-integracion/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/como-calcular-factor-de-integracion/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-14" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/como-calcular-factor-de-integracion/" htmlLang="es-MX" ogLocale="es_MX" {schema}>
   <header class="page-head">
     <div class="container narrow">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Cómo calcular el factor</span></nav>
       <p class="eyebrow">Guía paso a paso</p>
       <h1>Cómo calcular el factor de integración IMSS</h1>
       <p class="lede">Para el componente fijo cubierto por esta versión, suma al año los días de aguinaldo y la proporción de prima vacacional; después divide entre 365.</p>
-      <span class="updated">Guía 2026 · actualizada el 14 sep 2026</span>
+      <span class="updated">Guía 2026 · actualizada el {contentDate}</span>
       <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/#calculadora">Calcular mi factor →</a></div>
     </div>
   </header>

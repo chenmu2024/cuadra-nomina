@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { calculateArgentinaVacation, calculateCountryVacation, getCountryRulePack } from "./country-rules";
+import { calculateArgentinaVacation, calculateCountryVacation, COUNTRY_VACATION_GOLDEN_CASES, getCountryRulePack } from "./country-rules";
 import { getCompletedServiceYears } from "./dates";
 
 describe("reglas de vacaciones por país", () => {
+  it("mantiene sincronizados los casos dorados publicados y el motor", () => {
+    for (const cases of Object.values(COUNTRY_VACATION_GOLDEN_CASES)) {
+      for (const goldenCase of cases) {
+        expect(calculateCountryVacation(goldenCase.input), goldenCase.label).toMatchObject(goldenCase.expected);
+      }
+    }
+  });
+
   it("mantiene mínimos independientes para los seis países", () => {
     expect(getCountryRulePack("mx").getVacationDays(1)).toBe(12);
     expect(getCountryRulePack("es").getVacationDays(1)).toBe(30);

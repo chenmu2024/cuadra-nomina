@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { COUNTRIES, type CountryGuide } from "../../data/countries";
+import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 export function getStaticPaths() {
@@ -13,6 +14,7 @@ const path = `/${country.code}/`;
 const title = `Nómina en ${country.name}: guía de revisión | CuadraNómina`;
 const description = `Revisa ${country.payrollTerm} en ${country.name}: conceptos locales, controles, vacaciones y fuentes oficiales. Compara Excel o CSV sin subir archivos.`;
 const ogLocale = country.locale.replace("-", "_");
+const contentDate = formatSpanishDate(getContentMetadata(path).contentUpdatedAt);
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: country.name, path },
@@ -23,14 +25,14 @@ const mexicoLinks = [
   { href: "/mx/tabla-factor-de-integracion/", title: "Tabla de Factor de Integración", text: "Revisa factores de referencia y prestaciones configuradas." },
 ];
 ---
-<BaseLayout {title} {description} canonicalPath={path} htmlLang={country.locale} {ogLocale} modifiedTime="2026-09-22" {schema}>
+<BaseLayout {title} {description} canonicalPath={path} htmlLang={country.locale} {ogLocale} {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>{country.name}</span></nav>
       <p class="eyebrow">Recursos por país</p>
       <h1>Nómina en {country.name}: revisa antes de corregir</h1>
       <p class="lede">{country.summary}</p>
-      <span class="updated">Ámbito: {country.name} · actualizado el 22 sep 2026</span>
+      <span class="updated">Ámbito: {country.name} · actualizado el {contentDate}</span>
     </div>
   </header>
 
@@ -50,6 +52,7 @@ const mexicoLinks = [
       <p>En {country.name}, encontrarás términos como <strong>{country.terms.join(", ")}</strong>. Conservamos estos términos dentro de su contexto local para que una búsqueda no conduzca a una regla de otro país.</p>
       <h2>Qué documentos no deben confundirse</h2>
       <p>{country.documentContext}</p>
+      <p class="context-source"><strong>Fuentes de este contexto:</strong> {country.sources.map((source, index) => <>{index > 0 && " · "}<a href={source.url} rel="external noreferrer">{source.title}</a></>)}</p>
       <h2>Orden práctico de revisión</h2>
       <p>{country.reviewOrder}</p>
       <div class="band">

@@ -3,25 +3,27 @@ import ExcelValidator from "../../components/ExcelValidator";
 import EditorialMeta from "../../components/EditorialMeta.astro";
 import FactorCalculator from "../../components/FactorCalculator.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 const title = "Calculadora de Factor de Integración IMSS 2026 | CuadraNómina";
 const description = "Calcula el Factor de Integración IMSS y revisa un Excel localmente. Fórmula visible, SBC fijo estimado, diferencias y límites explicados.";
+const contentDate = formatSpanishDate(getContentMetadata("/mx/factor-de-integracion-imss/").contentUpdatedAt);
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "México", path: "/mx/" },
   { name: "Factor de Integración IMSS", path: "/mx/factor-de-integracion-imss/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-22" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/factor-de-integracion-imss/" htmlLang="es-MX" ogLocale="es_MX" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Factor de Integración IMSS</span></nav>
       <p class="eyebrow">Calculadora + revisión por lote</p>
       <h1>Calculadora y validador de Factor de Integración IMSS</h1>
       <p class="lede">El factor de integración IMSS 2026 incorpora al salario diario ciertas prestaciones fijas para estimar el componente fijo del SBC. Calcula un caso y revisa la operación antes de presentar movimientos.</p>
-      <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el 22 sep 2026</span>
+      <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el {contentDate}</span>
     </div>
   </header>
 

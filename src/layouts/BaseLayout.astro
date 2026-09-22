@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import contentMetadata from "../config/content-metadata.json";
 import releaseConfig from "../config/release.json";
 
 interface Props {
@@ -13,8 +14,9 @@ interface Props {
   ogLocale?: string;
 }
 
-const { title, description, canonicalPath = Astro.url.pathname, noindex = false, modifiedTime, schema, htmlLang = "es", ogLocale = "es_ES" } = Astro.props;
+const { title, description, canonicalPath = Astro.url.pathname, noindex = false, modifiedTime: modifiedTimeOverride, schema, htmlLang = "es", ogLocale = "es_ES" } = Astro.props;
 const normalizedCanonicalPath = canonicalPath === "/" ? "/" : `${canonicalPath.replace(/\/+$/, "")}/`;
+const modifiedTime = modifiedTimeOverride ?? (contentMetadata as Record<string, { contentUpdatedAt: string }>)[normalizedCanonicalPath]?.contentUpdatedAt;
 const canonical = new URL(normalizedCanonicalPath, Astro.site);
 const socialImage = new URL("/og-default.png", Astro.site);
 const isHome = canonical.pathname === "/";
@@ -35,6 +37,7 @@ const baseSchema = [
       email: releaseConfig.legal.supportEmail,
       availableLanguage: "Spanish",
     }],
+    areaServed: ["México", "España", "Colombia", "Argentina", "Perú", "Chile"],
   }, {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -134,6 +137,7 @@ const schemas = schema ? [...baseSchema, ...(Array.isArray(schema) ? schema : [s
             <h3>Transparencia</h3>
             <p>Las reglas, autoridades y términos cambian según el país. Cada recurso indica su ámbito y sus fuentes.</p>
             <div class="footer-links">
+              <a href="/acerca-de/">Acerca de CuadraNómina</a>
               <a href="/metodologia-editorial/">Metodología editorial</a>
               <a href="/precios/">Planes y precios</a>
               <a href="/privacidad/">Privacidad</a>

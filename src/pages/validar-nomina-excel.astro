@@ -1,6 +1,7 @@
 ---
 import PayrollCompare from "../components/PayrollCompare";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { COUNTRIES } from "../data/countries";
 import { makeBreadcrumbSchema } from "../lib/seo";
 
 const title = "Comparar nóminas en Excel o CSV gratis | CuadraNómina";
@@ -10,7 +11,7 @@ const schema = makeBreadcrumbSchema([
   { name: "Comparar nóminas", path: "/validar-nomina-excel/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/validar-nomina-excel/" modifiedTime="2026-09-22" {schema}>
+<BaseLayout {title} {description} canonicalPath="/validar-nomina-excel/" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Comparar nóminas</span></nav>
@@ -40,6 +41,9 @@ const schema = makeBreadcrumbSchema([
       <p>El informe XLSX se crea y descarga solo en tu navegador. Incluye un resumen, la configuración aplicada y las anomalías de esa revisión para que puedas documentar el trabajo sin enviar el archivo de nómina.</p>
       <h2>Funciona con términos de distintos países</h2>
       <p>La columna puede llamarse neto, líquido, total a pagar, remuneración u otro nombre. También puedes identificar a cada persona mediante un ID, legajo, documento, RUT, CUIL, CURP o código interno. La detección inicial es solo una sugerencia: confirma las dos columnas antes de comparar.</p>
+      <div class="country-context-links">
+        {COUNTRIES.map((country) => <a href={`/${country.code}/`}><strong>{country.name}</strong><span>{country.terms.slice(0, 3).join(" · ")}</span></a>)}
+      </div>
       <h2>Privacidad y límites</h2>
       <p>La lectura y la comparación se ejecutan dentro del navegador. No se envían archivos a la cuenta, a la base de datos ni a un servicio externo. Usa referencias anónimas cuando sea posible, evita datos bancarios y pulsa “Limpiar datos locales” al terminar.</p>
       <div class="notice"><p><strong>No es una validación legal.</strong> Una diferencia indica que las hojas no coinciden; no decide cuál es correcta ni calcula impuestos, aportes, cotizaciones o prestaciones.</p></div>

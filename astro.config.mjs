@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import contentMetadata from "./src/config/content-metadata.json" with { type: "json" };
 import releaseConfig from "./src/config/release.json" with { type: "json" };
 
 const requiredCountrySections = ["mx", "es", "co", "ar", "pe", "cl"];
@@ -41,6 +42,11 @@ export default defineConfig({
         if (pathname === "/metodologia-editorial") return globalEditorialReady;
         if (["/mx/errores-factor-integracion-imss", "/mx/sbc-modificacion-aniversario"].includes(pathname)) return mexicoTrustReady;
         return true;
+      },
+      serialize(item) {
+        const pathname = new URL(item.url).pathname;
+        const metadata = contentMetadata[pathname];
+        return metadata ? { ...item, lastmod: new Date(`${metadata.contentUpdatedAt}T00:00:00Z`) } : item;
       },
     }),
   ],

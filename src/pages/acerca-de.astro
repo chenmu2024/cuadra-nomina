@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import releaseConfig from "../config/release.json";
+import { COUNTRIES } from "../data/countries";
+import { formatSpanishDate, getContentMetadata } from "../lib/content-metadata";
+import { makeBreadcrumbSchema } from "../lib/seo";
+
+const title = "Acerca de CuadraNómina | Herramientas de nómina en español";
+const description = "Conoce qué es CuadraNómina, los países cubiertos, cómo procesa archivos localmente, quién mantiene el contenido y cuáles son sus límites.";
+const contentDate = formatSpanishDate(getContentMetadata("/acerca-de/").contentUpdatedAt);
+const schema = [
+  makeBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Acerca de CuadraNómina", path: "/acerca-de/" },
+  ]),
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${releaseConfig.site.url}/acerca-de/#aboutpage`,
+    url: `${releaseConfig.site.url}/acerca-de/`,
+    name: title,
+    mainEntity: { "@id": `${releaseConfig.site.url}/#organization` },
+    inLanguage: "es",
+  },
+];
+---
+<BaseLayout {title} {description} canonicalPath="/acerca-de/" {schema}>
+  <header class="page-head">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Acerca de</span></nav>
+      <p class="eyebrow">Identidad y alcance</p>
+      <h1>Qué es CuadraNómina</h1>
+      <p class="lede">CuadraNómina es un sitio en español para comparar archivos de nómina localmente y consultar herramientas laborales separadas por país.</p>
+      <span class="updated">Información actualizada el {contentDate}</span>
+    </div>
+  </header>
+
+  <section class="section compact">
+    <div class="container prose">
+      <h2>El problema que resolvemos</h2>
+      <p>Una revisión mensual puede exigir localizar altas, bajas y cambios entre dos archivos con columnas o vocabulario distintos. El comparador ayuda a encontrar esas diferencias sin decidir cuál dato es correcto. Las calculadoras ofrecen referencias acotadas y versionadas para tareas concretas.</p>
+
+      <h2>Países cubiertos</h2>
+      <p>La versión actual cubre seis ámbitos independientes. Compartir el idioma no significa compartir leyes, autoridades ni fórmulas.</p>
+      <ul>{COUNTRIES.map((country) => <li><a href={`/${country.code}/`}>{country.name}</a>: {country.summary}</li>)}</ul>
+
+      <h2>Privacidad de los archivos</h2>
+      <p>El comparador abre XLSX y CSV dentro del navegador. Los archivos originales, sus celdas, los nombres de archivo y las referencias de empleados no se envían a la API de CuadraNómina. Una cuenta puede guardar configuración y resúmenes agregados cuando la persona lo solicita expresamente.</p>
+      <p><a href="/privacidad/">Consulta el aviso de privacidad completo</a>.</p>
+
+      <h2>Qué no hace CuadraNómina</h2>
+      <p>No sustituye un sistema de nómina, no presenta declaraciones ante autoridades y no determina por sí sola el cumplimiento laboral, fiscal o contable. Una diferencia o una referencia calculada siempre debe revisarse dentro del país, periodo, contrato y régimen aplicables.</p>
+
+      <h2>Responsable y revisión editorial</h2>
+      <p><strong>{releaseConfig.legal.responsibleName}</strong> mantiene el sitio desde {releaseConfig.legal.responsibleAddress}. Las reglas se documentan con una versión, fuentes oficiales, límites visibles, casos dorados y pruebas automatizadas. La revisión interna asistida por IA no equivale a una certificación profesional externa.</p>
+      <p><a href="/metodologia-editorial/">Consulta la metodología editorial y de correcciones</a>.</p>
+
+      <h2>Contacto</h2>
+      <p>Soporte: <a href={`mailto:${releaseConfig.legal.supportEmail}`}>{releaseConfig.legal.supportEmail}</a><br />Privacidad y correcciones: <a href={`mailto:${releaseConfig.legal.privacyEmail}`}>{releaseConfig.legal.privacyEmail}</a></p>
+    </div>
+  </section>
+</BaseLayout>

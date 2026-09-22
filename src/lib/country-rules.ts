@@ -31,6 +31,12 @@ export interface CountryVacationResult {
   referenceDescription: string;
 }
 
+export interface CountryVacationGoldenCase {
+  label: string;
+  input: CountryVacationInput;
+  expected: Pick<CountryVacationResult, "completedYears" | "vacationDays">;
+}
+
 const validYears = (completedYears: number) => {
   if (!Number.isInteger(completedYears) || completedYears < 0 || completedYears > 100) {
     throw new Error("Los años completos deben ser un entero entre 0 y 100.");
@@ -127,6 +133,33 @@ export const COUNTRY_RULE_PACKS: Record<CountryCode, CountryRulePack> = {
       return 15 + Math.floor(Math.max(0, completedYears - 10) / 3);
     },
   },
+};
+
+export const COUNTRY_VACATION_GOLDEN_CASES: Record<CountryCode, CountryVacationGoldenCase[]> = {
+  mx: [
+    { label: "Primer aniversario", input: { countryCode: "mx", startDate: "2025-01-01", referenceDate: "2026-01-01" }, expected: { completedYears: 1, vacationDays: 12 } },
+    { label: "Cinco años completos", input: { countryCode: "mx", startDate: "2021-09-22", referenceDate: "2026-09-22" }, expected: { completedYears: 5, vacationDays: 20 } },
+  ],
+  es: [
+    { label: "Primer aniversario", input: { countryCode: "es", startDate: "2025-01-01", referenceDate: "2026-01-01" }, expected: { completedYears: 1, vacationDays: 30 } },
+    { label: "Cinco años completos", input: { countryCode: "es", startDate: "2021-09-22", referenceDate: "2026-09-22" }, expected: { completedYears: 5, vacationDays: 30 } },
+  ],
+  co: [
+    { label: "Primer aniversario", input: { countryCode: "co", startDate: "2025-01-01", referenceDate: "2026-01-01" }, expected: { completedYears: 1, vacationDays: 15 } },
+    { label: "Cinco años completos", input: { countryCode: "co", startDate: "2021-09-22", referenceDate: "2026-09-22" }, expected: { completedYears: 5, vacationDays: 15 } },
+  ],
+  ar: [
+    { label: "Cinco años al cierre anual", input: { countryCode: "ar", startDate: "2021-12-31", vacationYear: 2026 }, expected: { completedYears: 5, vacationDays: 14 } },
+    { label: "Más de cinco años", input: { countryCode: "ar", startDate: "2020-12-31", vacationYear: 2026 }, expected: { completedYears: 6, vacationDays: 21 } },
+  ],
+  pe: [
+    { label: "Primer aniversario", input: { countryCode: "pe", startDate: "2025-01-01", referenceDate: "2026-01-01" }, expected: { completedYears: 1, vacationDays: 30 } },
+    { label: "Referencia anual", input: { countryCode: "pe", startDate: "2021-09-22", referenceDate: "2026-09-22" }, expected: { completedYears: 5, vacationDays: 30 } },
+  ],
+  cl: [
+    { label: "Feriado progresivo", input: { countryCode: "cl", startDate: "2013-01-01", referenceDate: "2026-01-01" }, expected: { completedYears: 13, vacationDays: 16 } },
+    { label: "Antigüedad anterior reconocida", input: { countryCode: "cl", startDate: "2023-01-01", referenceDate: "2026-01-01", previousEmployerYears: 10 }, expected: { completedYears: 3, vacationDays: 16 } },
+  ],
 };
 
 export function getCountryRulePack(code: CountryCode): CountryRulePack {

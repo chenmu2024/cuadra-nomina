@@ -1,7 +1,9 @@
 ---
 import EditorialMeta from "../../components/EditorialMeta.astro";
 import CountryVacationCalculator from "../../components/CountryVacationCalculator.astro";
+import VacationRuleEvidence from "../../components/VacationRuleEvidence.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { getCountryRulePack } from "../../lib/country-rules";
 import { getStatutoryVacationDays, RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
@@ -10,6 +12,7 @@ const title = "Días de vacaciones por año en México 2026 | CuadraNómina";
 const description = "Consulta cuántos días de vacaciones corresponden por año trabajado en México. Calculadora por fechas, tabla 2026 y prima vacacional explicada.";
 const rows = RULE_SET.vacationBands;
 const pack = getCountryRulePack("mx");
+const contentDate = formatSpanishDate(getContentMetadata("/mx/dias-de-vacaciones-mexico/").contentUpdatedAt);
 const quickAnswers = [
   { year: 1, question: "¿Cuántos días de vacaciones por 1 año?", answerIntro: "Si te preguntas cuántos días de vacaciones me tocan por 1 año, la referencia es" },
   { year: 2, question: "¿Cuántos días de vacaciones tocan por 2 años?", answerIntro: "La referencia para cuántos días de vacaciones por 2 años es" },
@@ -25,14 +28,14 @@ const schema = makeBreadcrumbSchema([
   { name: "Días de vacaciones en México", path: "/mx/dias-de-vacaciones-mexico/" },
 ]);
 ---
-<BaseLayout {title} {description} canonicalPath="/mx/dias-de-vacaciones-mexico/" htmlLang="es-MX" ogLocale="es_MX" modifiedTime="2026-09-22" {schema}>
+<BaseLayout {title} {description} canonicalPath="/mx/dias-de-vacaciones-mexico/" htmlLang="es-MX" ogLocale="es_MX" {schema}>
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Días de vacaciones en México</span></nav>
       <p class="eyebrow">Consulta por antigüedad</p>
       <h1>Días de vacaciones por año en México</h1>
       <p class="lede">Al cumplir el primer año de servicio, la referencia mínima es de 12 días laborables. Aumenta dos días por año hasta llegar a 20 y, desde el sexto año, dos días por cada cinco años de servicio.</p>
-      <span class="updated">Tabla 2026 · actualizada el 22 sep 2026</span>
+      <span class="updated">Tabla 2026 · actualizada el {contentDate}</span>
     </div>
   </header>
 
@@ -79,6 +82,8 @@ const schema = makeBreadcrumbSchema([
 
       <h2>Cómo calcular los días de vacaciones sin confundir antigüedad y proporcionalidad</h2>
       <p>Primero cuenta los aniversarios completos entre la fecha de ingreso y la fecha de consulta. Después localiza ese número en la tabla. Si todavía no se cumple el primer aniversario, esta página muestra la referencia que se obtiene al cumplirlo, pero no calcula la parte proporcional para una terminación laboral.</p>
+
+      <VacationRuleEvidence {pack} />
 
       <h2>Fuentes documentales</h2>
       <ul class="source-list">

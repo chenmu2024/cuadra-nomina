@@ -1,0 +1,40 @@
+---
+import releaseConfig from "../config/release.json";
+import { COUNTRY_VACATION_GOLDEN_CASES, type CountryRulePack } from "../lib/country-rules";
+import { formatSpanishDate } from "../lib/content-metadata";
+
+interface Props { pack: CountryRulePack }
+const { pack } = Astro.props;
+const review = releaseConfig.ruleReviews[pack.code];
+const cases = COUNTRY_VACATION_GOLDEN_CASES[pack.code];
+---
+<section aria-labelledby={`ficha-regla-${pack.code}`}>
+  <p class="eyebrow">Ficha de la regla</p>
+  <h2 id={`ficha-regla-${pack.code}`}>Qué aplica esta calculadora</h2>
+  <dl class="rule-facts">
+    <div><dt>Referencia aplicada</dt><dd>{pack.minimumDescription}</dd></div>
+    <div><dt>Unidad</dt><dd>{pack.vacationUnit}</dd></div>
+    <div><dt>Versión</dt><dd><code>{pack.ruleSetId}</code></dd></div>
+    <div><dt>Revisión interna</dt><dd>{formatSpanishDate(review.reviewedAt)}</dd></div>
+    <div><dt>Fuente primaria</dt><dd><a href={pack.sources[0].url} rel="external noreferrer">{pack.sources[0].title}, {pack.sources[0].article}</a></dd></div>
+    <div><dt>No incluye</dt><dd>{pack.limitations.join(" ")}</dd></div>
+  </dl>
+
+  <h2>Casos verificados</h2>
+  <p>Estos ejemplos se generan desde los mismos casos dorados que comprueban automáticamente el motor de cálculo.</p>
+  <div class="evidence-grid">
+    {cases.map((goldenCase) => (
+      <article class="card">
+        <h3>{goldenCase.label}</h3>
+        <dl class="case-facts">
+          <div><dt>Fecha de ingreso</dt><dd>{goldenCase.input.startDate}</dd></div>
+          {goldenCase.input.referenceDate && <div><dt>Fecha de consulta</dt><dd>{goldenCase.input.referenceDate}</dd></div>}
+          {goldenCase.input.vacationYear && <div><dt>Año de vacaciones</dt><dd>{goldenCase.input.vacationYear}</dd></div>}
+          {goldenCase.input.previousEmployerYears != null && <div><dt>Años anteriores</dt><dd>{goldenCase.input.previousEmployerYears}</dd></div>}
+          <div><dt>Antigüedad calculada</dt><dd>{goldenCase.expected.completedYears} años completos</dd></div>
+          <div><dt>Resultado</dt><dd><strong>{goldenCase.expected.vacationDays} {pack.vacationUnit}</strong></dd></div>
+        </dl>
+      </article>
+    ))}
+  </div>
+</section>

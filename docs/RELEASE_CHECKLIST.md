@@ -68,6 +68,14 @@ Estas comprobaciones requieren observación humana o coordinación externa. Son 
 - [ ] No declarar `SoftwareApplication` o `WebApplication` hasta disponer de una oferta visible y reseñas auténticas que cumplan los requisitos de Google.
 - [ ] Registrar consultas reales y conversiones sin salarios, fechas, referencias ni nombres de archivo.
 
+## Bing, Cloudflare y recuperación generativa
+
+- [x] Confirmar por HTTP que `Googlebot`, `bingbot` y `OAI-SearchBot` reciben `200` en la portada de producción.
+- [ ] Importar o verificar el dominio en Bing Webmaster Tools y enviar el Sitemap.
+- [ ] Activar Crawler Hints en Cloudflare y comprobar IndexNow en Bing Webmaster Tools.
+- [ ] Revisar Security Events y AI Crawl Control antes de crear cualquier excepción de bot.
+- [ ] Seguir `docs/SEO_GEO_OPERATIONS.md` y no declarar indexación o impresiones sin evidencia de la consola.
+
 ## Analítica y rendimiento
 
 - [ ] Seguir `docs/ANALYTICS_AND_WEB_VITALS.md` y mantener `analytics.enabled: false` hasta completar la revisión.

@@ -23,6 +23,9 @@ La antigua ruta `/mx/calculadora-vacaciones/` se consolida mediante redirección
 - No se declara `SoftwareApplication` ni `WebApplication` mientras no existan reseñas auténticas que permitan cumplir los requisitos de Google; nunca se publican valoraciones ficticias.
 - Las calculadoras ofrecen una respuesta directa, el ámbito territorial, la versión de regla, límites y fuentes oficiales en HTML estático rastreable.
 - La portada concentra la identidad `Organization` y `WebSite`; las páginas internas la referencian sin duplicar la entidad completa.
+- `/acerca-de/` define la entidad de marca, el alcance, el procesamiento local, los límites y los canales de contacto sin inventar perfiles `sameAs`.
+- `content-metadata.json` alimenta `WebPage.dateModified`, la fecha visible de páginas clave y `sitemap lastmod`; solo cambia ante una modificación sustancial.
+- Los casos verificados de las seis calculadoras se publican desde la misma colección de casos dorados que ejecutan las pruebas automatizadas.
 - No se crea contenido especial para un bot ni archivos con promesas de posicionamiento. La misma información clara, verificable y útil sirve a personas, buscadores y sistemas generativos.
 
 ## Decisiones para evitar canibalización
