@@ -416,7 +416,8 @@ export default function AccountApp() {
 
   async function createCompany(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const name = String(form.get("companyName") || "").trim();
     if (!name) return;
     setBusy(true);
@@ -433,8 +434,8 @@ export default function AccountApp() {
       setRunPage(1);
       setReminderPage(1);
       setComparisonSummaryPage(1);
-      event.currentTarget.reset();
       await refreshBootstrap();
+      formElement.reset();
       setMessage("Empresa creada.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo crear la empresa.");
