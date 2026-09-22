@@ -132,9 +132,9 @@ p { margin: .8rem 0 0; }
 .upload-zone { display: grid; place-items: center; min-height: 190px; margin-top: 1.2rem; padding: 1.4rem; border: 2px dashed #a8bbb3; border-radius: 16px; background: #fbfcf8; text-align: center; }
 .upload-zone input { width: min(100%, 360px); }
 .compare-upload-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.4rem; }
-.compare-file { display: grid; gap: .8rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: 16px; background: #fbfcf8; }
+.compare-file { display: grid; min-width: 0; gap: .8rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: 16px; background: #fbfcf8; }
 .compare-file p { margin: 0; color: var(--ink-soft); }
-.compare-file input { max-width: 100%; }
+.compare-file input { width: 100%; min-width: 0; max-width: 100%; }
 .key-checkboxes, .duplicate-options { display: grid; gap: .5rem; margin: 0; padding: .85rem; border: 1px solid var(--line); border-radius: 10px; }
 .key-checkboxes legend, .duplicate-options legend { padding: 0 .25rem; font-weight: 800; }
 .key-checkboxes small { color: var(--ink-soft); }
@@ -230,7 +230,8 @@ tbody tr:nth-child(even) { background: rgba(247, 245, 238, .55); }
 .account-login { width: min(620px, 100%); margin-inline: auto; text-align: center; box-shadow: var(--shadow); }
 .account-login .eyebrow { justify-content: center; }
 .account-login .button { margin-top: 1.4rem; }
-.account-app { display: grid; gap: 1rem; }
+.account-app { display: grid; width: 100%; min-width: 0; gap: 1rem; }
+.account-app > *, .account-card, .account-columns, .account-columns > * { min-width: 0; }
 .account-toolbar, .account-card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .account-toolbar { padding: 1rem 0; }
 .account-toolbar h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
