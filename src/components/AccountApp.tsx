@@ -42,6 +42,9 @@ interface Run {
   calculationDate: string | null;
   inferredServiceYear: number | null;
   manualServiceYearOverride: number | null;
+  vacationYear: number | null;
+  previousEmployerYears: number | null;
+  referenceDateUsed: string | null;
   countryCode: CountryCode;
   toolCode: "factor-imss" | "vacaciones";
   resultSummary: string;
@@ -844,7 +847,7 @@ export default function AccountApp() {
           <table>
             <thead><tr><th>Referencia</th><th>País</th><th>Herramienta</th><th>Antigüedad</th><th>Resultado</th><th>Regla</th><th>Fecha</th><th>Acciones</th></tr></thead>
             <tbody>
-              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td><td>{displayDate(run.calculatedAt)}</td><td>{run.toolCode === "factor-imss" && <details><summary>Ver detalle</summary><dl><div><dt>Fecha de ingreso</dt><dd>{run.startDate || "No disponible"}</dd></div><div><dt>Fecha de cálculo</dt><dd>{run.calculationDate || "No disponible"}</dd></div><div><dt>Año inferido</dt><dd>{run.inferredServiceYear ?? "No disponible"}</dd></div><div><dt>Ajuste manual</dt><dd>{run.manualServiceYearOverride ?? "No"}</dd></div><div><dt>Año usado</dt><dd>{run.serviceYear ?? "—"}</dd></div></dl></details>}<button type="button" disabled={busy} onClick={() => deleteRun(run.id)}>Eliminar</button></td></tr>)}
+              {runs.map((run) => <tr key={run.id}><td>{run.employeeRef || "—"}</td><td>{run.countryCode.toUpperCase()}</td><td>{run.toolCode === "factor-imss" ? "Factor IMSS" : "Vacaciones"}</td><td>{run.serviceYear ?? "—"}</td><td>{run.resultSummary}</td><td>{run.ruleSetId}</td><td>{displayDate(run.calculatedAt)}</td><td>{run.toolCode === "factor-imss" ? <details><summary>Ver detalle</summary><dl><div><dt>Fecha de ingreso</dt><dd>{run.startDate || "No disponible"}</dd></div><div><dt>Fecha de cálculo</dt><dd>{run.calculationDate || "No disponible"}</dd></div><div><dt>Año inferido</dt><dd>{run.inferredServiceYear ?? "No disponible"}</dd></div><div><dt>Ajuste manual</dt><dd>{run.manualServiceYearOverride ?? "No"}</dd></div><div><dt>Año usado</dt><dd>{run.serviceYear ?? "—"}</dd></div></dl></details> : <details><summary>Ver detalle</summary><dl><div><dt>Fecha de ingreso</dt><dd>{run.startDate || "No disponible"}</dd></div><div><dt>Fecha de referencia</dt><dd>{run.referenceDateUsed || run.calculationDate || "No disponible"}</dd></div>{run.vacationYear != null && <div><dt>Año de vacaciones</dt><dd>{run.vacationYear}</dd></div>}{run.previousEmployerYears != null && <div><dt>Años anteriores reconocidos</dt><dd>{run.previousEmployerYears}</dd></div>}<div><dt>Antigüedad calculada</dt><dd>{run.serviceYear ?? "—"}</dd></div></dl></details>}<button type="button" disabled={busy} onClick={() => deleteRun(run.id)}>Eliminar</button></td></tr>)}
               {runs.length === 0 && <tr><td colSpan={8}>No hay cálculos guardados para esta empresa.</td></tr>}
             </tbody>
           </table>

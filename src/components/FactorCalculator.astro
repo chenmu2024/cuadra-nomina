@@ -138,7 +138,8 @@
         error.hidden = true;
         error.textContent = "";
       } catch {
-        // El mensaje completo se presenta al enviar el formulario.
+        inferredServiceYear.textContent = "—";
+        if (!manualServiceYearEnabled.checked) serviceYear.value = "";
       }
     };
     const updateManualServiceYear = () => {

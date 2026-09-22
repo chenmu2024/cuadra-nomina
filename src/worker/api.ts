@@ -44,7 +44,7 @@ interface MembershipRow {
   defaultCountry: CountryCode;
 }
 
-interface AccountRun {
+export interface AccountRun {
   id: string;
   employeeRef: string | null;
   countryCode: CountryCode;
@@ -54,6 +54,9 @@ interface AccountRun {
   calculationDate: string | null;
   inferredServiceYear: number | null;
   manualServiceYearOverride: number | null;
+  vacationYear: number | null;
+  previousEmployerYears: number | null;
+  referenceDateUsed: string | null;
   resultSummary: string;
   resultStatus: string;
   ruleSetId: string;
@@ -61,7 +64,7 @@ interface AccountRun {
   createdAt: string;
 }
 
-interface UnifiedRunRow {
+export interface UnifiedRunRow {
   source: "legacy" | "country";
   id: string;
   employeeRef: string | null;
@@ -500,25 +503,42 @@ async function getRunsForOrganization(
        FROM countryCalculationRun WHERE organizationId = ?
      ) ${where} ORDER BY createdAt DESC LIMIT ? OFFSET ?`,
   ).bind(...values, limit + 1, offset).all<UnifiedRunRow>();
-  const items = result.results.slice(0, limit).map((run): AccountRun => {
-    if (run.source === "legacy") return {
-      id: run.id, employeeRef: run.employeeRef, countryCode: "mx", toolCode: "factor-imss",
-      serviceYear: run.serviceYear, startDate: run.startDate, calculationDate: run.calculationDate,
-      inferredServiceYear: run.inferredServiceYear, manualServiceYearOverride: run.manualServiceYearOverride,
-      resultSummary: run.estimatedFixedSbc ? `Factor ${run.displayedFactor} · SBC ${run.estimatedFixedSbc}` : `Factor ${run.displayedFactor}`,
-      resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
-    };
-    const input = JSON.parse(run.inputJson || "{}") as { completedYears?: number };
-    const calculation = JSON.parse(run.resultJson || "{}") as { vacationDays?: number | null; vacationUnit?: string };
-    return {
-      id: run.id, employeeRef: run.employeeRef, countryCode: run.countryCode, toolCode: "vacaciones",
-      serviceYear: typeof input.completedYears === "number" ? input.completedYears : null,
-      startDate: null, calculationDate: null, inferredServiceYear: null, manualServiceYearOverride: null,
-      resultSummary: calculation.vacationDays == null ? "Aún no corresponde el mínimo anual" : `${calculation.vacationDays} ${calculation.vacationUnit || "días"}`,
-      resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
-    };
-  });
+  const items = result.results.slice(0, limit).map(normalizeAccountRun);
   return { items, hasMore: result.results.length > limit };
+}
+
+function readStoredObject(value: string | null): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(value || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {};
+  } catch {
+    return {};
+  }
+}
+
+export function normalizeAccountRun(run: UnifiedRunRow): AccountRun {
+  if (run.source === "legacy") return {
+    id: run.id, employeeRef: run.employeeRef, countryCode: "mx", toolCode: "factor-imss",
+    serviceYear: run.serviceYear, startDate: run.startDate, calculationDate: run.calculationDate,
+    inferredServiceYear: run.inferredServiceYear, manualServiceYearOverride: run.manualServiceYearOverride,
+    vacationYear: null, previousEmployerYears: null, referenceDateUsed: null,
+    resultSummary: run.estimatedFixedSbc ? `Factor ${run.displayedFactor} · SBC ${run.estimatedFixedSbc}` : `Factor ${run.displayedFactor}`,
+    resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
+  };
+  const input = readStoredObject(run.inputJson);
+  const calculation = readStoredObject(run.resultJson);
+  return {
+    id: run.id, employeeRef: run.employeeRef, countryCode: run.countryCode, toolCode: "vacaciones",
+    serviceYear: typeof input.completedYears === "number" ? input.completedYears : null,
+    startDate: typeof input.startDate === "string" ? input.startDate : null,
+    calculationDate: typeof input.calculationDate === "string" ? input.calculationDate : null,
+    inferredServiceYear: null, manualServiceYearOverride: null,
+    vacationYear: typeof input.vacationYear === "number" ? input.vacationYear : null,
+    previousEmployerYears: typeof input.previousEmployerYears === "number" ? input.previousEmployerYears : null,
+    referenceDateUsed: typeof calculation.referenceDateUsed === "string" ? calculation.referenceDateUsed : null,
+    resultSummary: calculation.vacationDays == null ? "Aún no corresponde el mínimo anual" : `${calculation.vacationDays} ${typeof calculation.vacationUnit === "string" ? calculation.vacationUnit : "días"}`,
+    resultStatus: run.resultStatus, ruleSetId: run.ruleSetId, calculatedAt: run.calculatedAt, createdAt: run.createdAt,
+  };
 }
 
 async function getAllRunsForOrganization(env: Env, organizationId: string, filters: RunFilters = {}): Promise<AccountRun[]> {
@@ -762,8 +782,8 @@ async function exportRuns(request: Request, env: Env, userId: string) {
   await enforceUserRateLimit(env, userId, "export");
   const result = await getAllRunsForOrganization(env, organizationId, readRunFilters(url));
   const rows = [
-    ["referencia", "pais", "herramienta", "antiguedad", "fecha_ingreso", "fecha_calculo_factor", "anio_inferido", "ajuste_manual", "resultado", "estado", "regla", "fecha_guardado"],
-    ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.startDate, row.calculationDate, row.inferredServiceYear, row.manualServiceYearOverride, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),
+    ["referencia", "pais", "herramienta", "antiguedad", "fecha_ingreso", "fecha_calculo_factor", "anio_inferido", "ajuste_manual", "anio_vacaciones", "anios_anteriores_reconocidos", "fecha_referencia_vacaciones", "resultado", "estado", "regla", "fecha_guardado"],
+    ...result.map((row) => [row.employeeRef, row.countryCode, row.toolCode, row.serviceYear, row.startDate, row.calculationDate, row.inferredServiceYear, row.manualServiceYearOverride, row.vacationYear, row.previousEmployerYears, row.referenceDateUsed, row.resultSummary, row.resultStatus, row.ruleSetId, row.calculatedAt]),
   ];
   await auditStatement(env, userId, organizationId, "calculations.exported", "organization", organizationId).run();
   return new Response(`\uFEFF${toCsv(rows)}`, {

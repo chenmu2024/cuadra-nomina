@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canManageComparisonProfile, escapeSqlLike, PRODUCT_DATA_DELETE_TABLES, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
+import { canManageComparisonProfile, escapeSqlLike, normalizeAccountRun, PRODUCT_DATA_DELETE_TABLES, rateLimitRetryAfterSeconds, readComparisonConfiguration, readComparisonSummary, readFactorServiceYear, readJson, readQueryInteger, readRunFilters } from "./api";
 
 function requestWithBody(body: string): Request {
   return new Request("https://cuadranomina.com/api/v1/runs", {
@@ -73,6 +73,18 @@ describe("filtros del historial", () => {
 
   it("trata los comodines LIKE como texto literal", () => {
     expect(escapeSqlLike("EMP_01%\\")).toBe("EMP\\_01\\%\\\\");
+  });
+});
+
+describe("trazabilidad del historial", () => {
+  it("conserva los parámetros de vacaciones ya guardados", () => {
+    const run = normalizeAccountRun({ source: "country", id: "run-1", employeeRef: "EMP-001", countryCode: "cl", toolCode: "vacaciones", serviceYear: null, startDate: null, calculationDate: null, inferredServiceYear: null, manualServiceYearOverride: null, displayedFactor: null, estimatedFixedSbc: null, resultStatus: "CALCULADO", ruleSetId: "CL-CT-2026-09-2", calculatedAt: "2026-09-22T00:00:00.000Z", createdAt: "2026-09-22T00:00:00.000Z", inputJson: JSON.stringify({ startDate: "2013-09-22", calculationDate: "2026-09-22", previousEmployerYears: 4, completedYears: 13 }), resultJson: JSON.stringify({ vacationDays: 17, vacationUnit: "días hábiles", referenceDateUsed: "2026-09-22" }) });
+    expect(run).toMatchObject({ startDate: "2013-09-22", calculationDate: "2026-09-22", previousEmployerYears: 4, referenceDateUsed: "2026-09-22", serviceYear: 13, resultSummary: "17 días hábiles" });
+  });
+
+  it("mantiene accesible un registro histórico aunque su JSON esté dañado", () => {
+    const run = normalizeAccountRun({ source: "country", id: "run-2", employeeRef: null, countryCode: "ar", toolCode: "vacaciones", serviceYear: null, startDate: null, calculationDate: null, inferredServiceYear: null, manualServiceYearOverride: null, displayedFactor: null, estimatedFixedSbc: null, resultStatus: "CALCULADO", ruleSetId: "AR-LCT-2026-09-2", calculatedAt: "2026-09-22T00:00:00.000Z", createdAt: "2026-09-22T00:00:00.000Z", inputJson: "{", resultJson: "{" });
+    expect(run).toMatchObject({ startDate: null, vacationYear: null, resultSummary: "Aún no corresponde el mínimo anual" });
   });
 });
 

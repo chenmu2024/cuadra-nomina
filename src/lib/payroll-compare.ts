@@ -27,6 +27,7 @@ export interface FieldMapping { label: string; amountIndexA: number; amountIndex
 export interface Tolerance { kind: "exact" | "absolute" | "percent"; value?: number; }
 export interface FieldDifference { label: string; decimals: number; unit: FieldUnit; currency: CurrencyCode; amountA: number | null; amountB: number | null; difference: number | null; percentage: number | null; zeroBaseChange: boolean; status: DifferenceStatus; }
 export interface DifferenceRow { key: string; fields: FieldDifference[]; sourceRowsA: number[]; sourceRowsB: number[]; maxAbsoluteDifference: number | null; maxPercentage: number | null; maxDifferenceField: string | null; hasZeroBaseChange: boolean; severityField: string | null; severityReason: SeverityReason; severityValue: number | null; status: DifferenceStatus; }
+export interface DifferenceHighlight { field: string | null; reason: SeverityReason; value: number | null; }
 export interface InvalidKeyRow { rowNumber: number; components: string[]; }
 export interface PreviewRow { rowNumber: number; key: string | null; values: Array<number | null>; }
 export interface PayrollDataQuality { totalRows: number; completeKeyRows: number; invalidKeyRows: InvalidKeyRow[]; duplicateKeys: string[]; invalidAmounts: number; previews: PreviewRow[]; }
@@ -180,6 +181,12 @@ export function compareDifferenceSeverity(left: DifferenceRow, right: Difference
   const rank = (row: DifferenceRow) => row.severityReason === "ZERO_BASE" ? 3 : row.severityReason === "PERCENTAGE" ? 2 : row.severityReason === "ABSOLUTE" ? 1 : 0;
   const reason = rank(right) - rank(left);
   return reason || (right.severityValue ?? -1) - (left.severityValue ?? -1);
+}
+
+export function differenceHighlight(row: DifferenceRow, hasMixedDimensions: boolean): DifferenceHighlight {
+  return hasMixedDimensions
+    ? { field: row.severityField, reason: row.severityReason, value: row.severityValue }
+    : { field: row.maxDifferenceField, reason: row.maxDifferenceField ? "ABSOLUTE" : null, value: row.maxAbsoluteDifference };
 }
 
 export function inspectPayrollRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): PayrollDataQuality { return groupRows(rows, keyMappings, fields, side, numericFormat).quality; }

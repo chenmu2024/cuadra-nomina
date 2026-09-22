@@ -4,6 +4,7 @@ import {
   comparePayrollRows,
   compareDifferenceSeverity,
   comparisonDimension,
+  differenceHighlight,
   detectColumn,
   findAmbiguousAmountCells,
   inspectPayrollRows,
@@ -232,7 +233,12 @@ export default function PayrollCompare() {
     const file = event.target.files?.[0]; if (!file) return;
     setBusy(true); setError(""); setResult(null);
     try { const workbook = await readWorkbook(file, side === "A" ? csvEncodingA : csvEncodingB, side === "A" ? csvDelimiterA : csvDelimiterB); applySheet(side, workbook, 0, 0); if (side === "A") { setWorkbookA(workbook); setFileA(file); } else { setWorkbookB(workbook); setFileB(file); } }
-    catch (caught) { setError(caught instanceof Error ? caught.message : "No se pudo leer el archivo."); if (side === "A") { setWorkbookA(null); setSheetA(null); } else { setWorkbookB(null); setSheetB(null); } }
+    catch (caught) {
+      setError(caught instanceof Error ? caught.message : "No se pudo leer el archivo.");
+      setKeyMappings([]); setFields([]); setProfileNeedsConfirmation(false);
+      if (side === "A") { setFileA(null); setWorkbookA(null); setSheetA(null); if (fileInputARef.current) fileInputARef.current.value = ""; }
+      else { setFileB(null); setWorkbookB(null); setSheetB(null); if (fileInputBRef.current) fileInputBRef.current.value = ""; }
+    }
     finally { setBusy(false); }
   }
   async function reloadCsv(side: "A" | "B", encoding = side === "A" ? csvEncodingA : csvEncodingB, delimiter = side === "A" ? csvDelimiterA : csvDelimiterB) {
@@ -243,7 +249,11 @@ export default function PayrollCompare() {
       const workbook = await readWorkbook(file, encoding, delimiter);
       applySheet(side, workbook, 0, 0);
       if (side === "A") setWorkbookA(workbook); else setWorkbookB(workbook);
-    } catch (caught) { setError(caught instanceof Error ? caught.message : "No se pudo volver a leer el CSV."); }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "No se pudo volver a leer el CSV.");
+      setKeyMappings([]); setFields([]); setProfileNeedsConfirmation(false);
+      if (side === "A") { setWorkbookA(null); setSheetA(null); } else { setWorkbookB(null); setSheetB(null); }
+    }
     finally { setBusy(false); }
   }
   function changeSheet(side: "A" | "B", index: number, headerRow = 0) { const workbook = side === "A" ? workbookA : workbookB; if (!workbook) return; try { applySheet(side, workbook, index, headerRow); } catch (caught) { setError(caught instanceof Error ? caught.message : "No se pudo configurar la hoja."); } }
@@ -265,17 +275,16 @@ export default function PayrollCompare() {
 
   async function applyProfile(profile: StoredProfile) {
     if (!workbookA || !workbookB) { setError("Carga ambos archivos antes de aplicar un perfil."); return; }
+    setResult(null); setError(""); setMessage("");
     const config = profile.configuration;
     let nextWorkbookA = workbookA;
     let nextWorkbookB = workbookB;
     try {
       if (workbookA.kind === "csv" && fileA && config.importA && (config.importA.encoding !== csvEncodingA || config.importA.delimiter !== csvDelimiterA)) {
         nextWorkbookA = await readWorkbook(fileA, config.importA.encoding, config.importA.delimiter);
-        setWorkbookA(nextWorkbookA); setCsvEncodingA(config.importA.encoding); setCsvDelimiterA(config.importA.delimiter);
       }
       if (workbookB.kind === "csv" && fileB && config.importB && (config.importB.encoding !== csvEncodingB || config.importB.delimiter !== csvDelimiterB)) {
         nextWorkbookB = await readWorkbook(fileB, config.importB.encoding, config.importB.delimiter);
-        setWorkbookB(nextWorkbookB); setCsvEncodingB(config.importB.encoding); setCsvDelimiterB(config.importB.delimiter);
       }
     } catch (caught) { setError(caught instanceof Error ? caught.message : "No se pudo aplicar la codificación del perfil."); return; }
     const resolveSheet = (workbook: WorkbookData, sheetName: string, sheetIndex?: number) => {
@@ -294,7 +303,7 @@ export default function PayrollCompare() {
     catch (caught) { setError(caught instanceof Error ? caught.message : "No se pudo aplicar la hoja y los encabezados del perfil."); return; }
     const keys = config.keyMappings.map((mapping) => ({ label: mapping.label, keyIndexA: profileColumnIndex(nextSheetA.headers, mapping.columnA, mapping.columnAIndex), keyIndexB: profileColumnIndex(nextSheetB.headers, mapping.columnB, mapping.columnBIndex) }));
     const mappedFields = config.fields.map((field) => ({ label: field.label, amountIndexA: profileColumnIndex(nextSheetA.headers, field.columnA, field.columnAIndex), amountIndexB: profileColumnIndex(nextSheetB.headers, field.columnB, field.columnBIndex), decimals: field.decimals, unit: field.unit, currency: field.currency ?? "unspecified", blankPolicy: field.blankPolicy, tolerance: field.tolerance }));
-    setSheetA(nextSheetA); setSheetB(nextSheetB); setSheetIndexA(nextSheetIndexA); setSheetIndexB(nextSheetIndexB); setHeaderRowA(config.headerRowA - 1); setHeaderRowB(config.headerRowB - 1); setHeaderSuggestionA(suggestPayrollHeaderRow(nextWorkbookA.sheets[nextSheetIndexA]?.rows ?? [])); setHeaderSuggestionB(suggestPayrollHeaderRow(nextWorkbookB.sheets[nextSheetIndexB]?.rows ?? [])); setKeyMappings(keys); setFields(mappedFields); setNumericFormatA(config.numericFormatA); setNumericFormatB(config.numericFormatB); setDuplicateHandling(config.duplicateHandling); setToleranceKind(config.tolerance.kind); setToleranceValue(config.tolerance.value?.toString() || "0.01"); setSelectedProfileId(profile.id); setProfileName(profile.name); savedProfileConfigurationRef.current = JSON.stringify({ ...config, effectiveImportA: undefined, effectiveImportB: undefined }); setProfileDirty(false); setResult(null);
+    setWorkbookA(nextWorkbookA); setWorkbookB(nextWorkbookB); setCsvEncodingA(config.importA?.encoding ?? "auto"); setCsvDelimiterA(config.importA?.delimiter ?? "auto"); setCsvEncodingB(config.importB?.encoding ?? "auto"); setCsvDelimiterB(config.importB?.delimiter ?? "auto"); setSheetA(nextSheetA); setSheetB(nextSheetB); setSheetIndexA(nextSheetIndexA); setSheetIndexB(nextSheetIndexB); setHeaderRowA(config.headerRowA - 1); setHeaderRowB(config.headerRowB - 1); setHeaderSuggestionA(suggestPayrollHeaderRow(nextWorkbookA.sheets[nextSheetIndexA]?.rows ?? [])); setHeaderSuggestionB(suggestPayrollHeaderRow(nextWorkbookB.sheets[nextSheetIndexB]?.rows ?? [])); setKeyMappings(keys); setFields(mappedFields); setNumericFormatA(config.numericFormatA); setNumericFormatB(config.numericFormatB); setDuplicateHandling(config.duplicateHandling); setToleranceKind(config.tolerance.kind); setToleranceValue(config.tolerance.value?.toString() || "0.01"); setSelectedProfileId(profile.id); setProfileName(profile.name); savedProfileConfigurationRef.current = JSON.stringify({ ...config, effectiveImportA: undefined, effectiveImportB: undefined }); setProfileDirty(false);
     const needsConfirmation = resolvedA.suggestedByPosition || resolvedB.suggestedByPosition;
     setProfileNeedsConfirmation(needsConfirmation);
     const versionNotice = config.engineVersion === PAYROLL_COMPARE_VERSION ? "" : config.engineVersion ? ` Este perfil fue guardado con el motor ${config.engineVersion}; la versión actual es ${PAYROLL_COMPARE_VERSION}. La configuración se puede reutilizar, pero el resultado puede variar si cambió la lógica de comparación.` : " Versión del motor no registrada.";
@@ -437,7 +446,7 @@ export default function PayrollCompare() {
     {result && !result.blocked && <section aria-live="polite">
       <div className="summary-row"><span className="chip diff">{counts.CAMBIO ?? 0} cambios</span><span className="chip review">{counts.DENTRO_TOLERANCIA ?? 0} dentro de tolerancia</span><span className="chip">{counts.SOLO_ARCHIVO_A ?? 0} solo en A</span><span className="chip">{counts.SOLO_ARCHIVO_B ?? 0} solo en B</span><span className="chip ok">{counts.SIN_CAMBIO ?? 0} sin cambio</span><span className="chip review">{counts.IMPORTE_INVALIDO ?? 0} importes por revisar</span></div>
       <section className="control-totals"><h3>Totales efectivos de comparación</h3><p>Aplican la opción elegida para claves repetidas.</p><div className="table-wrap"><table><thead><tr><th>Campo</th><th>Total A</th><th>Total B</th><th>Diferencia</th><th>Valores válidos A/B</th></tr></thead><tbody>{result.controlTotals.map((total) => <tr key={total.label}><td>{total.label}</td><td>{formatAmount(total.totalA, total.decimals)}</td><td>{formatAmount(total.totalB, total.decimals)}</td><td>{signedAmount(total.difference, total.decimals)}</td><td>{total.validValuesA} / {total.validValuesB}</td></tr>)}</tbody></table></div></section>
-      {topDifferences.length > 0 && <div className="top-differences"><h3>{hasMixedDimensions ? "Mayores diferencias porcentuales por revisar" : "Mayores diferencias por revisar"}</h3>{hasMixedDimensions && <p>Los campos usan unidades o monedas distintas; se evita compararlos por importe absoluto.</p>}<ol>{topDifferences.map((row) => { const field = row.fields.find((candidate) => candidate.label === row.severityField); return <li key={row.key}><strong>{row.key}</strong> · {row.severityField || "Campo por revisar"} · {row.severityReason === "ZERO_BASE" ? "Cambio desde cero" : row.severityReason === "PERCENTAGE" ? formatPercentage(field?.percentage ?? null) : signedAmount(field?.difference ?? null, field?.decimals ?? 2)}</li>; })}</ol></div>}
+      {topDifferences.length > 0 && <div className="top-differences"><h3>{hasMixedDimensions ? "Mayores diferencias porcentuales por revisar" : "Mayores diferencias por revisar"}</h3>{hasMixedDimensions && <p>Los campos usan unidades o monedas distintas; se evita compararlos por importe absoluto.</p>}<ol>{topDifferences.map((row) => { const highlight = differenceHighlight(row, hasMixedDimensions); const field = row.fields.find((candidate) => candidate.label === highlight.field); return <li key={row.key}><strong>{row.key}</strong> · {highlight.field || "Campo por revisar"} · {highlight.reason === "ZERO_BASE" ? "Cambio desde cero" : highlight.reason === "PERCENTAGE" ? formatPercentage(field?.percentage ?? null) : signedAmount(field?.difference ?? null, field?.decimals ?? 2)}</li>; })}</ol></div>}
       <div className="compare-result-controls"><div className="field"><label htmlFor="result-filter">Mostrar</label><select id="result-filter" value={filter} onChange={(event) => { setFilter(event.target.value as ResultFilter); setResultPage(1); }}><option value="TODOS">Todos</option><option value="CAMBIO">Cambios</option><option value="DENTRO_TOLERANCIA">Dentro de tolerancia</option><option value="SOLO_ARCHIVO_A">Solo en A</option><option value="SOLO_ARCHIVO_B">Solo en B</option><option value="IMPORTE_INVALIDO">Importes por revisar</option><option value="SIN_CAMBIO">Sin cambio</option></select></div><div className="field"><label htmlFor="result-sort">Ordenar</label><select id="result-sort" value={sortOrder} onChange={(event) => { setSortOrder(event.target.value as SortOrder); setResultPage(1); }}><option value="DIFFERENCE">{hasMixedDimensions ? "Mayor diferencia porcentual" : "Mayor diferencia"}</option><option value="PERCENTAGE">Mayor diferencia porcentual</option><option value="REFERENCE">Referencia A–Z</option></select></div><div className="field"><label htmlFor="result-query">Buscar clave</label><input id="result-query" value={resultQuery} onChange={(event) => { setResultQuery(event.target.value); setResultPage(1); }} placeholder="EMP-001" /></div></div>
       <div className="table-wrap"><table><thead><tr><th>Referencia</th><th>Filas A</th><th>Filas B</th>{fields.flatMap((field) => [<th key={`${field.label}-a`}>{field.label} A</th>, <th key={`${field.label}-b`}>{field.label} B</th>, <th key={`${field.label}-d`}>Diferencia</th>, <th key={`${field.label}-p`}>%</th>, <th key={`${field.label}-s`}>Estado {field.label}</th>])}<th>Estado general</th></tr></thead><tbody>{visibleRows.map((row) => <tr key={row.key}><td>{row.key}</td><td>{row.sourceRowsA.join(", ") || "—"}</td><td>{row.sourceRowsB.join(", ") || "—"}</td>{row.fields.flatMap((field) => [<td key={`${field.label}-a`}>{formatAmount(field.amountA, field.decimals)}</td>, <td key={`${field.label}-b`}>{formatAmount(field.amountB, field.decimals)}</td>, <td key={`${field.label}-d`}>{signedAmount(field.difference, field.decimals)}</td>, <td key={`${field.label}-p`}>{field.zeroBaseChange ? "Cambio desde cero" : formatPercentage(field.percentage)}</td>, <td key={`${field.label}-s`}><span className={`field-status field-status-${field.status}`}>{statusLabel(field.status)}</span></td>])}<td><strong>{statusLabel(row.status)}</strong></td></tr>)}{visibleRows.length === 0 && <tr><td colSpan={fields.length * 5 + 4}>No hay resultados para este filtro.</td></tr>}</tbody></table></div>
       <div className="pagination" aria-label="Paginación de resultados"><button className="button secondary compact-button" type="button" onClick={() => setResultPage((page) => Math.max(1, page - 1))} disabled={resultPage <= 1}>Anterior</button><span>Página {Math.min(resultPage, totalResultPages)} de {totalResultPages} · {matchedRows.length.toLocaleString("es")} resultados</span><button className="button secondary compact-button" type="button" onClick={() => setResultPage((page) => Math.min(totalResultPages, page + 1))} disabled={resultPage >= totalResultPages}>Siguiente</button></div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDifferenceSeverity, comparisonDimension, comparePayrollRows, detectColumn, findAmbiguousAmountCells, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, scorePayrollHeaderAlias, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
+import { compareDifferenceSeverity, comparisonDimension, comparePayrollRows, detectColumn, differenceHighlight, findAmbiguousAmountCells, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, scorePayrollHeaderAlias, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -146,6 +146,8 @@ describe("comparación universal de nómina", () => {
   it("mantiene el campo que explica la severidad en unidades mixtas", () => {
     const result = comparePayrollRows([["A", "50000", "8"]], [["A", "51000", "12"]], { keyMappings: singleField.keyMappings, fields: [{ label: "Bruto", amountIndexA: 1, amountIndexB: 1, unit: "amount" }, { label: "Horas", amountIndexA: 2, amountIndexB: 2, unit: "hours" }] });
     expect(result.rows[0]).toMatchObject({ maxDifferenceField: "Bruto", severityField: "Horas", severityReason: "PERCENTAGE", severityValue: 50 });
+    expect(differenceHighlight(result.rows[0], true)).toMatchObject({ field: "Horas", reason: "PERCENTAGE", value: 50 });
+    expect(differenceHighlight(result.rows[0], false)).toMatchObject({ field: "Bruto", reason: "ABSOLUTE", value: 1000 });
   });
 
   it("atribuye el cambio desde cero al campo correcto", () => {
