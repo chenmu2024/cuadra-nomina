@@ -31,7 +31,7 @@ const cases = COUNTRY_VACATION_GOLDEN_CASES[pack.code];
           {goldenCase.input.referenceDate && <div><dt>Fecha de consulta</dt><dd>{goldenCase.input.referenceDate}</dd></div>}
           {goldenCase.input.vacationYear && <div><dt>Año de vacaciones</dt><dd>{goldenCase.input.vacationYear}</dd></div>}
           {goldenCase.input.previousEmployerYears != null && <div><dt>Años anteriores</dt><dd>{goldenCase.input.previousEmployerYears}</dd></div>}
-          <div><dt>Antigüedad calculada</dt><dd>{goldenCase.expected.completedYears} años completos</dd></div>
+          <div><dt>Antigüedad calculada</dt><dd>{goldenCase.expected.completedYears} {goldenCase.expected.completedYears === 1 ? "año completo" : "años completos"}</dd></div>
           <div><dt>Resultado</dt><dd><strong>{goldenCase.expected.vacationDays} {pack.vacationUnit}</strong></dd></div>
         </dl>
       </article>

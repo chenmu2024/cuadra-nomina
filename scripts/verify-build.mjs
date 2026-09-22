@@ -158,6 +158,8 @@ if (!redirects.includes("/mx/calculadora-vacaciones /mx/dias-de-vacaciones-mexic
 
 const toolPage = await readFile(path.join(root, "dist", "validar-nomina-excel", "index.html"), "utf8");
 if (!toolPage.includes("los archivos no salen de tu navegador")) throw new Error("El comparador no muestra su garantía de procesamiento local.");
+const spanishVacationPage = await readFile(path.join(root, "dist", "es", "calculadora-vacaciones", "index.html"), "utf8");
+if (!spanishVacationPage.includes("1 año completo") || spanishVacationPage.includes("1 años completos")) throw new Error("Los casos verificados no respetan el singular de antigüedad.");
 const home = await readFile(path.join(root, "dist", "index.html"), "utf8");
 if (!home.includes('"areaServed":["México","España","Colombia","Argentina","Perú","Chile"]')) throw new Error("Organization no declara los seis ámbitos cubiertos.");
 for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
