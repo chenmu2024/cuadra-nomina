@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDifferenceSeverity, comparisonDimension, comparePayrollRows, detectColumn, differenceHighlight, findAmbiguousAmountCells, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, PAYROLL_COMPARE_VERSION, scorePayrollHeaderAlias, suggestPayrollHeaderRow, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
+import { compareDifferenceSeverity, comparisonDimension, comparePayrollRows, controlTotalPartialState, detectColumn, differenceHighlight, findAmbiguousAmountCells, inferPayrollFieldUnit, inspectPayrollRows, matchesPayrollAlias, normalizeEmployeeKey, parsePayrollAmount, parseToleranceInput, PAYROLL_COMPARE_VERSION, payrollHeaderSemantic, scorePayrollHeaderAlias, suggestPayrollFieldMappings, suggestPayrollHeaderRow, suggestPayrollKeyMappings, validatePayrollMappings, type PayrollCell, type PayrollInputRow } from "./payroll-compare";
 
 const singleField = {
   keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }],
@@ -194,5 +194,45 @@ describe("comparación universal de nómina", () => {
 
   it("no eleva una fila por coincidencias substring inseguras", () => {
     expect(suggestPayrollHeaderRow([["Unidad", "Cantidad"], ["Empleado ID", "Neto"], ["001", "100"]])).toBe(1);
+  });
+
+  it("solo empareja claves con el mismo significado seguro", () => {
+    expect(suggestPayrollKeyMappings(["RFC"], ["RFC"])).toEqual([{ label: "RFC", keyIndexA: 0, keyIndexB: 0 }]);
+    expect(suggestPayrollKeyMappings(["RFC"], ["CURP"])).toEqual([]);
+    expect(payrollHeaderSemantic("Empleado ID", "key")).toBe("employee_id");
+  });
+
+  it("empareja conceptos equivalentes sin cruzar campos distintos", () => {
+    expect(suggestPayrollFieldMappings(["Neto"], ["Líquido"])[0]).toMatchObject({ amountIndexA: 0, amountIndexB: 0, unit: "amount", currency: "unspecified" });
+    expect(suggestPayrollFieldMappings(["Neto"], ["Bruto"])).toEqual([]);
+    expect(suggestPayrollFieldMappings(["Salario bruto"], ["Sueldo bruto"])).toHaveLength(1);
+    expect(suggestPayrollFieldMappings(["Horas"], ["Horas trabajadas"])[0]).toMatchObject({ unit: "hours" });
+  });
+
+  it("infiere la unidad sin convertir importes ni mezclar dimensiones", () => {
+    expect(inferPayrollFieldUnit("Horas trabajadas")).toBe("hours");
+    expect(inferPayrollFieldUnit("Factor de integración")).toBe("factor");
+    expect(inferPayrollFieldUnit("Cantidad")).toBe("quantity");
+    expect(inferPayrollFieldUnit("Neto")).toBe("amount");
+    expect(inferPayrollFieldUnit("Horas", "Neto")).toBeNull();
+  });
+
+  it("no convierte una tolerancia vacía en cero", () => {
+    expect(parseToleranceInput("exact", "")).toEqual({ kind: "exact" });
+    expect(parseToleranceInput("absolute", "")).toBeNull();
+    expect(parseToleranceInput("percent", "")).toBeNull();
+    expect(parseToleranceInput("absolute", "0")).toEqual({ kind: "absolute", value: 0 });
+    expect(parseToleranceInput("percent", "0.5")).toEqual({ kind: "percent", value: 0.5 });
+  });
+
+  it("marca como parcial solo el lado que contiene un valor por revisar", () => {
+    const valid = comparePayrollRows([["A", "100"]], [["A", "100"]], singleField);
+    expect(controlTotalPartialState(valid, 0)).toEqual({ isPartialA: false, isPartialB: false });
+    const partialA = comparePayrollRows([["A", ""]], [["A", "100"]], singleField);
+    expect(controlTotalPartialState(partialA, 0)).toEqual({ isPartialA: true, isPartialB: false });
+    const partialB = comparePayrollRows([["A", "100"]], [["A", ""]], singleField);
+    expect(controlTotalPartialState(partialB, 0)).toEqual({ isPartialA: false, isPartialB: true });
+    const onlyB = comparePayrollRows([], [["B", "100"]], singleField);
+    expect(controlTotalPartialState(onlyB, 0)).toEqual({ isPartialA: false, isPartialB: false });
   });
 });

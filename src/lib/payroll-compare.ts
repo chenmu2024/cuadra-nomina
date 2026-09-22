@@ -7,16 +7,17 @@ export type BlankPolicy = "review" | "zero";
 export type FieldUnit = "amount" | "hours" | "factor" | "quantity";
 export type CurrencyCode = "MXN" | "EUR" | "COP" | "ARS" | "PEN" | "CLP" | "USD" | "other" | "unspecified";
 export type SeverityReason = "ZERO_BASE" | "PERCENTAGE" | "ABSOLUTE" | null;
+export type PayrollHeaderSemantic = "employee_id" | "rfc" | "curp" | "rut" | "cuil" | "net" | "gross" | "isr" | "imss" | "bonus" | "hours" | "factor" | "quantity";
 
 export const PAYROLL_HEADER_ALIASES = {
   key: ["empleado", "id empleado", "codigo empleado", "trabajador", "id trabajador", "legajo", "documento", "rut", "rfc", "cuil", "curp", "id", "codigo"],
-  amount: ["neto", "neto a pagar", "pago neto", "liquido", "liquido a pagar", "total neto", "total", "importe", "remuneracion", "salario", "sueldo", "bruto", "salario bruto", "sueldo bruto", "total devengado", "devengado", "bono", "deduccion", "isr", "imss", "cuota", "horas", "horas trabajadas"],
+  amount: ["neto", "neto a pagar", "pago neto", "liquido", "liquido a pagar", "total neto", "total", "importe", "remuneracion", "salario", "sueldo", "bruto", "salario bruto", "sueldo bruto", "total devengado", "devengado", "bono", "deduccion", "isr", "imss", "cuota", "horas", "horas trabajadas", "factor", "factor de integracion", "cantidad"],
 } as const;
 
 // Los alias genéricos solo sirven como una pista: no seleccionan una columna por sí solos.
 export const PAYROLL_HEADER_ALIAS_SCORES = {
   key: { "id empleado": 100, "codigo empleado": 100, "id trabajador": 100, empleado: 90, trabajador: 90, legajo: 90, rut: 90, rfc: 90, cuil: 90, curp: 90, id: 80, codigo: 40, documento: 40 },
-  amount: { "neto a pagar": 100, "pago neto": 100, "liquido a pagar": 100, "total neto": 100, "salario bruto": 100, "sueldo bruto": 100, "total devengado": 100, neto: 90, liquido: 90, bruto: 90, devengado: 90, isr: 90, imss: 90, horas: 90, "horas trabajadas": 90, bono: 80, deduccion: 80, total: 40, importe: 40, remuneracion: 40, salario: 40, sueldo: 40, cuota: 40 },
+  amount: { "neto a pagar": 100, "pago neto": 100, "liquido a pagar": 100, "total neto": 100, "salario bruto": 100, "sueldo bruto": 100, "total devengado": 100, "factor de integracion": 100, neto: 90, liquido: 90, bruto: 90, devengado: 90, isr: 90, imss: 90, horas: 90, "horas trabajadas": 90, factor: 90, cantidad: 90, bono: 80, deduccion: 80, total: 40, importe: 40, remuneracion: 40, salario: 40, sueldo: 40, cuota: 40 },
 } as const;
 
 export interface PayrollCell { displayText: string; rawValue: string | number | null; }
@@ -40,9 +41,94 @@ interface GroupedRows { values: Map<string, IndexedRow[]>; quality: PayrollDataQ
 
 function normalizeText(value: string): string { return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es"); }
 function headerTokens(value: string): string[] { return normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(/\s+/).filter(Boolean); }
+function normalizedHeader(value: string): string { return headerTokens(value).join(" "); }
 export function matchesPayrollAlias(header: string, alias: string): boolean {
   const headerWords = headerTokens(header); const aliasWords = headerTokens(alias);
   return aliasWords.length > 0 && aliasWords.every((word) => headerWords.includes(word));
+}
+
+const KEY_SEMANTICS: Record<Extract<PayrollHeaderSemantic, "employee_id" | "rfc" | "curp" | "rut" | "cuil">, readonly string[]> = {
+  employee_id: ["id empleado", "empleado id", "codigo empleado", "id trabajador", "trabajador id", "codigo trabajador", "legajo", "numero empleado"],
+  rfc: ["rfc"],
+  curp: ["curp"],
+  rut: ["rut"],
+  cuil: ["cuil"],
+};
+
+const FIELD_SEMANTICS: Record<Extract<PayrollHeaderSemantic, "net" | "gross" | "isr" | "imss" | "bonus" | "hours" | "factor" | "quantity">, readonly string[]> = {
+  net: ["neto", "neto a pagar", "pago neto", "liquido", "liquido a pagar", "total neto"],
+  gross: ["bruto", "salario bruto", "sueldo bruto", "total devengado", "devengado"],
+  isr: ["isr"],
+  imss: ["imss"],
+  bonus: ["bono", "bonificacion"],
+  hours: ["horas", "horas trabajadas", "horas ordinarias"],
+  factor: ["factor", "factor de integracion", "factor integracion"],
+  quantity: ["cantidad"],
+};
+
+export function payrollHeaderSemantic(header: string, kind: "key" | "field"): PayrollHeaderSemantic | null {
+  const normalized = normalizedHeader(header);
+  const groups = kind === "key" ? KEY_SEMANTICS : FIELD_SEMANTICS;
+  for (const [semantic, aliases] of Object.entries(groups)) {
+    if (aliases.includes(normalized)) return semantic as PayrollHeaderSemantic;
+  }
+  return null;
+}
+
+export function inferPayrollFieldUnit(headerA: string, headerB?: string): FieldUnit | null {
+  const unit = (header: string): FieldUnit => {
+    const semantic = payrollHeaderSemantic(header, "field");
+    if (semantic === "hours") return "hours";
+    if (semantic === "factor") return "factor";
+    if (semantic === "quantity") return "quantity";
+    return "amount";
+  };
+  const inferredA = unit(headerA);
+  if (headerB == null) return inferredA;
+  const inferredB = unit(headerB);
+  return inferredA === inferredB ? inferredA : null;
+}
+
+function knownExactHeader(header: string, kind: "key" | "field"): boolean {
+  const normalized = normalizedHeader(header);
+  const aliases = kind === "key" ? PAYROLL_HEADER_ALIASES.key : PAYROLL_HEADER_ALIASES.amount;
+  return aliases.some((alias) => normalizedHeader(alias) === normalized);
+}
+
+function uniqueHeaderPairs(headersA: string[], headersB: string[], kind: "key" | "field"): Array<{ indexA: number; indexB: number }> {
+  const usedA = new Set<number>(); const usedB = new Set<number>(); const pairs: Array<{ indexA: number; indexB: number }> = [];
+  headersA.forEach((headerA, indexA) => {
+    const normalized = normalizedHeader(headerA);
+    const matchesA = headersA.filter((header) => normalizedHeader(header) === normalized).length;
+    const matchesB = headersB.flatMap((header, index) => normalizedHeader(header) === normalized ? [index] : []);
+    if (knownExactHeader(headerA, kind) && matchesA === 1 && matchesB.length === 1 && knownExactHeader(headersB[matchesB[0]], kind)) {
+      pairs.push({ indexA, indexB: matchesB[0] }); usedA.add(indexA); usedB.add(matchesB[0]);
+    }
+  });
+  const semantics = kind === "key" ? Object.keys(KEY_SEMANTICS) : Object.keys(FIELD_SEMANTICS);
+  for (const semantic of semantics) {
+    const candidatesA = headersA.flatMap((header, index) => !usedA.has(index) && payrollHeaderSemantic(header, kind) === semantic ? [index] : []);
+    const candidatesB = headersB.flatMap((header, index) => !usedB.has(index) && payrollHeaderSemantic(header, kind) === semantic ? [index] : []);
+    if (candidatesA.length !== 1 || candidatesB.length !== 1) continue;
+    if (kind === "field" && inferPayrollFieldUnit(headersA[candidatesA[0]], headersB[candidatesB[0]]) == null) continue;
+    pairs.push({ indexA: candidatesA[0], indexB: candidatesB[0] }); usedA.add(candidatesA[0]); usedB.add(candidatesB[0]);
+  }
+  return pairs;
+}
+
+export function suggestPayrollKeyMappings(headersA: string[], headersB: string[]): KeyMapping[] {
+  return uniqueHeaderPairs(headersA, headersB, "key").map(({ indexA, indexB }) => ({ label: headersA[indexA], keyIndexA: indexA, keyIndexB: indexB }));
+}
+
+export function suggestPayrollFieldMappings(headersA: string[], headersB: string[]): FieldMapping[] {
+  return uniqueHeaderPairs(headersA, headersB, "field").map(({ indexA, indexB }) => ({ label: headersA[indexA], amountIndexA: indexA, amountIndexB: indexB, unit: inferPayrollFieldUnit(headersA[indexA], headersB[indexB]) ?? "amount", currency: "unspecified" }));
+}
+
+export function parseToleranceInput(kind: Tolerance["kind"], rawValue: string): Tolerance | null {
+  if (kind === "exact") return { kind: "exact" };
+  if (!rawValue.trim()) return null;
+  const value = Number(rawValue);
+  return Number.isFinite(value) && value >= 0 ? { kind, value } : null;
 }
 export function scorePayrollHeaderAlias(header: string, kind: "key" | "amount"): number {
   return Math.max(0, ...PAYROLL_HEADER_ALIASES[kind].map((alias) => matchesPayrollAlias(header, alias) ? PAYROLL_HEADER_ALIAS_SCORES[kind][alias as keyof typeof PAYROLL_HEADER_ALIAS_SCORES[typeof kind]] : 0));
@@ -187,6 +273,13 @@ export function differenceHighlight(row: DifferenceRow, hasMixedDimensions: bool
   return hasMixedDimensions
     ? { field: row.severityField, reason: row.severityReason, value: row.severityValue }
     : { field: row.maxDifferenceField, reason: row.maxDifferenceField ? "ABSOLUTE" : null, value: row.maxAbsoluteDifference };
+}
+
+export function controlTotalPartialState(result: CompareResult, fieldIndex: number): { isPartialA: boolean; isPartialB: boolean } {
+  return {
+    isPartialA: result.rows.some((row) => row.sourceRowsA.length > 0 && row.fields[fieldIndex]?.amountA == null),
+    isPartialB: result.rows.some((row) => row.sourceRowsB.length > 0 && row.fields[fieldIndex]?.amountB == null),
+  };
 }
 
 export function inspectPayrollRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): PayrollDataQuality { return groupRows(rows, keyMappings, fields, side, numericFormat).quality; }
