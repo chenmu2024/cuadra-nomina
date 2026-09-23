@@ -4,11 +4,11 @@ import EditorialMeta from "../../components/EditorialMeta.astro";
 import FactorCalculator from "../../components/FactorCalculator.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
-import { RULE_SET } from "../../lib/rules";
+import { CURRENT_RULE_YEAR, RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
-const title = "Calculadora de Factor de Integración IMSS 2026 | CuadraNómina";
-const description = "Calcula el Factor de Integración IMSS y revisa un Excel localmente. Fórmula visible, SBC fijo estimado, diferencias y límites explicados.";
+const title = `Calculadora de Factor de Integración IMSS ${CURRENT_RULE_YEAR} y Salario Base de Cotización | CuadraNómina`;
+const description = `Calcula el Factor de Integración IMSS y el Salario Base de Cotización en ${CURRENT_RULE_YEAR}. Revisa fórmulas, prestaciones y diferencias de varios empleados con nuestro validador Excel.`;
 const contentDate = formatSpanishDate(getContentMetadata("/mx/factor-de-integracion-imss/").contentUpdatedAt);
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
@@ -20,11 +20,12 @@ const schema = makeBreadcrumbSchema([
   <header class="page-head">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Factor de Integración IMSS</span></nav>
-      <p class="eyebrow">Calculadora + revisión por lote</p>
-      <h1>Calculadora y validador de Factor de Integración IMSS</h1>
-      <p class="lede">El factor de integración IMSS 2026 incorpora al salario diario ciertas prestaciones fijas para estimar el componente fijo del SBC. Calcula un caso y revisa la operación antes de presentar movimientos.</p>
-      <span class="updated">{RULE_SET.status === "approved" ? "Versión revisada" : "Versión preliminar"} · actualizada el {contentDate}</span>
-      <div class="notice info"><p><strong>Respuesta breve.</strong> En México, el componente fijo mostrado suma a 365 los días de aguinaldo y la equivalencia de vacaciones por prima vacacional, y divide el total entre 365. Ámbito: prestaciones fijas para IMSS. Regla: {RULE_SET.id}. Fuente primaria: Ley Federal del Trabajo y Ley del Seguro Social.</p></div>
+      <p class="eyebrow">Calculadora + validación por lote</p>
+      <h1>Calculadora de Factor de Integración IMSS y Salario Base de Cotización</h1>
+      <p class="lede">El Factor de Integración IMSS incorpora al salario diario prestaciones fijas como aguinaldo, vacaciones y prima vacacional para estimar el componente fijo del Salario Base de Cotización. Esta herramienta revisada para {CURRENT_RULE_YEAR} permite calcular un empleado o validar varios registros en Excel. Está pensada para contadores, despachos, responsables de nómina y equipos de recursos humanos que necesitan comparar el Factor de Integración y el SBC registrado, localizar diferencias y documentar los supuestos utilizados sin presentar el resultado como una determinación completa del IMSS.</p>
+      <div class="button-row"><a class="button" href="#calculadora">Calcular Factor y SBC</a><a class="button secondary" href="#validador">Validar empleados en Excel</a></div>
+      <div class="notice info"><p><strong>Actualizado para {CURRENT_RULE_YEAR}.</strong> Última revisión: {contentDate}. Versión de reglas: <code>{RULE_SET.id}</code>. Fuentes revisadas: Ley Federal del Trabajo y Ley del Seguro Social.</p></div>
+      <div class="notice info"><p><strong>Respuesta breve.</strong> El Factor de Integración relaciona el salario diario con determinadas prestaciones fijas. En el alcance de esta herramienta, el resultado se multiplica por el salario diario para obtener un SBC fijo estimado; los conceptos variables, topes y situaciones especiales requieren una revisión separada.</p></div>
     </div>
   </header>
 
@@ -35,12 +36,39 @@ const schema = makeBreadcrumbSchema([
     </div>
   </section>
 
+  <section class="section compact">
+    <div class="container prose">
+      <h2>¿Qué es el Salario Base de Cotización?</h2>
+      <p>El Salario Base de Cotización, también llamado SBC, es la base utilizada para cotizar ante el IMSS y se integra conforme al artículo 27 de la Ley del Seguro Social. El Factor de Integración es una pieza del cálculo de su componente fijo cuando se conocen el salario diario y las prestaciones. Esta calculadora de salario base de cotización {CURRENT_RULE_YEAR} estima ese componente en salarios fijos; no determina por sí sola el SBC completo cuando existen percepciones variables, salario mixto, topes, ausencias o prestaciones especiales.</p>
+
+      <h2>¿Cómo calcular el Salario Base de Cotización?</h2>
+      <ol>
+        <li><strong>Determina el salario diario</strong> aplicable al periodo que vas a revisar.</li>
+        <li><strong>Confirma las prestaciones</strong>: vacaciones, días de aguinaldo y prima vacacional reales.</li>
+        <li><strong>Calcula el Factor de Integración</strong> con las prestaciones confirmadas.</li>
+        <li><strong>Estima el SBC fijo</strong> multiplicando el salario diario por el factor mostrado.</li>
+      </ol>
+      <div class="formula">Salario diario × Factor de Integración = SBC fijo estimado</div>
+      <h3>Ejemplo completo</h3>
+      <p>Para un salario diario de <strong>MXN 250</strong>, 12 días de vacaciones, 15 días de aguinaldo y 25% de prima vacacional, la equivalencia de prima es 3 días. El factor exacto es (365 + 15 + 3) ÷ 365 = 1.049315…; el factor mostrado es <strong>1.0493</strong> y el SBC fijo estimado es <strong>MXN 262.33</strong>. Si las prestaciones contractuales son superiores, el factor y el SBC cambian.</p>
+    </div>
+  </section>
+
   <section class="section" id="validador">
     <div class="container">
       <p class="eyebrow">Revisión por lote</p>
-      <h2>Encuentra diferencias en tu Excel</h2>
-      <p class="lede">El archivo se abre y calcula localmente. Cada error queda asociado a su fila y los salarios variables o mixtos se separan para revisión adicional.</p>
+      <h2>Validador Excel de Factor de Integración y SBC</h2>
+      <p class="lede">No es solo una calculadora: abre tu archivo en el navegador, calcula Factor y SBC fijo, compara los valores registrados, detecta diferencias y explica posibles causas. El archivo no se envía al servidor.</p>
+      <div class="grid-3">
+        <article class="card"><span class="card-number">1</span><h3>Sube tu archivo</h3><p>Usa una referencia anónima y las columnas documentadas de la plantilla.</p></article>
+        <article class="card"><span class="card-number">2</span><h3>Calcula y compara</h3><p>Revisamos Factor registrado, Factor calculado, SBC registrado y SBC calculado.</p></article>
+        <article class="card"><span class="card-number">3</span><h3>Investiga diferencias</h3><p>Identifica filas que coinciden, difieren, requieren revisión o contienen errores.</p></article>
+      </div>
       <div style="margin-top: 2rem"><ExcelValidator client:visible /></div>
+      <div class="prose">
+        <h2>¿Por qué aparece una diferencia?</h2>
+        <p>Las causas frecuentes son días de vacaciones distintos, aguinaldo o prima vacacional contractuales, año de servicio incorrecto, un factor registrado desactualizado, redondeo diferente, salario variable o mixto y prestaciones especiales. El validador señala la diferencia matemática; no sustituye la revisión laboral y de seguridad social del caso.</p>
+      </div>
     </div>
   </section>
 
@@ -58,14 +86,17 @@ const schema = makeBreadcrumbSchema([
       <p><a href="/mx/factor-de-integracion-imss/#calculadora">Calcular factor de integración con prestaciones propias</a>.</p>
       <p>Si el resultado no coincide con tu hoja, revisa los <a href="/mx/errores-factor-integracion-imss/">errores frecuentes del Factor de Integración IMSS</a> antes de cambiar el valor registrado.</p>
 
-      <h2>Factor de integración 2024, 2025 y 2026</h2>
-      <p>El URL se mantiene sin año para concentrar una sola intención de búsqueda. Las referencias 2024, 2025 y 2026 no implican que el denominador cambie con el calendario: esta regla usa 365 incluso en año bisiesto. Lo que sí debe confirmarse es la prestación aplicable, la antigüedad y cualquier reforma o criterio vigente en la fecha del cálculo.</p>
+      <h2>Factor de Integración y SBC en {CURRENT_RULE_YEAR}</h2>
+      <p>La versión actual conserva 365 días como denominador, 15 días de aguinaldo y 25% de prima vacacional como referencias mínimas configuradas, además de la tabla de vacaciones vigente desde 2023. La revisión documental de {RULE_SET.reviewedAt} comprobó los artículos 76, 80 y 87 de la Ley Federal del Trabajo y el artículo 27 de la Ley del Seguro Social. Regla: <code>{RULE_SET.id}</code>.</p>
       <p>Para consultar los factores de integración y los días mínimos por antigüedad, usa la <a href="/mx/tabla-factor-de-integracion/">tabla de referencia actual</a>.</p>
       <p>Cuando la prestación cambia por antigüedad, sigue el <a href="/mx/sbc-modificacion-aniversario/">flujo de revisión del SBC por aniversario</a>.</p>
+
+      <h2>Cambios históricos</h2>
       <div class="faq">
-        <details><summary>Factor de integración IMSS 2024</summary><p>La consulta debe usar las prestaciones y reglas aplicables al caso de 2024. Que haya sido año bisiesto no hace que esta fórmula cambie automáticamente a un denominador de 366.</p></details>
-        <details><summary>Factor de integración 2025 IMSS</summary><p>La consulta de factor de integración IMSS 2025 se mantiene en esta URL permanente. Los factores de integración IMSS 2025 deben verificarse con la antigüedad y cualquier prestación superior antes de reutilizar un valor de tabla.</p></details>
-        <details><summary>Factor de integración 2026 IMSS</summary><p>Los factores de integración IMSS 2026 mostrados aquí corresponden a la versión documental visible en la página y a las prestaciones capturadas.</p></details>
+        <details open><summary>{CURRENT_RULE_YEAR}</summary><p>La revisión de las fuentes consolidadas de {CURRENT_RULE_YEAR} no modificó los mínimos usados por esta herramienta. La versión y la fecha de revisión están visibles para evitar confundir actualización editorial con una reforma anual automática.</p></details>
+        <details><summary>2025</summary><p>No se identificó un cambio anual automático en la fórmula configurada. El valor seguía dependiendo de antigüedad y prestaciones reales.</p></details>
+        <details><summary>2024</summary><p>Que 2024 fuera bisiesto no cambió aquí el denominador de 365. Cada caso debía comprobar la prestación aplicable.</p></details>
+        <details><summary>2023</summary><p>La reforma publicada el 27 de diciembre de 2022 elevó las vacaciones mínimas desde el 1 de enero de 2023, lo que cambió la porción de prima vacacional para quienes usaban mínimos legales.</p></details>
       </div>
 
       <h2>Fuentes y versión de la regla</h2>
@@ -76,15 +107,21 @@ const schema = makeBreadcrumbSchema([
       <div class="notice info"><p>Regla actual: <strong>{RULE_SET.id}</strong>. Fecha de revisión interna: {RULE_SET.reviewedAt}. Método: {RULE_SET.reviewedBy}.</p></div>
       <p><a href="/rules/mx/current.json">Consultar esta regla en formato JSON</a> · <a href="/rules/mx/versions.json">Ver el registro de versiones publicado</a>.</p>
 
-      <h2>Preguntas frecuentes</h2>
+      <h2>Preguntas frecuentes sobre Factor de Integración y SBC</h2>
       <div class="faq">
-        <details><summary>¿Por qué se usa 365 incluso en un año bisiesto?</summary><p>Esta versión mantiene el denominador de 365 como regla explícita y no lo cambia según la fecha. {RULE_SET.status === "approved" ? "El criterio corresponde a la revisión interna y a los casos automatizados de esta versión." : "El criterio final de implementación está pendiente de revisión interna."}</p></details>
-        <details><summary>¿El resultado significa que mi cálculo cumple con el IMSS?</summary><p>No. Indica una coincidencia o diferencia matemática dentro del alcance configurado. La determinación final puede depender de conceptos y límites que esta versión no procesa.</p></details>
-        <details><summary>¿Se sube mi archivo a un servidor?</summary><p>No. El módulo usa la lectura de archivos del navegador y mantiene los resultados en memoria. Al recargar o usar “Limpiar datos locales”, el lote desaparece.</p></details>
-        <details><summary>¿Puedo usar prestaciones superiores al mínimo?</summary><p>Sí. En el cálculo individual puedes capturar los días contractuales. La tabla muestra mínimos de referencia, no un valor universal para todos los empleados.</p></details>
+        <details><summary>¿Qué es el Factor de Integración?</summary><p>El Factor de Integración IMSS expresa la proporción entre el salario diario y determinadas prestaciones fijas usadas para estimar el componente fijo del SBC.</p></details>
+        <details><summary>¿Cómo se calcula el Factor de Integración?</summary><p>El cálculo de factor de integración de esta herramienta suma a 365 los días de aguinaldo y la equivalencia de vacaciones por prima vacacional, y divide el resultado entre 365. Deben usarse las prestaciones realmente aplicables.</p></details>
+        <details><summary>¿Cuál es el Factor de Integración en {CURRENT_RULE_YEAR}?</summary><p>No existe un único factor para todas las personas. Depende del año de servicio, las vacaciones, el aguinaldo y la prima vacacional. La tabla ofrece referencias y la calculadora permite capturar prestaciones propias.</p></details>
+        <details><summary>¿Qué es el Salario Base de Cotización?</summary><p>El Salario Base de Cotización o SBC integra los conceptos previstos por la Ley del Seguro Social para cotizar ante el IMSS. El alcance mostrado aquí se limita a una estimación de su componente fijo.</p></details>
+        <details><summary>¿Cómo calcular el Salario Base de Cotización?</summary><p>En el escenario fijo cubierto por la herramienta, confirma salario diario y prestaciones, calcula el factor y multiplica salario diario × factor mostrado. Salarios variables o mixtos requieren un proceso adicional.</p></details>
+        <details><summary>¿Qué relación existe entre el Factor de Integración y el SBC?</summary><p>El factor incorpora determinadas prestaciones fijas al salario diario y se usa como una pieza para estimar el componente fijo del SBC; no sustituye la integración completa prevista por el artículo 27.</p></details>
+        <details><summary>¿El salario diario es igual al SBC?</summary><p>No necesariamente. El salario diario es un dato de partida; el SBC puede integrar prestaciones y otros conceptos conforme a la ley y al caso.</p></details>
+        <details><summary>¿Cuándo se debe actualizar el SBC?</summary><p>Revisa el SBC cuando cambien salario, prestaciones, antigüedad u otros elementos de integración. La fecha y el aviso aplicables deben validarse dentro del proceso profesional correspondiente.</p></details>
+        <details><summary>¿Puedo revisar varios empleados en Excel?</summary><p>Sí. El validador procesa hasta 500 referencias anónimas localmente y compara Factor y SBC por fila.</p></details>
+        <details><summary>¿La calculadora está actualizada para {CURRENT_RULE_YEAR}?</summary><p>Sí para el alcance publicado: última revisión {RULE_SET.reviewedAt}, regla {RULE_SET.id} y fuentes oficiales enlazadas. No cubre todos los componentes de salarios variables o mixtos.</p></details>
       </div>
       <div id="version-y-revision">
-        <EditorialMeta change="Se publicó la primera versión funcional del cálculo individual, la revisión local de XLSX/CSV, sus límites y fuentes documentales." />
+        <EditorialMeta change={`Se reforzó la relación entre Factor, SBC y validación Excel; se añadieron el proceso de cálculo, historial, preguntas y límites de la revisión ${CURRENT_RULE_YEAR}.`} />
       </div>
     </div>
   </section>

@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getCompletedServiceYears, inferServiceYear, parseIsoDate, toLocalIsoDate } from "./dates";
 import { calculateFixedFactor } from "./factor";
-import { getStatutoryVacationDays, RULE_SET } from "./rules";
+import { CURRENT_RULE_YEAR, getStatutoryVacationDays, RULE_SET } from "./rules";
 
 describe("tabla legal configurada", () => {
+  it("publica el año de revisión desde la configuración central", () => {
+    expect(CURRENT_RULE_YEAR).toBe(2026);
+    expect(RULE_SET.reviewedAt).toBe("2026-09-24");
+  });
+
   it.each([
     [1, 12], [2, 14], [3, 16], [4, 18], [5, 20],
     [6, 22], [7, 22], [10, 22], [11, 24], [15, 24],

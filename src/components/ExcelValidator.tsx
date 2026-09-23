@@ -6,6 +6,12 @@ import { toLocalIsoDate } from "../lib/dates";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_ROWS = 500;
+const STATUS_LABELS: Record<BatchResult["status"], string> = {
+  COINCIDE: "COINCIDE",
+  DIFERENCIA: "DIFERENCIA",
+  REQUIERE_REVISION: "REQUIERE REVISIÓN",
+  ERROR: "ERROR",
+};
 
 function cellToText(value: unknown): string {
   if (value == null) return "";
@@ -103,8 +109,8 @@ export default function ExcelValidator() {
   return (
     <div className="panel">
       <div className="privacy-badge">● Procesamiento local en este navegador</div>
-      <h2 style={{ marginTop: "1rem" }}>Valida hasta 500 registros</h2>
-      <p>Selecciona la plantilla completa en formato Excel o CSV. No usamos nombres, CURP, RFC ni NSS.</p>
+      <h2 style={{ marginTop: "1rem" }}>Validador Excel de Factor de Integración y SBC</h2>
+      <p>Revisa hasta 500 registros: calculamos Factor y SBC fijo, los comparamos con tus valores y explicamos las diferencias. No usamos nombres, CURP, RFC ni NSS.</p>
       <div className="upload-zone">
         <div>
           <label htmlFor="archivo"><strong>Selecciona tu archivo .xlsx o .csv</strong></label>
@@ -133,11 +139,11 @@ export default function ExcelValidator() {
           </div>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Fila</th><th>Referencia</th><th>Año</th><th>Factor</th><th>SBC fijo</th><th>Estado</th><th>Explicación</th></tr></thead>
+              <thead><tr><th>Fila</th><th>Referencia anónima</th><th>Año</th><th>Factor registrado</th><th>Factor calculado</th><th>Diferencia factor</th><th>SBC registrado</th><th>SBC calculado</th><th>Diferencia SBC</th><th>Estado</th><th>Explicación</th><th>Versión</th></tr></thead>
               <tbody>{results.map((result) => (
                 <tr key={`${result.rowNumber}-${result.empleadoRef}`}>
-                  <td>{result.rowNumber}</td><td>{result.empleadoRef}</td><td>{result.serviceYear ?? "—"}</td><td>{result.calculatedFactor ?? "—"}</td><td>{result.estimatedFixedSbc ? `$${result.estimatedFixedSbc}` : "—"}</td>
-                  <td><span className={`status status-${result.status}`}>{result.status.replaceAll("_", " ")}</span></td><td>{result.explanation}</td>
+                  <td>{result.rowNumber}</td><td>{result.empleadoRef}</td><td>{result.serviceYear ?? "—"}</td><td>{result.registeredFactor ?? "—"}</td><td>{result.calculatedFactor ?? "—"}</td><td>{result.factorDifference ?? "—"}</td><td>{result.registeredSbc ? `$${result.registeredSbc}` : "—"}</td><td>{result.estimatedFixedSbc ? `$${result.estimatedFixedSbc}` : "—"}</td><td>{result.sbcDifference ?? "—"}</td>
+                  <td><span className={`status status-${result.status}`}>{STATUS_LABELS[result.status]}</span></td><td>{result.explanation}</td><td>{result.ruleVersion ?? "—"}</td>
                 </tr>
               ))}</tbody>
             </table>

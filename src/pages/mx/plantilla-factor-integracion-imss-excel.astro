@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EditorialMeta from "../../components/EditorialMeta.astro";
-import { RULE_SET } from "../../lib/rules";
+import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
+import { CURRENT_RULE_YEAR, RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
-const title = "Plantilla Excel de Factor de Integración IMSS | CuadraNómina";
-const description = "Descarga gratis una plantilla Excel anónima para revisar el Factor de Integración y el SBC fijo localmente en tu navegador.";
+const title = "Plantilla Excel de Factor de Integración IMSS y SBC | CuadraNómina";
+const description = `Descarga una plantilla de Factor de Integración y Salario Base de Cotización Excel, actualizada para ${CURRENT_RULE_YEAR}, y valida el SBC localmente.`;
+const contentDate = formatSpanishDate(getContentMetadata("/mx/plantilla-factor-integracion-imss-excel/").contentUpdatedAt);
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "México", path: "/mx/" },
@@ -17,8 +19,9 @@ const schema = makeBreadcrumbSchema([
       <div>
         <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Plantilla Excel</span></nav>
         <p class="eyebrow">Descarga directa · sin registro</p>
-        <h1>Plantilla Excel para revisar el Factor de Integración</h1>
-        <p class="lede">Prepara hasta 500 referencias anónimas, valida la estructura y encuentra diferencias en tu navegador.</p>
+        <h1>Plantilla Excel para revisar Factor de Integración y SBC</h1>
+        <p class="lede">Plantilla actualizada para las reglas revisadas en {CURRENT_RULE_YEAR}. Prepara hasta 500 referencias anónimas, compara Factor y Salario Base de Cotización, y encuentra diferencias en tu navegador.</p>
+        <span class="updated">Última revisión: {contentDate} · regla {RULE_SET.id}</span>
         <div class="button-row"><a class="button" href="/downloads/plantilla-factor-integracion.xlsx" download>Descargar Excel →</a><a class="button secondary" href="/downloads/ejemplo-factor-integracion.xlsx" download>Ver ejemplo Excel</a><a class="button secondary" href="/downloads/ejemplo-factor-integracion.csv" download>Ejemplo CSV</a></div>
       </div>
       <aside class="hero-card">
@@ -42,6 +45,20 @@ const schema = makeBreadcrumbSchema([
   </section>
   <section class="section">
     <div class="container prose">
+      <h2>Vista previa de la plantilla</h2>
+      <p>Las cinco filas siguientes son ficticias y muestran cómo registrar valores para calcular el Factor de Integración, revisar el SBC y separar salarios que requieren análisis adicional.</p>
+      <figure>
+        <div class="table-wrap"><img src="/images/plantilla-factor-integracion-preview.png" alt="Vista previa real de la plantilla Excel de Factor de Integración y SBC con cinco referencias ficticias" width="1836" height="102" loading="lazy" decoding="async" /></div>
+        <figcaption>Vista renderizada del archivo de ejemplo descargable. Todos los datos son ficticios.</figcaption>
+      </figure>
+      <div class="table-wrap"><table><thead><tr><th>Referencia</th><th>Tipo</th><th>Salario diario</th><th>Aguinaldo</th><th>Prima</th><th>Factor registrado</th><th>SBC registrado</th></tr></thead><tbody>
+        <tr><td>EMP-001</td><td>fijo</td><td>250.00</td><td>15</td><td>25%</td><td>1.0507</td><td>262.68</td></tr>
+        <tr><td>EMP-002</td><td>fijo</td><td>410.50</td><td>15</td><td>25%</td><td>1.0493</td><td>430.74</td></tr>
+        <tr><td>EMP-003</td><td>fijo</td><td>300.00</td><td>20</td><td>30%</td><td>1.0729</td><td>321.87</td></tr>
+        <tr><td>EMP-004</td><td>mixto</td><td>520.00</td><td>15</td><td>25%</td><td>—</td><td>—</td></tr>
+        <tr><td>EMP-005</td><td>variable</td><td>680.00</td><td>15</td><td>25%</td><td>—</td><td>—</td></tr>
+      </tbody></table></div>
+
       <h2>Campos de la plantilla</h2>
       <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Obligatorio</th><th>Uso</th></tr></thead><tbody>
         <tr><td>empleado_ref</td><td>Sí</td><td>Referencia anónima creada por ti</td></tr>
@@ -55,11 +72,27 @@ const schema = makeBreadcrumbSchema([
         <tr><td>factor_registrado</td><td>No</td><td>Valor a comparar</td></tr>
         <tr><td>sbc_registrado</td><td>No</td><td>Valor a comparar</td></tr>
       </tbody></table></div>
-      <h2>Versión y límites</h2>
-      <p>La descarga se genera desde la misma configuración usada por la tabla y el cálculo: <code>{RULE_SET.id}</code>. Revisión: {RULE_SET.reviewedBy}. El archivo admite un máximo de 2 MB y 500 filas; salario variable o mixto se marca para revisión adicional.</p>
-      <h2>Qué muestran los ejemplos</h2>
-      <p>EMP-001 y EMP-002 enseñan valores fijos con factor registrado; EMP-003 usa prestaciones superiores; EMP-004 y EMP-005 muestran cómo salario mixto o variable se separa para revisión. Todos son datos ficticios.</p>
-      <EditorialMeta change="Se añadieron un libro vacío, un libro listo para validar, un ejemplo CSV, instrucciones de campos y notas de privacidad." />
+      <h2>Cómo llenar y validar la plantilla</h2>
+      <ol>
+        <li>Usa una referencia anónima por empleado y captura fechas con formato AAAA-MM-DD.</li>
+        <li>Confirma salario diario, aguinaldo, prima vacacional y vacaciones contractuales.</li>
+        <li>Agrega el Factor o SBC registrado si quieres comparar; ambos campos son opcionales.</li>
+        <li>Guarda el archivo y ábrelo en el <a href="/mx/factor-de-integracion-imss/#validador">validador Excel de Factor y SBC</a>.</li>
+      </ol>
+
+      <h2>Cómo leer las diferencias</h2>
+      <p><strong>COINCIDE</strong> indica que los valores capturados coinciden a la precisión mostrada. <strong>DIFERENCIA</strong> señala que el Factor o SBC registrado no coincide. <strong>REQUIERE REVISIÓN</strong> separa salarios variables o mixtos, y <strong>ERROR</strong> identifica una fila que no pudo calcularse.</p>
+
+      <h2>Privacidad y procesamiento local</h2>
+      <p>El archivo se procesa en la memoria del navegador y no se envía a la API. No incluyas nombres, CURP, RFC, NSS ni columnas innecesarias. Al limpiar la herramienta, recargar o cerrar la pestaña se libera el lote local.</p>
+
+      <h2>Actualización {CURRENT_RULE_YEAR}, versión y límites</h2>
+      <p>La plantilla de salario base de cotización Excel se genera desde la misma configuración usada por la tabla y la calculadora: <code>{RULE_SET.id}</code>. Última revisión: {contentDate}. El archivo admite un máximo de 2 MB y 500 filas; salario variable o mixto se marca para revisión adicional y no recibe un SBC fijo como conclusión.</p>
+      <p><a href="/mx/factor-de-integracion-imss/#calculadora">Calcular el Factor y SBC de un empleado</a> · <a href="/mx/tabla-factor-de-integracion/">Consultar la tabla de Factor de Integración</a>.</p>
+
+      <h2>Fuentes oficiales</h2>
+      <ul class="source-list">{RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span aria-hidden="true">↗</span></a></li>)}</ul>
+      <EditorialMeta change={`Se incorporaron SBC, vista previa de cinco filas, instrucciones de llenado, lectura de estados, actualización ${CURRENT_RULE_YEAR} y enlaces al flujo de validación.`} />
     </div>
   </section>
 </BaseLayout>

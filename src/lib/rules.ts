@@ -13,11 +13,13 @@ const vacationBands = [
   })),
 ];
 
+export const CURRENT_RULE_YEAR = releaseConfig.ruleSet.year;
+
 export const RULE_SET = {
   id: releaseConfig.ruleSet.id,
   jurisdiction: "MX",
   effectiveFrom: "2023-01-01",
-  reviewedAt: releaseConfig.legalReview.reviewedAt || "Pendiente de revisión interna",
+  reviewedAt: releaseConfig.ruleReviews.mx.reviewedAt || "Pendiente de revisión interna",
   reviewedBy: "Revisión interna asistida por IA; sin certificación profesional externa",
   status: releaseConfig.ruleSet.status,
   yearDaysDenominator: "365",

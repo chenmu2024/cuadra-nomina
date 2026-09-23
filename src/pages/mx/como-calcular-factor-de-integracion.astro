@@ -1,11 +1,11 @@
 ---
 import EditorialMeta from "../../components/EditorialMeta.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { RULE_SET } from "../../lib/rules";
+import { CURRENT_RULE_YEAR, RULE_SET } from "../../lib/rules";
 import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
-const title = "Cómo calcular el factor de integración IMSS 2026 | CuadraNómina";
+const title = `Cómo calcular el factor de integración IMSS ${CURRENT_RULE_YEAR} | CuadraNómina`;
 const description = "Aprende cómo se calcula el factor de integración IMSS: fórmula, prestaciones, dos ejemplos y límites antes de estimar el SBC fijo.";
 const contentDate = formatSpanishDate(getContentMetadata("/mx/como-calcular-factor-de-integracion/").contentUpdatedAt);
 const schema = makeBreadcrumbSchema([
@@ -21,7 +21,7 @@ const schema = makeBreadcrumbSchema([
       <p class="eyebrow">Guía paso a paso</p>
       <h1>Cómo calcular el factor de integración IMSS</h1>
       <p class="lede">Para el componente fijo cubierto por esta versión, suma al año los días de aguinaldo y la proporción de prima vacacional; después divide entre 365.</p>
-      <span class="updated">Guía 2026 · actualizada el {contentDate}</span>
+      <span class="updated">Guía {CURRENT_RULE_YEAR} · actualizada el {contentDate}</span>
       <div class="notice info"><p><strong>Respuesta breve.</strong> El Factor de Integración se obtiene con (365 + aguinaldo + vacaciones × prima vacacional) ÷ 365. Debes usar las prestaciones realmente aplicables y conservar la precisión antes de redondear. Ámbito: componente fijo en México. Regla: {RULE_SET.id}. Fuentes primarias: Ley Federal del Trabajo y Ley del Seguro Social.</p></div>
       <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/#calculadora">Calcular mi factor →</a></div>
     </div>
@@ -59,9 +59,9 @@ const schema = makeBreadcrumbSchema([
       <h2>Contraejemplo: salario mixto o variable</h2>
       <p>Si existen percepciones variables, esta fórmula no resuelve por sí sola el SBC. CuadraNómina marca esos registros como <strong>REQUIERE_REVISION</strong> y no presenta un resultado fijo como determinación final.</p>
 
-      <h2>Factor de integración 2024, 2025 y 2026</h2>
+      <h2>Factor de integración 2024, 2025 y {CURRENT_RULE_YEAR}</h2>
       <p>El año de búsqueda suele indicar cuándo se necesita consultar la tabla, no un denominador distinto. Esta versión usa 365 incluso para una fecha de cálculo en año bisiesto. Las prestaciones aplicables, reformas y condiciones contractuales sí deben verificarse para el periodo concreto.</p>
-      <p>Para comparar rápidamente vacaciones y factores, consulta la <a href="/mx/tabla-factor-de-integracion/">tabla de factor de integración 2026</a>.</p>
+      <p>Para comparar rápidamente vacaciones y factores, consulta la <a href="/mx/tabla-factor-de-integracion/">tabla de factor de integración {CURRENT_RULE_YEAR}</a>.</p>
 
       <h2>Lo que esta guía no calcula</h2>
       <p>No calcula vacaciones proporcionales, días de descanso dentro de un periodo vacacional, UMA, topes, ausencias, reingresos, prestaciones especiales ni percepciones variables. Esos temas quedan fuera de esta versión y deben revisarse en el contexto legal correspondiente.</p>

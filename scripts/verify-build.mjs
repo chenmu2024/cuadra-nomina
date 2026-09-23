@@ -78,10 +78,10 @@ const pages = [
   ...countryPages.filter(([code]) => code !== "mx").map(([code, name]) => [
     `${code}/calculadora-vacaciones/index.html`, `Calculadora de vacaciones en ${name}`, `${siteUrl}${vacationPaths[code]}`,
   ]),
-  ["mx/factor-de-integracion-imss/index.html", "Calculadora y validador", `${siteUrl}/mx/factor-de-integracion-imss/`],
-  ["mx/dias-de-vacaciones-mexico/index.html", "Calculadora de vacaciones en México", `${siteUrl}/mx/dias-de-vacaciones-mexico/`],
-  ["mx/tabla-factor-de-integracion/index.html", "Tabla de referencia", `${siteUrl}/mx/tabla-factor-de-integracion/`],
-  ["mx/plantilla-factor-integracion-imss-excel/index.html", "Plantilla Excel", `${siteUrl}/mx/plantilla-factor-integracion-imss-excel/`],
+  ["mx/factor-de-integracion-imss/index.html", "Calculadora de Factor de Integración IMSS y Salario Base de Cotización", `${siteUrl}/mx/factor-de-integracion-imss/`],
+  ["mx/dias-de-vacaciones-mexico/index.html", "Días de Vacaciones en México por Antigüedad", `${siteUrl}/mx/dias-de-vacaciones-mexico/`],
+  ["mx/tabla-factor-de-integracion/index.html", "Tabla de Factor de Integración IMSS", `${siteUrl}/mx/tabla-factor-de-integracion/`],
+  ["mx/plantilla-factor-integracion-imss-excel/index.html", "Plantilla Excel para revisar Factor de Integración y SBC", `${siteUrl}/mx/plantilla-factor-integracion-imss-excel/`],
   ["mx/como-calcular-factor-de-integracion/index.html", "Guía paso a paso", `${siteUrl}/mx/como-calcular-factor-de-integracion/`],
 ];
 if (globalEditorialReady) {
@@ -134,7 +134,7 @@ for (const relative of [
   "dist/robots.txt", "dist/sitemap-index.xml", "dist/404.html", "dist/og-default.png", "dist/apple-touch-icon.png", "dist/_redirects",
   "dist/rules/mx/current.json", "dist/rules/mx/versions.json", `dist/${"48fc803035b248c698cc734d09501de6"}.txt`,
   "dist/downloads/plantilla-factor-integracion.xlsx", "dist/downloads/ejemplo-factor-integracion.xlsx", "dist/downloads/ejemplo-factor-integracion.csv",
-  "dist/downloads/tabla-factor-integracion.csv", "dist/downloads/checklist-revision-factor-imss.csv",
+  "dist/downloads/tabla-factor-integracion.csv", "dist/downloads/checklist-revision-factor-imss.csv", "dist/images/plantilla-factor-integracion-preview.png",
 ]) await access(path.join(root, relative));
 
 const robots = await readFile(path.join(root, "dist", "robots.txt"), "utf8");
@@ -198,6 +198,27 @@ for (const country of ["España", "Colombia", "Argentina", "Perú", "Chile"]) {
   if (!home.includes(expected)) throw new Error(`La tarjeta de ${country} cambió de forma inesperada.`);
 }
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
+for (const expected of [
+  `<title>Calculadora de Factor de Integración IMSS ${releaseConfig.ruleSet.year} y Salario Base de Cotización | CuadraNómina</title>`,
+  `Actualizado para ${releaseConfig.ruleSet.year}`,
+  "¿Qué es el Salario Base de Cotización?",
+  "¿Cómo calcular el Salario Base de Cotización?",
+  "Validador Excel de Factor de Integración y SBC",
+  releaseConfig.ruleSet.id,
+]) {
+  if (!mexicoTool.includes(expected)) throw new Error(`La página principal de Factor/SBC no contiene: ${expected}`);
+}
+for (const relative of [
+  "mx/factor-de-integracion-imss/index.html",
+  "mx/dias-de-vacaciones-mexico/index.html",
+  "mx/tabla-factor-de-integracion/index.html",
+  "mx/plantilla-factor-integracion-imss-excel/index.html",
+]) {
+  const html = await readFile(path.join(root, "dist", relative), "utf8");
+  if (!html.includes(`${releaseConfig.ruleSet.year}`) || !html.includes(releaseConfig.ruleSet.id)) throw new Error(`${relative} no muestra año y versión de regla revisados.`);
+}
+const templatePage = await readFile(path.join(root, "dist", "mx", "plantilla-factor-integracion-imss-excel", "index.html"), "utf8");
+if (!templatePage.includes("/images/plantilla-factor-integracion-preview.png")) throw new Error("La página de plantilla no muestra la vista previa real del libro.");
 for (const [relative, html] of [["validar-nomina-excel", toolPage], ["factor-de-integracion-imss", mexicoTool], ["vacaciones-mexico", await readFile(path.join(root, "dist", "mx", "dias-de-vacaciones-mexico", "index.html"), "utf8")]]) {
   if (!html.includes('"@type":"WebApplication"')) throw new Error(`${relative} no declara WebApplication.`);
   if (html.includes('"aggregateRating"') || html.includes('"review"')) throw new Error(`${relative} inventa reseñas o valoraciones.`);

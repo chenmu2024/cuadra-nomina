@@ -1,6 +1,6 @@
 # Mapa de contenido SEO
 
-Fecha de revisión: 2026-09-22
+Fecha de revisión: 2026-09-24
 
 La fuente de los términos, volúmenes, KD y CPC es el apéndice A de `MASTER_SPEC.md`. Antes de usar esos valores como serie histórica todavía se debe registrar la base regional de SEMrush, el dispositivo, la fecha de exportación y la moneda del CPC. Los volúmenes de sinónimos no se suman.
 
@@ -8,10 +8,10 @@ La fuente de los términos, volúmenes, KD y CPC es el apéndice A de `MASTER_SP
 |---|---|---|---|
 | Comparar archivos | `/validar-nomina-excel` | comparar nóminas Excel, diferencias de nómina, CSV | Herramienta universal |
 | Elegir país | `/mx`, `/es`, `/co`, `/ar`, `/pe`, `/cl` | nómina y términos locales por país | Hub regional |
-| Calcular y validar México | `/mx/factor-de-integracion-imss` | factor de integración 2026, IMSS, SBC, calcular factor | Herramienta |
+| Calcular y validar México | `/mx/factor-de-integracion-imss` | factor de integración 2026, IMSS, Salario Base de Cotización, SBC, calcular factor, validar SBC Excel | Herramienta principal |
 | Consultar vacaciones México | `/mx/dias-de-vacaciones-mexico` | días de vacaciones por año, tabla 2026, prima vacacional | Informativa + herramienta |
 | Consultar tabla México | `/mx/tabla-factor-de-integracion` | tabla de factor de integración, días de vacaciones | Referencia |
-| Descargar archivo México | `/mx/plantilla-factor-integracion-imss-excel` | plantilla Excel, validar archivo, revisión por lote | Plantilla |
+| Descargar archivo México | `/mx/plantilla-factor-integracion-imss-excel` | plantilla Factor de Integración Excel, salario base de cotización Excel, validar SBC, revisión por lote | Plantilla |
 | Aprender método México | `/mx/como-calcular-factor-de-integracion` | cómo calcular, cómo se calcula, qué es | Guía |
 | Diagnosticar diferencias México | `/mx/errores-factor-integracion-imss` | errores de antigüedad, prestaciones, redondeo | Lista práctica P1 |
 | Revisar aniversarios México | `/mx/sbc-modificacion-aniversario` | cambio de prestación, nuevo factor, SBC | Flujo profesional P1 |
@@ -20,7 +20,7 @@ La antigua ruta `/mx/calculadora-vacaciones/` se consolida mediante redirección
 
 ## Criterios SEO y recuperación generativa
 
-- No se declara `SoftwareApplication` ni `WebApplication` mientras no existan reseñas auténticas que permitan cumplir los requisitos de Google; nunca se publican valoraciones ficticias.
+- Se declara `WebApplication` solo en herramientas funcionales reales. No se publican `aggregateRating`, reseñas ni valoraciones sin evidencia auténtica.
 - Las calculadoras ofrecen una respuesta directa, el ámbito territorial, la versión de regla, límites y fuentes oficiales en HTML estático rastreable.
 - La portada concentra la identidad `Organization` y `WebSite`; las páginas internas la referencian sin duplicar la entidad completa.
 - `/acerca-de/` define la entidad de marca, el alcance, el procesamiento local, los límites y los canales de contacto sin inventar perfiles `sameAs`.

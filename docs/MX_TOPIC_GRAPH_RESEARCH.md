@@ -18,3 +18,20 @@ Este archivo no autoriza la creación automática de páginas. Cada candidato de
 - Preferir bloques de respuesta, tablas e internos semánticos dentro de una página consolidada.
 - Mantener IMSS, SBC, LFT y terminología mexicana dentro de `/mx/`.
 - Registrar la fuente de volumen, dificultad, CPC y competencia antes de marcar un tema como “con datos”.
+
+## Backlog P2 sujeto a validación
+
+No se crearán páginas para estos términos hasta documentar volumen de México, dificultad, solapamiento con las URLs actuales, disponibilidad de fuentes oficiales y una utilidad concreta para contadores, despachos o responsables de nómina:
+
+- prima de riesgo de trabajo 2026
+- calendario de pago IMSS 2026
+- cuotas obrero patronales y tabla de cuotas IMSS 2026
+- calculadora de nómina 2026
+- calculadora de aguinaldo 2026
+- recibo de nómina: formato, ejemplo y PDF
+
+## Términos de producto para observar en Search Console
+
+Se integran de forma natural en las páginas existentes, sin crear una URL por variante: salario base de cotización Excel, calcular SBC Excel, calculadora SBC Excel, plantilla salario base de cotización Excel, Factor de Integración Excel, plantilla Factor de Integración Excel, validar o revisar el SBC, errores o diferencias del SBC IMSS, comparar SBC y actualizar SBC por antigüedad.
+
+Estado actual: hipótesis de alta afinidad con el producto; falta evidencia de consultas e impresiones para justificar páginas independientes.

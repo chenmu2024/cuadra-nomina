@@ -1,6 +1,7 @@
 ---
 import { RULE_SET } from "../lib/rules";
 import releaseConfig from "../config/release.json";
+import { formatSpanishDate } from "../lib/content-metadata";
 
 interface Props {
   change: string;
@@ -9,6 +10,9 @@ interface Props {
 const { change } = Astro.props;
 const review = releaseConfig.legalReview;
 const responsible = releaseConfig.legal.responsibleName || "Identidad del responsable pendiente";
+const reviewedAt = /^\d{4}-\d{2}-\d{2}$/.test(RULE_SET.reviewedAt)
+  ? formatSpanishDate(RULE_SET.reviewedAt)
+  : RULE_SET.reviewedAt;
 ---
 <aside class="editorial-meta" aria-labelledby="editorial-title">
   <div>
@@ -18,12 +22,12 @@ const responsible = releaseConfig.legal.responsibleName || "Identidad del respon
   <dl>
     <div><dt>Responsable editorial</dt><dd>{responsible}</dd></div>
     <div><dt>Revisión de reglas</dt><dd>{review.internalReviewed ? "Revisión interna asistida por IA" : "Pendiente"}</dd></div>
-    <div><dt>Última revisión documental</dt><dd>{RULE_SET.reviewedAt}</dd></div>
+    <div><dt>Última revisión documental</dt><dd>{reviewedAt}</dd></div>
     <div><dt>Versión de regla</dt><dd><code>{RULE_SET.id}</code></dd></div>
   </dl>
   <details>
     <summary>Registro de cambios</summary>
-    <p><strong>13 sep 2026:</strong> {change}</p>
+    <p><strong>{reviewedAt}:</strong> {change}</p>
   </details>
   <p><a href="/metodologia-editorial/">Consulta cómo elaboramos, verificamos y corregimos el contenido</a>.</p>
 </aside>

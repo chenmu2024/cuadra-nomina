@@ -1,13 +1,18 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EditorialMeta from "../../components/EditorialMeta.astro";
+import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { calculateFixedFactor } from "../../lib/factor";
-import { RULE_SET } from "../../lib/rules";
+import { CURRENT_RULE_YEAR, RULE_SET } from "../../lib/rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
-const title = "Tabla de Factor de Integración IMSS 2026 | CuadraNómina";
-const description = "Consulta la tabla de Factor de Integración IMSS 2026 con días de vacaciones por antigüedad, aguinaldo, prima vacacional y descarga CSV.";
-const rows = RULE_SET.vacationBands.map((band) => ({ ...band, factor: calculateFixedFactor({ serviceYear: band.fromServiceYear, dailySalary: "1" }).displayedFactor }));
+const title = `Tabla de Factor de Integración IMSS ${CURRENT_RULE_YEAR} por Antigüedad | CuadraNómina`;
+const description = `Consulta la tabla de Factor de Integración IMSS ${CURRENT_RULE_YEAR} con vacaciones por antigüedad, aguinaldo, prima vacacional y un SBC de ejemplo.`;
+const contentDate = formatSpanishDate(getContentMetadata("/mx/tabla-factor-de-integracion/").contentUpdatedAt);
+const rows = RULE_SET.vacationBands.map((band) => {
+  const result = calculateFixedFactor({ serviceYear: band.fromServiceYear, dailySalary: "250" });
+  return { ...band, factor: result.displayedFactor, sbc: result.estimatedFixedSbc };
+});
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "México", path: "/mx/" },
@@ -19,9 +24,9 @@ const schema = makeBreadcrumbSchema([
     <div class="container">
       <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Tabla de referencia</span></nav>
       <p class="eyebrow">Consulta rápida</p>
-      <h1>Tabla de referencia del Factor de Integración IMSS 2026</h1>
-      <p class="lede">Tabla de días de vacaciones y factores calculados con 15 días de aguinaldo y 25% de prima vacacional. Si el contrato ofrece más, el factor cambia.</p>
-      <span class="updated">Regla {RULE_SET.status === "approved" ? "revisada" : "preliminar"} · {RULE_SET.id}</span>
+      <h1>Tabla de Factor de Integración IMSS</h1>
+      <p class="lede">La tabla de Factor de Integración muestra el factor calculado según la antigüedad, los días de vacaciones, el aguinaldo y la prima vacacional utilizados. También estima un SBC para un salario diario de ejemplo. Los valores deben revisarse cuando existen prestaciones superiores al mínimo legal o salarios variables o mixtos; no hay un factor único que sirva para todas las personas.</p>
+      <span class="updated">Actualizada y revisada para {CURRENT_RULE_YEAR} · última revisión {contentDate} · {RULE_SET.id}</span>
     </div>
   </header>
   <section class="section compact">
@@ -29,12 +34,12 @@ const schema = makeBreadcrumbSchema([
       <div class="notice draft"><p>Esta no es una tabla oficial ni una determinación final. Confirma prestaciones, periodo aplicable y casos especiales con un profesional.</p></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Año de servicio aplicable</th><th>Vacaciones mínimas</th><th>Aguinaldo</th><th>Prima vacacional</th><th>Factor de referencia</th></tr></thead>
-          <tbody>{rows.map((row) => <tr><td>{row.toServiceYear === row.fromServiceYear ? row.fromServiceYear : `${row.fromServiceYear}–${row.toServiceYear}`}</td><td>{row.days} días</td><td>15 días</td><td>25%</td><td><strong>{row.factor}</strong></td></tr>)}</tbody>
+          <thead><tr><th>Año de servicio</th><th>Días de vacaciones</th><th>Días de aguinaldo</th><th>Prima vacacional</th><th>Prestaciones utilizadas</th><th>Factor de Integración</th><th>SBC de ejemplo</th></tr></thead>
+          <tbody>{rows.map((row) => <tr><td>{row.toServiceYear === row.fromServiceYear ? row.fromServiceYear : `${row.fromServiceYear}–${row.toServiceYear}`}</td><td>{row.days} días</td><td>{RULE_SET.defaultAguinaldoDays} días</td><td>{RULE_SET.defaultVacationPremiumPct}%</td><td>Mínimos configurados</td><td><strong>{row.factor}</strong></td><td>{row.sbc ? `MXN ${row.sbc}` : "—"}<br /><small>con salario diario de MXN 250</small></td></tr>)}</tbody>
         </table>
       </div>
       <div class="button-row">
-        <a class="button" href="/mx/factor-de-integracion-imss/#calculadora">Calcular con prestaciones propias</a>
+        <a class="button" href="/mx/factor-de-integracion-imss/#calculadora">Calcular mi Factor</a>
         <a class="button secondary" href="/downloads/tabla-factor-integracion.csv" download>Descargar tabla CSV</a>
       </div>
     </div>
@@ -48,16 +53,22 @@ const schema = makeBreadcrumbSchema([
       <div class="formula">(365 + 15 + (vacaciones × 25%)) ÷ 365</div>
       <h3>Dos referencias rápidas</h3>
       <p>En el primer año, 12 días producen un factor mostrado de <strong>1.0493</strong>. Del sexto al décimo año, 22 días producen <strong>1.0562</strong>. Ambos valores cambian si las prestaciones contractuales son superiores.</p>
+      <div class="band">
+        <p class="eyebrow">Prestaciones propias</p>
+        <h2>¿Tus prestaciones son diferentes?</h2>
+        <p>Calcula el Factor de Integración y el SBC fijo estimado con los días de vacaciones, aguinaldo y prima vacacional realmente aplicables.</p>
+        <div class="button-row"><a class="button" href="/mx/factor-de-integracion-imss/#calculadora">Calcular mi Factor</a><a class="button secondary" href="/mx/plantilla-factor-integracion-imss-excel/">Plantilla Excel de Factor y SBC</a></div>
+      </div>
       <h2>Fuentes documentales</h2>
       <ul class="source-list">{RULE_SET.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}</span><span>↗</span></a></li>)}</ul>
       <h2>Nuevo factor de integración IMSS 2023: qué cambió</h2>
       <p>La reforma publicada el 27 de diciembre de 2022 elevó a 12 días laborables el mínimo del primer periodo anual y entró en vigor el 1 de enero de 2023. Esos nuevos días de vacaciones 2023 modificaron la porción de prima incluida en el factor de integración IMSS 2023 cuando se usaban prestaciones mínimas.</p>
       <p>Los factores de integración IMSS 2023 debían calcularse con la prestación aplicable y la fecha concreta, no solo copiando una cifra anterior a la reforma.</p>
       <p><a href="https://www.dof.gob.mx/nota_detalle.php?codigo=5675889&fecha=27/12/2022" rel="external noreferrer">Consultar el decreto de reforma en el Diario Oficial de la Federación</a>.</p>
-      <h2>Tabla de factor de integración 2025 y tabla de días de vacaciones 2024</h2>
-      <p>Las consultas históricas de una tabla de factor de integración 2023, 2024 o 2025 pueden usar esta misma escala posterior a la reforma siempre que las prestaciones mínimas siguieran aplicando al caso. No se crean páginas anuales duplicadas: la fecha de revisión, la versión de regla y las fuentes indican qué información muestra la tabla.</p>
+      <h2>Tabla de factor de integración {CURRENT_RULE_YEAR} e historial</h2>
+      <p>Las consultas históricas de una tabla de factor de integración 2023, 2024 o 2025 pueden usar esta misma escala posterior a la reforma siempre que las prestaciones mínimas siguieran aplicando al caso. En {CURRENT_RULE_YEAR}, la revisión de fuentes no identificó un cambio en esos mínimos. No se crean páginas anuales duplicadas: la fecha de revisión, la versión de regla y las fuentes indican qué información muestra la tabla.</p>
       <p>El hecho de que 2024 fuera bisiesto no cambia el denominador de 365 configurado aquí. Para entender el procedimiento y sus límites, consulta <a href="/mx/como-calcular-factor-de-integracion/">cómo calcular el factor de integración</a>.</p>
-      <EditorialMeta change="Se generó la tabla desde la misma configuración versionada que usa la calculadora y el archivo CSV descargable." />
+      <EditorialMeta change="Se amplió la tabla con prestaciones utilizadas, SBC de ejemplo, respuesta directa y enlaces hacia la calculadora y la plantilla Excel." />
     </div>
   </section>
 </BaseLayout>

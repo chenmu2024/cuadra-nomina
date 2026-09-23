@@ -1,3 +1,6 @@
+---
+import { RULE_SET } from "../lib/rules";
+---
 <div class="tool-shell" data-factor-calculator>
   <section class="panel" aria-labelledby="calculator-title">
     <h2 id="calculator-title">Calcula un empleado</h2>
@@ -46,7 +49,7 @@
         </div>
       </div>
       <p><small>Los días de aguinaldo y la prima vacacional muestran valores de referencia. Confirma las prestaciones reales antes de usar el resultado.</small></p>
-      <div class="button-row"><button class="button" type="submit">Calcular factor</button></div>
+      <div class="button-row"><button class="button" type="submit">Calcular Factor y SBC</button></div>
       <p class="error" role="alert" data-error hidden></p>
     </form>
   </section>
@@ -64,15 +67,22 @@
       <div class="result-number" data-displayed-factor></div>
       <p>Factor mostrado a 4 decimales</p>
       <div class="result-grid">
+        <div class="result-item"><span>Salario diario</span><strong data-daily-salary></strong></div>
         <div class="result-item"><span>Vacaciones mínimas</span><strong data-statutory-days></strong></div>
         <div class="result-item"><span>Vacaciones usadas</span><strong data-vacation-days></strong></div>
+        <div class="result-item"><span>Días de aguinaldo</span><strong data-aguinaldo-days></strong></div>
+        <div class="result-item"><span>Prima vacacional</span><strong data-premium-pct></strong></div>
         <div class="result-item"><span>Factor exacto</span><strong data-exact-factor></strong></div>
+        <div class="result-item"><span>Factor mostrado</span><strong data-factor-shown></strong></div>
         <div class="result-item"><span>SBC fijo estimado</span><strong data-sbc></strong></div>
+        <div class="result-item"><span>Versión de regla</span><strong>{RULE_SET.id}</strong></div>
+        <div class="result-item"><span>Fecha de revisión</span><strong>{RULE_SET.reviewedAt}</strong></div>
       </div>
       <div class="formula" data-formula></div>
       <p><small data-rule></small></p>
       <div data-warnings></div>
       <div class="notice info"><p>Solo estima el componente fijo indicado. No contempla topes, percepciones variables ni situaciones especiales.</p></div>
+      <p><small>Fuentes: Ley Federal del Trabajo, artículos 76, 80 y 87; Ley del Seguro Social, artículo 27.</small></p>
       <div class="button-row"><button class="button small" type="button" data-copy>Copiar cálculo</button><button class="button secondary small" type="button" data-save-account>Guardar en mi cuenta</button></div>
     </div>
   </section>
@@ -153,9 +163,13 @@
     const renderResult = (result: FactorResult) => {
       setText("[data-result-label]", result.status === "CALCULADO" ? "Resultado para revisión" : "Requiere revisión adicional");
       setText("[data-displayed-factor]", result.displayedFactor);
+      setText("[data-daily-salary]", `$${dailySalary.value} MXN`);
       setText("[data-statutory-days]", `${result.statutoryVacationDays} días`);
       setText("[data-vacation-days]", `${result.vacationDaysUsed} días`);
+      setText("[data-aguinaldo-days]", `${result.aguinaldoDays} días`);
+      setText("[data-premium-pct]", `${result.vacationPremiumPct}%`);
       setText("[data-exact-factor]", result.exactFactor);
+      setText("[data-factor-shown]", result.displayedFactor);
       setText("[data-sbc]", result.estimatedFixedSbc ? `$${result.estimatedFixedSbc}` : "—");
       setText("[data-formula]", result.formula);
       setText("[data-rule]", `El SBC se calcula con el factor mostrado a 4 decimales. Regla: ${result.ruleVersion}.`);
