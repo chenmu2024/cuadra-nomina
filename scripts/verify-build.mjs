@@ -199,7 +199,7 @@ for (const country of ["España", "Colombia", "Argentina", "Perú", "Chile"]) {
 }
 const mexicoTool = await readFile(path.join(root, "dist", "mx", "factor-de-integracion-imss", "index.html"), "utf8");
 for (const expected of [
-  `<title>Calculadora de Factor de Integración IMSS ${releaseConfig.ruleSet.year} y Salario Base de Cotización | CuadraNómina</title>`,
+  `<title>Calculadora de Factor de Integración IMSS y SBC ${releaseConfig.ruleSet.year} | CuadraNómina</title>`,
   `Actualizado para ${releaseConfig.ruleSet.year}`,
   "¿Qué es el Salario Base de Cotización?",
   "¿Cómo calcular el Salario Base de Cotización?",
