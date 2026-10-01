@@ -1,6 +1,6 @@
 export type DifferenceStatus = "CAMBIO" | "DENTRO_TOLERANCIA" | "SOLO_ARCHIVO_A" | "SOLO_ARCHIVO_B" | "SIN_CAMBIO" | "IMPORTE_INVALIDO";
 // Solo cambia cuando se modifica la semántica del resultado de comparación.
-export const PAYROLL_COMPARE_VERSION = "PAYROLL-COMPARE-2026-09-1";
+export const PAYROLL_COMPARE_VERSION = "PAYROLL-COMPARE-2026-10-1";
 export type DuplicateHandling = "block" | "sum" | "last" | "separate";
 export type NumericFormat = "auto" | "decimal-comma" | "decimal-dot";
 export type BlankPolicy = "review" | "zero";
@@ -182,7 +182,7 @@ export function parsePayrollCellAmount(value: PayrollInputCell, numericFormat: N
 
 function makeKey(row: PayrollInputRow, mappings: KeyMapping[], side: "A" | "B") {
   const components = mappings.map((mapping) => normalizeEmployeeKey(cellDisplayText(row[side === "A" ? mapping.keyIndexA : mapping.keyIndexB])));
-  return { components, key: components.every(Boolean) ? components.join(" | ") : null };
+  return { components, key: components.every(Boolean) ? components.map((component) => /[|·"\\]/.test(component) ? JSON.stringify(component) : component).join(" | ") : null };
 }
 
 function groupRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: FieldMapping[], side: "A" | "B", numericFormat: NumericFormat): GroupedRows {
@@ -202,10 +202,11 @@ function groupRows(rows: PayrollInputRow[], keyMappings: KeyMapping[], fields: F
     if (previews.length < 10) previews.push({ rowNumber, key, values: parsed });
     if (!key) { invalidKeyRows.push({ rowNumber, components }); return; }
     completeKeyRows += 1;
-    const existing = values.get(key) ?? [];
-    existing.push({ key, values: parsed, sourceRows: [rowNumber] }); values.set(key, existing);
+    const identity = JSON.stringify(components);
+    const existing = values.get(identity) ?? [];
+    existing.push({ key, values: parsed, sourceRows: [rowNumber] }); values.set(identity, existing);
   });
-  const duplicateKeys = [...values.entries()].filter(([, indexed]) => indexed.length > 1).map(([key]) => key).sort((a, b) => a.localeCompare(b, "es"));
+  const duplicateKeys = [...values.values()].filter((indexed) => indexed.length > 1).map((indexed) => indexed[0].key).sort((a, b) => a.localeCompare(b, "es"));
   return { values, totals, quality: { totalRows: rows.length, completeKeyRows, invalidKeyRows, duplicateKeys, invalidAmounts, previews } };
 }
 
@@ -214,7 +215,14 @@ function aggregate(rows: IndexedRow[], handling: Exclude<DuplicateHandling, "blo
   if (handling === "last") return [rows.at(-1)!];
   return [{ key: rows[0].key, sourceRows: rows.flatMap((row) => row.sourceRows), values: rows[0].values.map((_, fieldIndex) => { const amounts = rows.map((row) => row.values[fieldIndex]); return amounts.some((amount) => amount == null) ? null : round(amounts.reduce<number>((sum, amount) => sum + amount!, 0)); }) }];
 }
-function flatten(grouped: Map<string, IndexedRow[]>, handling: Exclude<DuplicateHandling, "block">, separateKeys: Set<string>) { const flattened = new Map<string, IndexedRow>(); for (const [key, rows] of grouped) for (const row of aggregate(rows, handling, separateKeys.has(key))) flattened.set(row.key, row); return flattened; }
+function flatten(grouped: Map<string, IndexedRow[]>, handling: Exclude<DuplicateHandling, "block">, separateKeys: Set<string>) {
+  const flattened = new Map<string, IndexedRow>();
+  for (const [identity, rows] of grouped) {
+    const separate = handling === "separate" && separateKeys.has(identity);
+    aggregate(rows, handling, separate).forEach((row, index) => flattened.set(JSON.stringify([identity, separate ? index : null]), row));
+  }
+  return flattened;
+}
 function controlTotals(fields: FieldMapping[], valuesA: Map<string, IndexedRow>, valuesB: Map<string, IndexedRow>): ControlTotal[] {
   return fields.map((field, index) => {
     const validA = [...valuesA.values()].map((row) => row.values[index]).filter((value): value is number => value != null);
@@ -245,9 +253,9 @@ export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInput
   const duplicateKeysA = a.quality.duplicateKeys; const duplicateKeysB = b.quality.duplicateKeys;
   const rawControlTotals = options.fields.map((field, index) => ({ label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), currency: fieldCurrency(field), totalA: round(a.totals[index].total), totalB: round(b.totals[index].total), difference: round(b.totals[index].total - a.totals[index].total), validValuesA: a.totals[index].validValues, validValuesB: b.totals[index].validValues }));
   if (invalidKeyRowsA.length || invalidKeyRowsB.length || duplicateHandling === "block" && (duplicateKeysA.length || duplicateKeysB.length)) return { rows: [], duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: rawControlTotals, blocked: true };
-  const separateKeys = new Set([...duplicateKeysA, ...duplicateKeysB]); const valuesA = flatten(a.values, duplicateHandling === "block" ? "last" : duplicateHandling, separateKeys); const valuesB = flatten(b.values, duplicateHandling === "block" ? "last" : duplicateHandling, separateKeys);
+  const separateKeys = new Set([...a.values, ...b.values].filter(([, entries]) => entries.length > 1).map(([identity]) => identity)); const valuesA = flatten(a.values, duplicateHandling === "block" ? "last" : duplicateHandling, separateKeys); const valuesB = flatten(b.values, duplicateHandling === "block" ? "last" : duplicateHandling, separateKeys);
   const effectiveControlTotals = controlTotals(options.fields, valuesA, valuesB);
-  const keys = [...new Set([...valuesA.keys(), ...valuesB.keys()])].sort((left, right) => left.localeCompare(right, "es"));
+  const keys = [...new Set([...valuesA.keys(), ...valuesB.keys()])].sort((left, right) => (valuesA.get(left) ?? valuesB.get(left))!.key.localeCompare((valuesA.get(right) ?? valuesB.get(right))!.key, "es"));
   const rows = keys.map<DifferenceRow>((key) => {
     const entryA = valuesA.get(key); const entryB = valuesB.get(key); const hasA = entryA != null; const hasB = entryB != null;
     const fields = options.fields.map<FieldDifference>((field, index) => { const amountA = entryA?.values[index] ?? null; const amountB = entryB?.values[index] ?? null; const difference = amountA == null || amountB == null ? null : round(amountB - amountA); const percentage = difference == null || amountA == null || amountA === 0 ? null : round((difference / Math.abs(amountA)) * 100); const zeroBaseChange = amountA === 0 && amountB != null && amountB !== 0; return { label: field.label, decimals: fieldDecimals(field), unit: fieldUnit(field), currency: fieldCurrency(field), amountA, amountB, difference, percentage, zeroBaseChange, status: fieldStatus(amountA, amountB, field.tolerance ?? tolerance) }; });
@@ -258,7 +266,7 @@ export function comparePayrollRows(rowsA: PayrollInputRow[], rowsB: PayrollInput
     const severityField = zeroBaseField ?? percentageField ?? largestField;
     const severityReason: SeverityReason = zeroBaseField ? "ZERO_BASE" : percentageField ? "PERCENTAGE" : largestField ? "ABSOLUTE" : null;
     const severityValue = severityReason === "PERCENTAGE" ? Math.abs(percentageField!.percentage!) : severityField?.difference == null ? null : Math.abs(severityField.difference);
-    return { key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, hasZeroBaseChange: fields.some((field) => field.zeroBaseChange), severityField: severityField?.label ?? null, severityReason, severityValue, status: rowStatus(fields, hasA, hasB) };
+    return { key: (entryA ?? entryB)!.key, fields, sourceRowsA: entryA?.sourceRows ?? [], sourceRowsB: entryB?.sourceRows ?? [], maxAbsoluteDifference: differences.length ? Math.max(...differences) : null, maxPercentage: percentages.length ? Math.max(...percentages) : null, maxDifferenceField: largestField?.label ?? null, hasZeroBaseChange: fields.some((field) => field.zeroBaseChange), severityField: severityField?.label ?? null, severityReason, severityValue, status: rowStatus(fields, hasA, hasB) };
   });
   return { rows, duplicateKeysA, duplicateKeysB, invalidKeyRowsA, invalidKeyRowsB, qualityA: a.quality, qualityB: b.quality, controlTotals: effectiveControlTotals, blocked: false };
 }

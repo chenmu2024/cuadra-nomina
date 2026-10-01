@@ -68,10 +68,14 @@ function displayText(value: unknown, numberFormat?: string): string {
 }
 
 function makeCell(value: unknown, numberFormat?: string): { cell: PayrollCell; formula: boolean } {
-  if (typeof value === "object" && value && "formula" in value) {
+  if (typeof value === "object" && value && ("formula" in value || "sharedFormula" in value)) {
     const result = (value as { result?: unknown }).result;
     const rawValue = typeof result === "number" || typeof result === "string" ? result : null;
     return { cell: { displayText: displayText(rawValue, numberFormat), rawValue }, formula: true };
+  }
+  if (typeof value === "object" && value && "richText" in value) {
+    const text = (value as { richText: Array<{ text: string }> }).richText.map((part) => part.text).join("");
+    return { cell: { displayText: text.trim(), rawValue: text }, formula: false };
   }
   const rawValue = typeof value === "number" || typeof value === "string" ? value : null;
   return { cell: { displayText: displayText(value, numberFormat), rawValue }, formula: false };
@@ -93,14 +97,14 @@ async function accountApi<T>(path: string, options?: RequestInit): Promise<T> {
   return payload as T;
 }
 
-async function readWorkbook(file: File, csvEncoding: CsvEncoding = "auto", csvDelimiter: CsvDelimiter | "auto" = "auto"): Promise<WorkbookData> {
+export async function readWorkbook(file: File, csvEncoding: CsvEncoding = "auto", csvDelimiter: CsvDelimiter | "auto" = "auto"): Promise<WorkbookData> {
   const extension = file.name.toLocaleLowerCase("es").split(".").pop();
   if (extension !== "csv" && extension !== "xlsx") throw new Error("Selecciona un archivo .xlsx o .csv.");
   if (file.size > MAX_BYTES) throw new Error("El archivo supera el límite de 10 MB.");
   if (extension === "csv") {
     const decoded = decodeCsv(await file.arrayBuffer(), csvEncoding);
     const delimiter = csvDelimiter === "auto" ? detectCsvDelimiter(decoded.text) : csvDelimiter;
-    return { fileName: file.name, kind: "csv", delimiter, detectedEncoding: decoded.detectedEncoding, formulaCellCount: 0, sheets: [{ name: "CSV", rows: parseCsv(decoded.text, delimiter).map((row, index) => Object.assign(row.map((value) => ({ displayText: value, rawValue: value })), { sourceRowNumber: index + 1 })) }] };
+    return { fileName: file.name, kind: "csv", delimiter, detectedEncoding: decoded.detectedEncoding, formulaCellCount: 0, sheets: [{ name: "CSV", rows: parseCsv(decoded.text, delimiter, true).map((row) => Object.assign(row.map((value) => ({ displayText: value, rawValue: value })), { sourceRowNumber: row.sourceRowNumber })) }] };
   }
   const excelModule = await import("exceljs");
   const workbook = new excelModule.Workbook();
@@ -124,11 +128,12 @@ async function readWorkbook(file: File, csvEncoding: CsvEncoding = "auto", csvDe
   return { fileName: file.name, kind: "xlsx", formulaCellCount, sheets };
 }
 
-function toSheetData(workbook: WorkbookData, sheetIndex: number, headerRow: number): SheetData {
+export function toSheetData(workbook: WorkbookData, sheetIndex: number, headerRow: number): SheetData {
   const source = workbook.sheets[sheetIndex];
   if (!source || source.rows.length < 2) throw new Error("La hoja necesita una fila de encabezados y al menos una fila de datos.");
   if (headerRow < 0 || headerRow >= source.rows.length - 1) throw new Error("La fila de encabezados no deja filas de datos para comparar.");
-  const rows = source.rows.slice(headerRow + 1).map((row, dataIndex) => Object.assign([...row], { sourceRowNumber: row.sourceRowNumber ?? headerRow + dataIndex + 2 }));
+  const rows = source.rows.slice(headerRow + 1).map((row, dataIndex) => Object.assign([...row], { sourceRowNumber: row.sourceRowNumber ?? headerRow + dataIndex + 2 })).filter((row) => !isEmptyRow(row));
+  if (!rows.length) throw new Error("La hoja no contiene filas de datos después de los encabezados.");
   if (rows.length > MAX_ROWS) throw new Error(`La hoja supera el límite de ${MAX_ROWS.toLocaleString("es")} filas.`);
   const headers = source.rows[headerRow].map((cell, index) => cellText(cell) || `Columna ${index + 1}`);
   if (headers.length < 2) throw new Error("La hoja necesita al menos dos columnas.");
@@ -214,7 +219,15 @@ export default function PayrollCompare() {
     setProfileDirty(Boolean(selectedProfileId && configuration && savedProfileConfigurationRef.current && JSON.stringify(configuration) !== savedProfileConfigurationRef.current));
   }, [csvDelimiterA, csvDelimiterB, csvEncodingA, csvEncodingB, duplicateHandling, fields, headerRowA, headerRowB, keyMappings, numericFormatA, numericFormatB, selectedProfileId, sheetIndexA, sheetIndexB, toleranceKind, toleranceValue]);
   useEffect(() => { accountApi<ProfileBootstrap>("/api/v1/bootstrap").then((data) => { setProfileBootstrap(data); setProfileCompanyId((current) => current || data.companies?.[0]?.organizationId || ""); }).catch(() => undefined); }, []);
-  useEffect(() => { if (!profileCompanyId || !profileBootstrap?.session) { setProfiles([]); return; } accountApi<{ profiles: StoredProfile[] }>(`/api/v1/comparison-profiles?${new URLSearchParams({ organizationId: profileCompanyId })}`).then((data) => setProfiles(data.profiles)).catch(() => setProfiles([])); }, [profileBootstrap?.session, profileCompanyId]);
+  useEffect(() => {
+    setProfiles([]);
+    if (!profileCompanyId || !profileBootstrap?.session) return;
+    const controller = new AbortController();
+    accountApi<{ profiles: StoredProfile[] }>(`/api/v1/comparison-profiles?${new URLSearchParams({ organizationId: profileCompanyId })}`, { signal: controller.signal })
+      .then((data) => { if (!controller.signal.aborted) setProfiles(data.profiles); })
+      .catch(() => { if (!controller.signal.aborted) setProfiles([]); });
+    return () => controller.abort();
+  }, [profileBootstrap?.session, profileCompanyId]);
 
   function markProfileDirty() { if (selectedProfileId) setProfileDirty(true); }
   function applySheet(side: "A" | "B", workbook: WorkbookData, sheetIndex: number, headerRow: number) {
@@ -282,6 +295,8 @@ export default function PayrollCompare() {
 
   async function applyProfile(profile: StoredProfile) {
     if (!workbookA || !workbookB) { setError("Carga ambos archivos antes de aplicar un perfil."); return; }
+    setBusy(true);
+    try {
     setResult(null); setError(""); setMessage("");
     const config = profile.configuration;
     let nextWorkbookA = workbookA;
@@ -315,6 +330,7 @@ export default function PayrollCompare() {
     setProfileNeedsConfirmation(needsConfirmation);
     const versionNotice = config.engineVersion === PAYROLL_COMPARE_VERSION ? "" : config.engineVersion ? ` Este perfil fue guardado con el motor ${config.engineVersion}; la versión actual es ${PAYROLL_COMPARE_VERSION}. La configuración se puede reutilizar, pero el resultado puede variar si cambió la lógica de comparación.` : " Versión del motor no registrada.";
     if (keys.some((mapping) => mapping.keyIndexA < 0 || mapping.keyIndexB < 0) || mappedFields.some((field) => field.amountIndexA < 0 || field.amountIndexB < 0)) setError("El perfil aplicó su hoja y encabezados, pero una columna cambió o es ambigua. Selecciónala manualmente antes de comparar."); else if (needsConfirmation) { setError(""); setMessage(`No se encontró el nombre de hoja guardado. Se sugirió ${resolvedA.suggestedByPosition ? `la hoja ${nextSheetIndexA + 1} del archivo A` : "la hoja del archivo A"}${resolvedA.suggestedByPosition && resolvedB.suggestedByPosition ? " y " : ""}${resolvedB.suggestedByPosition ? `la hoja ${nextSheetIndexB + 1} del archivo B` : ""} por su posición original. Revisa la vista previa y confirma el mapeo antes de comparar.${versionNotice}`); } else { setError(""); setMessage(`Perfil aplicado. Confirma la vista previa antes de comparar.${versionNotice}`); }
+    } finally { setBusy(false); }
   }
 
   async function saveProfile() {
@@ -430,6 +446,7 @@ export default function PayrollCompare() {
   const formatSelect = (side: "A" | "B") => <div className="field"><label htmlFor={`numeric-format-${side}`}>Formato numérico {side}</label><select id={`numeric-format-${side}`} value={side === "A" ? numericFormatA : numericFormatB} onChange={(event) => { if (side === "A") setNumericFormatA(event.target.value as NumericFormat); else setNumericFormatB(event.target.value as NumericFormat); setResult(null); markProfileDirty(); }}><option value="auto">Detectar automáticamente</option><option value="decimal-comma">1.234,56</option><option value="decimal-dot">1,234.56 / 1234.56</option></select></div>;
 
   return <div className="panel">
+    <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <div className="privacy-badge">● Procesamiento local: los archivos no salen de tu navegador</div>
     <p><small>Los decimales configurados cambian solo cómo se muestra cada valor; la comparación usa siempre el valor original y la tolerancia indicada.</small></p>
     <div className="compare-upload-grid">{(["A", "B"] as const).map((side) => {
@@ -465,5 +482,6 @@ export default function PayrollCompare() {
       <div className="table-wrap"><table><thead><tr><th>Referencia</th><th>Filas A</th><th>Filas B</th>{fields.flatMap((field) => [<th key={`${field.label}-a`}>{field.label} A</th>, <th key={`${field.label}-b`}>{field.label} B</th>, <th key={`${field.label}-d`}>Diferencia</th>, <th key={`${field.label}-p`}>%</th>, <th key={`${field.label}-s`}>Estado {field.label}</th>])}<th>Estado general</th></tr></thead><tbody>{visibleRows.map((row) => <tr key={row.key}><td>{row.key}</td><td>{row.sourceRowsA.join(", ") || "—"}</td><td>{row.sourceRowsB.join(", ") || "—"}</td>{row.fields.flatMap((field) => [<td key={`${field.label}-a`}>{formatAmount(field.amountA, field.decimals)}</td>, <td key={`${field.label}-b`}>{formatAmount(field.amountB, field.decimals)}</td>, <td key={`${field.label}-d`}>{signedAmount(field.difference, field.decimals)}</td>, <td key={`${field.label}-p`}>{field.zeroBaseChange ? "Cambio desde cero" : formatPercentage(field.percentage)}</td>, <td key={`${field.label}-s`}><span className={`field-status field-status-${field.status}`}>{statusLabel(field.status)}</span></td>])}<td><strong>{statusLabel(row.status)}</strong></td></tr>)}{visibleRows.length === 0 && <tr><td colSpan={fields.length * 5 + 4}>No hay resultados para este filtro.</td></tr>}</tbody></table></div>
       <div className="pagination" aria-label="Paginación de resultados"><button className="button secondary compact-button" type="button" onClick={() => setResultPage((page) => Math.max(1, page - 1))} disabled={resultPage <= 1}>Anterior</button><span>Página {Math.min(resultPage, totalResultPages)} de {totalResultPages} · {matchedRows.length.toLocaleString("es")} resultados</span><button className="button secondary compact-button" type="button" onClick={() => setResultPage((page) => Math.min(totalResultPages, page + 1))} disabled={resultPage >= totalResultPages}>Siguiente</button></div>
     </section>}
+    </fieldset>
   </div>;
 }

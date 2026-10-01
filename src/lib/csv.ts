@@ -14,11 +14,13 @@ export function decodeCsv(bytes: ArrayBuffer, requested: CsvEncoding = "auto"): 
   }
 }
 
-function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
-  const rows: string[][] = [];
+function parseWithDelimiter(text: string, delimiter: CsvDelimiter, preserveSourceRows = false): Array<string[] & { sourceRowNumber?: number }> {
+  const rows: Array<string[] & { sourceRowNumber?: number }> = [];
   let row: string[] = [];
   let field = "";
   let quoted = false;
+  let lineNumber = 1;
+  let rowStart = 1;
 
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index];
@@ -34,17 +36,20 @@ function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
     } else if ((character === "\n" || character === "\r") && !quoted) {
       if (character === "\r" && next === "\n") index += 1;
       row.push(field.trim());
-      if (row.some((cell) => cell !== "")) rows.push(row);
+      if (preserveSourceRows || row.some((cell) => cell !== "")) rows.push(preserveSourceRows ? Object.assign(row, { sourceRowNumber: rowStart }) : row);
       row = [];
       field = "";
+      lineNumber += 1;
+      rowStart = lineNumber;
     } else {
       field += character;
+      if (character === "\n" || (character === "\r" && next !== "\n")) lineNumber += 1;
     }
   }
 
   if (quoted) throw new Error("El archivo CSV contiene comillas sin cerrar.");
   row.push(field.trim());
-  if (row.some((cell) => cell !== "")) rows.push(row);
+  if (row.some((cell) => cell !== "")) rows.push(preserveSourceRows ? Object.assign(row, { sourceRowNumber: rowStart }) : row);
   return rows;
 }
 
@@ -62,8 +67,8 @@ export function detectCsvDelimiter(text: string): CsvDelimiter {
   return samples.sort((left, right) => right.score - left.score || candidates.indexOf(left.delimiter) - candidates.indexOf(right.delimiter))[0].delimiter;
 }
 
-export function parseCsv(text: string, delimiter = detectCsvDelimiter(text)): string[][] {
-  return parseWithDelimiter(text, delimiter);
+export function parseCsv(text: string, delimiter = detectCsvDelimiter(text), preserveSourceRows = false): Array<string[] & { sourceRowNumber?: number }> {
+  return parseWithDelimiter(text, delimiter, preserveSourceRows);
 }
 
 export function escapeCsvFormula(value: string): string {

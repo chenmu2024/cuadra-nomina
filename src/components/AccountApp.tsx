@@ -27,7 +27,7 @@ interface BootstrapData {
   session: { user: { id: string; name: string; email: string } } | null;
   companies?: Company[];
   plan?: PlanCode;
-  subscription?: { plan: Exclude<PlanCode, "gratis">; status: string; currentPeriodEnd: string | null } | null;
+  subscription?: { plan: Exclude<PlanCode, "gratis">; status: string; currentPeriodEnd: string | null; gracePeriodEnd?: string | null; paidAccess?: boolean } | null;
   limits?: (typeof PLAN_LIMITS)[PlanCode];
   usage?: { savedRuns: number; reminders: number; comparisonProfiles: number; comparisonSummaries: number };
   authAvailable: boolean;
@@ -262,6 +262,7 @@ export default function AccountApp() {
     const runQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedRunPage) });
     for (const [key, value] of Object.entries(filters)) if (value) runQuery.set(key, value);
     const runData = await api<PageResult<Run> & { runs: Run[] }>(`/api/v1/runs?${runQuery}`, { signal });
+    if (signal?.aborted) return;
     setRuns(runData.runs);
     setRunsHaveMore(runData.hasMore);
   }, []);
@@ -278,6 +279,7 @@ export default function AccountApp() {
     }
     const reminderQuery = new URLSearchParams({ organizationId, limit: "50", page: String(requestedReminderPage) });
     const reminderData = await api<PageResult<Reminder> & { reminders: Reminder[] }>(`/api/v1/reminders?${reminderQuery}`, { signal });
+    if (signal?.aborted) return;
     setReminders(reminderData.reminders);
     setRemindersHaveMore(reminderData.hasMore);
   }, []);
@@ -285,6 +287,7 @@ export default function AccountApp() {
   const refreshComparisonSummaries = useCallback(async (organizationId: string, requestedPage = 1, signal?: AbortSignal) => {
     if (!organizationId) { setComparisonSummaries([]); setComparisonSummariesHaveMore(false); setComparisonSummaryCompanyCount(0); return; }
     const data = await api<PageResult<ComparisonSummary> & { summaries: ComparisonSummary[]; companyCount: number }>(`/api/v1/comparison-summaries?${new URLSearchParams({ organizationId, limit: "50", page: String(requestedPage) })}`, { signal });
+    if (signal?.aborted) return;
     setComparisonSummaries(data.summaries);
     setComparisonSummariesHaveMore(data.hasMore);
     setComparisonSummaryCompanyCount(data.companyCount);
@@ -427,8 +430,11 @@ export default function AccountApp() {
 
   async function signOut() {
     await authClient.signOut();
+    setActiveCompanyId("");
     setRuns([]);
     setReminders([]);
+    setComparisonSummaries([]);
+    setComparisonSummaryCompanyCount(0);
     await refreshBootstrap();
   }
 
@@ -484,6 +490,13 @@ export default function AccountApp() {
   }
 
   function selectActiveCompany(organizationId: string) {
+    setRuns([]);
+    setRunsHaveMore(false);
+    setReminders([]);
+    setRemindersHaveMore(false);
+    setComparisonSummaries([]);
+    setComparisonSummariesHaveMore(false);
+    setComparisonSummaryCompanyCount(0);
     setActiveCompanyId(organizationId);
     setRunPage(1);
     setReminderPage(1);
@@ -748,7 +761,7 @@ export default function AccountApp() {
           <h2>{bootstrap.session.user.name}</h2>
           <p>{bootstrap.session.user.email} · Plan {limits.label}</p>
           {bootstrap.subscription && <p>{subscriptionLabel(bootstrap.subscription.status)}{bootstrap.subscription.currentPeriodEnd && ` · ${bootstrap.subscription.status === "canceling" ? "Acceso hasta" : "Próxima renovación"}: ${displayDate(bootstrap.subscription.currentPeriodEnd)}`}</p>}
-          {bootstrap.subscription?.status === "past_due" && <p><strong>Actualiza tu método de pago</strong> desde el <a href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">portal de facturación</a> para conservar la suscripción.</p>}
+          {bootstrap.subscription?.status === "past_due" && <p><strong>Pago pendiente.</strong> {bootstrap.subscription.paidAccess ? `Conservas el acceso de pago hasta ${displayDate(bootstrap.subscription.gracePeriodEnd || "")} (7 días de gracia).` : "El período de gracia terminó. Se aplican los límites de Gratis; tus datos guardados se conservan."} Actualiza tu método de pago desde el <a href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">portal de facturación</a> para recuperar la suscripción.</p>}
           {retainedPaidData && <p className="account-lock">Tu información existente sigue disponible en modo de consulta. Puedes verla, filtrarla, exportarla o eliminarla; actualiza tu plan para crear nuevos registros, seguimientos o empresas.</p>}
         </div>
         <button className="button secondary small" type="button" onClick={signOut}>Cerrar sesión</button>
@@ -772,7 +785,7 @@ export default function AccountApp() {
           <>
             <label className="field account-company-select">
               <span>Empresa activa</span>
-              <select value={activeCompanyId} onChange={(event) => selectActiveCompany(event.target.value)}>
+              <select value={activeCompanyId} disabled={busy} onChange={(event) => selectActiveCompany(event.target.value)}>
                 {bootstrap.companies?.map((company) => <option key={company.organizationId} value={company.organizationId}>{company.name}</option>)}
               </select>
             </label>
@@ -903,7 +916,7 @@ export default function AccountApp() {
               ? "10 perfiles reutilizables, resúmenes de revisión, historial, empresas, seguimientos de fechas y exportación por empresa."
               : "100 perfiles y límites altos para gestionar varias empresas o clientes, con resúmenes, historial, seguimientos y exportación por empresa.";
             const isCurrentPlan = plan === code;
-            const hasPaidPlan = plan !== "gratis";
+            const hasPaidPlan = Boolean(bootstrap.subscription) || plan !== "gratis";
             return <article className={planIntent === code ? "selected-plan" : undefined} key={code}><strong>{option.label}</strong><span>{option.monthlyPriceUsd} USD al mes</span><p>{option.companyLimit} empresas · {option.savedRunLimit} cálculos · {option.reminderLimit} seguimientos · {option.comparisonProfileLimit} perfiles</p><p>{value}</p><p>Precio base mensual; los impuestos y el total definitivo se muestran antes de pagar.</p>{isCurrentPlan ? <button className="button small" type="button" disabled>Plan actual</button> : hasPaidPlan ? <a className="button secondary small" href={BILLING_PORTAL_URL} target="_blank" rel="noopener noreferrer">Administrar suscripción</a> : <button className="button small" type="button" disabled={!bootstrap.billingAvailable || busy} onClick={() => upgrade(code)}>Elegir plan</button>}</article>;
           })}
         </div>

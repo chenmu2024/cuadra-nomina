@@ -234,4 +234,26 @@ const machineRule = JSON.parse(await readFile(path.join(root, "dist", "rules", "
 if (machineRule.rulePack?.id !== releaseConfig.ruleSet.id) throw new Error("El Rule Pack JSON no coincide con la versión activa.");
 if (machineRule.rules?.factorIntegration?.yearDays !== 365) throw new Error("El Rule Pack JSON no conserva el denominador de la calculadora.");
 
-console.log("Build verificado: marca, países, herramienta local, canonicals, sin hreflang cruzado inapropiado, redirects, sitemap, noindex y activos presentes.");
+// Include hydrated islands in the initial graph, but not dynamic import() edges.
+// ExcelJS must stay behind actual workbook/report use, never eager page loading.
+async function checkInitialExcelDependencies(htmlPath) {
+  const html = await readFile(htmlPath, "utf8");
+  const queue = [...html.matchAll(/(?:src|component-url|renderer-url|href)="(\/_astro\/[^"?#]+\.js)"/g)]
+    .map((match) => path.join(root, "dist", match[1]));
+  const visited = new Set();
+  while (queue.length) {
+    const file = queue.pop();
+    if (visited.has(file)) continue;
+    visited.add(file);
+    if (/exceljs/i.test(path.basename(file))) throw new Error(`${htmlPath} carga ExcelJS de forma inicial.`);
+    const source = await readFile(file, "utf8");
+    for (const match of source.matchAll(/\b(?:import|export)(?:[^;"']*?\bfrom\s*)?["'](\.[^"']+)["']/g)) {
+      queue.push(path.resolve(path.dirname(file), match[1]));
+    }
+  }
+}
+for await (const file of filesIn(path.join(root, "dist"))) {
+  if (file.endsWith(".html")) await checkInitialExcelDependencies(file);
+}
+
+console.log("Build verificado: marca, países, herramienta local, canonicals, sin hreflang cruzado inapropiado, redirects, sitemap, noindex y activos presentes. ExcelJS fuera de la carga inicial.");

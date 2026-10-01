@@ -1,6 +1,6 @@
 # Analítica anónima y Core Web Vitals
 
-La integración está preparada para Cloudflare Zaraz y permanece desactivada en `src/config/release.json`. No transmite eventos mientras `analytics.enabled` sea `false`.
+La integración está preparada para Cloudflare Zaraz y permanece desactivada en `src/config/release.json`. No transmite eventos mientras `analytics.enabled` o `analytics.reviewed` sea `false`.
 
 ## Activación controlada
 
@@ -29,9 +29,17 @@ Referencia de la API utilizada: <https://developers.cloudflare.com/zaraz/web-api
 | `subscription_activated` | `plan` | Evento de suscripción activa, preparado desde el webhook firmado |
 | `subscription_canceled` | `plan` | Evento de suscripción cancelada, preparado desde el webhook firmado |
 | `source_link_clicked` | Ninguna | Apertura de una fuente oficial |
-| `web_vital` | `metric`, `metric_id`, `metric_value`, `rating` | Distribución real de LCP, INP y CLS |
+| `payroll_compare_started` / `payroll_compare_completed` | `file_format`, `row_count_bucket`, `field_count_bucket`, `result_bucket` | Uso del comparador sin datos de celdas |
+| `payroll_report_exported` | `file_format`, `row_count_bucket`, `field_count_bucket` | Exportación local |
+| `comparison_profile_saved` / `comparison_profile_updated` | `plan`, `field_count_bucket` | Plantillas reutilizables |
+| `comparison_summary_saved` | `plan`, `privacy_mode`, `row_count_bucket`, `field_count_bucket` | Resumen voluntario |
+| `web_vital` | `metric`, `metric_value`, `rating` | Distribución real de LCP, INP y CLS; sin identificador de medición |
 
-Las únicas dimensiones de negocio permitidas son `country`, `tool` y `plan`; los eventos de alta y suscripción no añaden identificadores. El código filtra las propiedades en tiempo de ejecución. No se permite enviar salarios, factores introducidos, SBC, fechas, referencias, número de filas, nombres de archivo, correo, CURP, RFC, NSS, empresas ni contenido de celdas. Mientras `analytics.enabled` sea `false`, estos eventos no se transmiten; los cambios de suscripción permanecen únicamente como eventos de auditoría internos.
+Las dimensiones de negocio son `country`, `tool` y `plan`, junto con categorías cerradas de formato, privacidad y tamaño. Los tamaños se agrupan, nunca se envían recuentos exactos. El código valida los nombres de evento, las claves y sus valores en tiempo de ejecución; no permite texto libre dentro de una clave válida. No se permite enviar salarios, factores introducidos, SBC, fechas, referencias, nombres de archivo, correo, CURP, RFC, NSS, empresas ni contenido de celdas. Los cambios de suscripción permanecen únicamente como eventos de auditoría internos: no se afirma que ya exista una medición de conversión del webhook.
+
+## Evidencia del 1 de octubre de 2026
+
+Con archivos sintéticos, el comparador público no emitió solicitudes durante la importación y comparación CSV. XLSX solo solicitó el script ExcelJS del propio dominio. No se detectó `window.zaraz` en la portada. Esto confirma el comportamiento observado con analítica desactivada, no audita las acciones futuras de Zaraz. La activación sigue pendiente de comprobar la configuración real del proveedor y sus solicitudes; no se han cambiado los dos indicadores a `true`.
 
 ## Interpretación de rendimiento
 

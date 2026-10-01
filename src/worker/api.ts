@@ -441,7 +441,7 @@ async function bootstrap(request: Request, env: Env, auth: ReturnType<typeof cre
         (SELECT COUNT(*) FROM comparisonSummary WHERE createdBy = ?) AS comparisonSummaries`,
     ).bind(session.user.id, session.user.id, session.user.id, session.user.id, session.user.id).first<{ savedRuns: number; reminders: number; comparisonProfiles: number; comparisonSummaries: number }>(),
   ]);
-  const plan = subscription?.plan || "gratis";
+  const plan = subscription?.paidAccess ? subscription.plan : "gratis";
 
   return json({
     session: { user: { id: session.user.id, name: session.user.name, email: session.user.email } },

@@ -13,6 +13,7 @@ const ACTIVE_STATUSES = "'active', 'trialing', 'canceling', 'past_due'";
 const SUPPORTED_CURRENCIES = new Set(["USD", "EUR", "GBP", "JPY", "HKD"]);
 export const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
 export const CHECKOUT_LANGUAGE: CashierLanguage = "es-MX";
+export const PAST_DUE_GRACE_DAYS = 7;
 
 export type CheckoutProviderErrorCode =
   | "waffo_invalid_request"
@@ -26,12 +27,25 @@ interface BillingSubscriptionRow {
   plan: string;
   status: string;
   currentPeriodEnd: string | null;
+  pastDueSince: string | null;
 }
 
 export interface UserSubscription {
   plan: Exclude<PlanCode, "gratis">;
   status: string;
   currentPeriodEnd: string | null;
+  gracePeriodEnd: string | null;
+  paidAccess: boolean;
+}
+
+export function subscriptionAccess(status: string, pastDueSince: string | null, now = Date.now()) {
+  if (status !== "past_due") return { paidAccess: ["active", "trialing", "canceling"].includes(status), gracePeriodEnd: null };
+  const started = pastDueSince ? Date.parse(pastDueSince) : NaN;
+  const end = started + PAST_DUE_GRACE_DAYS * 24 * 60 * 60 * 1000;
+  return {
+    paidAccess: Number.isFinite(end) && now < end,
+    gracePeriodEnd: Number.isFinite(end) ? new Date(end).toISOString() : null,
+  };
 }
 
 export class BillingConflictError extends Error {}
@@ -133,18 +147,19 @@ export function isBillingConfigured(env: Env): boolean {
 
 export async function getUserSubscription(env: Env, userId: string): Promise<UserSubscription | null> {
   const row = await env.DB.prepare(
-    `SELECT plan, status, currentPeriodEnd FROM billingSubscription
+    `SELECT plan, status, currentPeriodEnd, pastDueSince FROM billingSubscription
      WHERE userId = ? AND status IN (${ACTIVE_STATUSES})
      ORDER BY currentPeriodEnd DESC LIMIT 1`,
   ).bind(userId).first<BillingSubscriptionRow>();
   const plan = normalizePlan(row?.plan);
   return plan === "gratis" || !row
     ? null
-    : { plan, status: row.status, currentPeriodEnd: row.currentPeriodEnd };
+    : { plan, status: row.status, currentPeriodEnd: row.currentPeriodEnd, ...subscriptionAccess(row.status, row.pastDueSince) };
 }
 
 export async function getUserPlan(env: Env, userId: string): Promise<PlanCode> {
-  return (await getUserSubscription(env, userId))?.plan || "gratis";
+  const subscription = await getUserSubscription(env, userId);
+  return subscription?.paidAccess ? subscription.plan : "gratis";
 }
 
 export async function createCheckout(
@@ -283,13 +298,17 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
     statements.push(
       env.DB.prepare(
         `INSERT INTO billingSubscription
-          (id, userId, plan, status, currentPeriodStart, currentPeriodEnd, environment, createdAt, updatedAt)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, userId, plan, status, currentPeriodStart, currentPeriodEnd, environment, createdAt, updatedAt, pastDueSince)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            plan = excluded.plan,
            status = excluded.status,
            currentPeriodStart = COALESCE(excluded.currentPeriodStart, billingSubscription.currentPeriodStart),
            currentPeriodEnd = COALESCE(excluded.currentPeriodEnd, billingSubscription.currentPeriodEnd),
+           pastDueSince = CASE
+             WHEN excluded.status = 'past_due' AND billingSubscription.status = 'past_due'
+               THEN COALESCE(billingSubscription.pastDueSince, excluded.pastDueSince)
+             ELSE excluded.pastDueSince END,
            updatedAt = excluded.updatedAt`,
       ).bind(
         event.data.orderId,
@@ -301,6 +320,7 @@ export async function handleBillingWebhook(request: Request, env: Env): Promise<
         event.mode,
         now,
         now,
+        status === "past_due" ? now : null,
       ),
       env.DB.prepare(
         `INSERT INTO auditEvent

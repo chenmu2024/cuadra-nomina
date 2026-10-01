@@ -2,6 +2,17 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 describe("creación de empresas", () => {
+  it("descarta respuestas abortadas y limpia los datos al cambiar de empresa o salir", async () => {
+    const source = await readFile(new URL("./AccountApp.tsx", import.meta.url), "utf8");
+    expect(source.match(/if \(signal\?\.aborted\) return;/g)).toHaveLength(3);
+    const switchHandler = source.slice(source.indexOf("function selectActiveCompany"), source.indexOf("async function saveCalculation"));
+    expect(switchHandler).toContain("setRuns([])");
+    expect(switchHandler).toContain("setReminders([])");
+    expect(switchHandler).toContain("setComparisonSummaries([])");
+    const logout = source.slice(source.indexOf("async function signOut"), source.indexOf("async function createCompany"));
+    expect(logout).toContain('setActiveCompanyId("")');
+    expect(logout).toContain("setComparisonSummaries([])");
+  });
   it("conserva el formulario antes de las operaciones asíncronas", async () => {
     const source = await readFile(new URL("./AccountApp.tsx", import.meta.url), "utf8");
     const handlerStart = source.indexOf("async function createCompany");

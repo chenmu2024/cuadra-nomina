@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WebhookEventType } from "@waffo/pancake-ts";
-import { handleBillingWebhook } from "./billing";
-import type { Env } from "./types";
+import { handleBillingWebhook } from "../worker/billing";
+import type { Env } from "../worker/types";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
 
 const webhookMock = vi.hoisted(() => ({ event: null as unknown }));
 vi.mock("@waffo/pancake-ts", async (importOriginal) => {
@@ -76,6 +78,40 @@ function signedRequest() {
 
 describe("Waffo subscription event processing after SDK verification", () => {
   beforeEach(() => { webhookMock.event = null; });
+
+  it("persists first past-due receipt across retries, clears on recovery, and starts a new episode", async () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec(`CREATE TABLE billingSubscription (
+        id TEXT PRIMARY KEY, userId TEXT, plan TEXT, status TEXT,
+        currentPeriodStart TEXT, currentPeriodEnd TEXT, environment TEXT,
+        createdAt TEXT, updatedAt TEXT
+      );`);
+      db.exec("INSERT INTO billingSubscription VALUES ('legacy','u','profesional','past_due',NULL,NULL,'prod','2026-01-01','2026-09-01')");
+      db.exec(readFileSync(new URL("../../migrations/0008_billing_grace.sql", import.meta.url), "utf8"));
+      expect(db.prepare("SELECT pastDueSince FROM billingSubscription WHERE id='legacy'").get()).toMatchObject({ pastDueSince: "2026-09-01" });
+      vi.useFakeTimers();
+      for (const [date, status] of [
+        ["2026-10-01", WebhookEventType.SubscriptionPastDue],
+        ["2026-10-05", WebhookEventType.SubscriptionPastDue],
+        ["2026-10-09", WebhookEventType.SubscriptionRecovered],
+        ["2026-11-01", WebhookEventType.SubscriptionPastDue],
+      ]) {
+        vi.setSystemTime(new Date(`${date}T00:00:00Z`));
+        webhookMock.event = { ...baseEvent, eventType: status, eventId: date };
+        const { env, bound } = testEnv({ userId: "user-1", plan: "profesional", status: "active" });
+        expect((await handleBillingWebhook(signedRequest(), env)).status).toBe(200);
+        const insert = bound.find((item) => item.sql.includes("INSERT INTO billingSubscription"))!;
+        db.prepare(insert.sql).run(...insert.values as Array<string | null>);
+        const row = db.prepare("SELECT pastDueSince FROM billingSubscription WHERE id='ORD_1'").get();
+        const expected = status === WebhookEventType.SubscriptionRecovered ? null : `${date === "2026-10-05" ? "2026-10-01" : date}T00:00:00.000Z`;
+        expect(row).toMatchObject({ pastDueSince: expected });
+      }
+    } finally {
+      vi.useRealTimers();
+      db.close();
+    }
+  });
 
   it("renews an existing subscription when the event omits buyer identity", async () => {
     webhookMock.event = baseEvent;

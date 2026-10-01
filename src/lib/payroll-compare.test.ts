@@ -7,7 +7,22 @@ const singleField = {
 };
 
 describe("comparación universal de nómina", () => {
-  it("expone una versión estable del motor", () => expect(PAYROLL_COMPARE_VERSION).toBe("PAYROLL-COMPARE-2026-09-1"));
+  it("expone una versión estable del motor", () => expect(PAYROLL_COMPARE_VERSION).toBe("PAYROLL-COMPARE-2026-10-1"));
+  it("no confunde componentes de clave que contienen el separador visible", () => {
+    const options = { keyMappings: [{ label: "Empleado", keyIndexA: 0, keyIndexB: 0 }, { label: "Periodo", keyIndexA: 1, keyIndexB: 1 }], fields: [{ label: "Neto", amountIndexA: 2, amountIndexB: 2 }] };
+    const result = comparePayrollRows([["A | B", "C", 100]], [["A", "B | C", 100]], options);
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows.map((row) => row.status).sort()).toEqual(["SOLO_ARCHIVO_A", "SOLO_ARCHIVO_B"]);
+  });
+
+  it("no sobrescribe una clave real con el sufijo de una fila duplicada", () => {
+    const rows = [["EMP", 100], ["EMP", 200], ["EMP · 1", 300]];
+    const result = comparePayrollRows(rows, rows, { ...singleField, duplicateHandling: "separate" });
+    expect(result.rows).toHaveLength(3);
+    expect(new Set(result.rows.map((row) => row.key)).size).toBe(3);
+    expect(result.controlTotals[0]).toMatchObject({ totalA: 600, totalB: 600, validValuesA: 3, validValuesB: 3 });
+    expect(result.rows.every((row) => row.status === "SIN_CAMBIO")).toBe(true);
+  });
   it("normaliza referencias sin cambiar su contenido identificador", () => expect(normalizeEmployeeKey("  ab  01 ")).toBe("AB 01"));
 
   it.each([["1.234,56", 1234.56], ["1,234.56", 1234.56], ["1234,50", 1234.5], ["$ 2 500.00", 2500], ["(300,25)", -300.25]])("interpreta %s como importe", (raw, expected) => expect(parsePayrollAmount(raw)).toBe(expected));
