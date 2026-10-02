@@ -76,7 +76,7 @@ const pages = [
   ["precios/index.html", "Elige el nivel", `${siteUrl}/precios/`],
   ...countryPages.map(([code, name]) => [`${code}/index.html`, `Nómina en ${name}`, `${siteUrl}/${code}/`]),
   ...countryPages.filter(([code]) => code !== "mx").map(([code, name]) => [
-    `${code}/calculadora-vacaciones/index.html`, `Calculadora de vacaciones en ${name}`, `${siteUrl}${vacationPaths[code]}`,
+    `${code}/calculadora-vacaciones/index.html`, code === "pe" ? "Referencia de duración anual de vacaciones en Perú" : `Calculadora de vacaciones en ${name}`, `${siteUrl}${vacationPaths[code]}`,
   ]),
   ["mx/factor-de-integracion-imss/index.html", "Calculadora de Factor de Integración IMSS y Salario Base de Cotización", `${siteUrl}/mx/factor-de-integracion-imss/`],
   ["mx/dias-de-vacaciones-mexico/index.html", "Días de Vacaciones en México por Antigüedad", `${siteUrl}/mx/dias-de-vacaciones-mexico/`],
@@ -174,6 +174,21 @@ if (!redirects.includes("/factor-de-integracion-imss /mx/factor-de-integracion-i
 if (!redirects.includes("/mx/calculadora-vacaciones /mx/dias-de-vacaciones-mexico/ 301")) throw new Error("Falta consolidar la calculadora duplicada de vacaciones en México.");
 
 const toolPage = await readFile(path.join(root, "dist", "validar-nomina-excel", "index.html"), "utf8");
+const editorialMetadata = JSON.parse(await readFile(path.join(root, "src", "config", "content-metadata.json"), "utf8"));
+for (const route of ["/validar-nomina-excel/", ...Object.values(vacationPaths).filter((route) => !route.startsWith("/mx/"))]) {
+  const html = await readFile(path.join(root, "dist", route, "index.html"), "utf8");
+  const date = editorialMetadata[route].contentUpdatedAt;
+  const visibleDate = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)).replaceAll(".", "");
+  if (!html.includes(`contenido actualizado el ${visibleDate}`) || !html.includes(`"dateModified":"${date}"`)) throw new Error(`Las fechas visibles y de schema no coinciden en ${route}.`);
+}
+for (const expected of ["Resultados reproducibles", "Cambio desde cero", "Comparación bloqueada", "DENTRO_TOLERANCIA", "Totales efectivos:"]) {
+  if (!toolPage.includes(expected)) throw new Error(`El HTML estático del comparador no contiene ${expected}.`);
+}
+for (const side of ["A", "B"]) {
+  const download = `/downloads/ejemplo-comparacion-${side}.csv`;
+  if (!toolPage.includes(download)) throw new Error(`Falta el enlace al CSV ficticio ${side}.`);
+  await access(path.join(root, "dist", download));
+}
 if (!toolPage.includes("los archivos no salen de tu navegador")) throw new Error("El comparador no muestra su garantía de procesamiento local.");
 const spanishVacationPage = await readFile(path.join(root, "dist", "es", "calculadora-vacaciones", "index.html"), "utf8");
 if (!spanishVacationPage.includes("1 año completo") || spanishVacationPage.includes("1 años completos")) throw new Error("Los casos verificados no respetan el singular de antigüedad.");

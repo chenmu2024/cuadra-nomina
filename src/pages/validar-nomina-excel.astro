@@ -3,9 +3,18 @@ import PayrollCompare from "../components/PayrollCompare";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { COUNTRIES } from "../data/countries";
 import { makeBreadcrumbSchema } from "../lib/seo";
+import { formatSpanishDate, getContentMetadata } from "../lib/content-metadata";
+import { comparePayrollRows, PAYROLL_COMPARE_VERSION } from "../lib/payroll-compare";
+import { PAYROLL_REVIEW_EXAMPLE, DUPLICATE_EXAMPLE_A, DUPLICATE_EXAMPLE_B, EXAMPLE_OPTIONS } from "../data/payroll-review-example";
 
 const title = "Comparar nóminas en Excel o CSV gratis | CuadraNómina";
 const description = "Compara dos archivos de nómina en Excel o CSV sin subirlos. Empareja claves, varios importes, tolerancias y exporta anomalías.";
+const contentDate = formatSpanishDate(getContentMetadata("/validar-nomina-excel/").contentUpdatedAt);
+const formatAmount = (value: number | null) => value === null ? "—" : new Intl.NumberFormat("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+const duplicateExamples = (["block", "sum", "last"] as const).map((duplicateHandling) => ({
+  policy: { block: "Bloquear (predeterminado)", sum: "Sumar importes", last: "Usar la última fila" }[duplicateHandling],
+  result: comparePayrollRows(DUPLICATE_EXAMPLE_A, DUPLICATE_EXAMPLE_B, { ...EXAMPLE_OPTIONS, duplicateHandling }),
+}));
 const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: "Comparar nóminas", path: "/validar-nomina-excel/" },
@@ -18,7 +27,8 @@ const schema = makeBreadcrumbSchema([
       <p class="eyebrow">Herramienta gratuita para cualquier país</p>
       <h1>Compara dos nóminas en Excel o CSV</h1>
       <p class="lede">Detecta gratis referencias nuevas, ausentes e importes que cambiaron entre dos archivos. Puedes combinar columnas para formar una clave y comparar varios conceptos sin subir los documentos.</p>
-      <span class="updated">Motor versionado · procesamiento local · revisado el 22 sep 2026</span>
+      <span class="updated">Motor {PAYROLL_COMPARE_VERSION} · contenido actualizado el {contentDate}</span>
+      <p><a href="#ejemplo-revision">Ver un ejemplo de comparación con archivos ficticios</a></p>
     </div>
   </header>
   <section class="section compact">
@@ -28,6 +38,20 @@ const schema = makeBreadcrumbSchema([
     <div class="container prose">
       <h2>Qué puede encontrar el comparador</h2>
       <p><strong>Respuesta directa:</strong> une las filas por una o varias columnas que emparejas entre ambos archivos, por ejemplo empleado + período. Compara a la vez neto, bruto, bonos, deducciones, horas u otros conceptos. Clasifica cambios, referencias presentes en un solo archivo, coincidencias e importes que no se pudieron interpretar.</p>
+      <h2 id="ejemplo-revision">Ejemplo: revisar cambios de nómina en dos CSV</h2>
+      <p>Estos datos son ficticios, no corresponden a una empresa real y no constituyen un testimonio de cliente. Los resultados de las tablas se generan con el mismo motor del comparador. Puedes reproducirlos sin registro con <a href="/downloads/ejemplo-comparacion-A.csv" download>el CSV de ejemplo A</a> y <a href="/downloads/ejemplo-comparacion-B.csv" download>el CSV de ejemplo B</a>.</p>
+      <ol class="legal-list">
+        <li>Selecciona Referencia como clave y Neto como campo en ambos archivos, con encabezados en la primera fila.</li>
+        <li>Usa formato decimal con punto, dos decimales y tolerancia absoluta de 0,02. Los importes se comparan en la misma moneda, sin conversión.</li>
+        <li>Revisa los cambios y los totales efectivos. Estar dentro de tolerancia no significa que la diferencia matemática sea cero.</li>
+      </ol>
+      <div class="table-wrap"><table><caption>Resultados reproducibles con tolerancia absoluta de 0,02</caption><thead><tr><th scope="col">Referencia ficticia</th><th scope="col">Neto A</th><th scope="col">Neto B</th><th scope="col">Diferencia B − A</th><th scope="col">Estado</th></tr></thead><tbody>{PAYROLL_REVIEW_EXAMPLE.rows.map((row) => <tr><th scope="row">{row.key}</th><td>{formatAmount(row.fields[0].amountA)}</td><td>{formatAmount(row.fields[0].amountB)}</td><td>{formatAmount(row.fields[0].difference)}</td><td>{row.status}{row.hasZeroBaseChange && " · Cambio desde cero"}</td></tr>)}</tbody></table></div>
+      <p>Cuando A es cero y B no lo es, no existe una base porcentual válida: se muestra “Cambio desde cero”, no un porcentaje inventado. La tolerancia porcentual no convierte este caso en coincidencia.</p>
+      <p><strong>Totales efectivos:</strong> A = {formatAmount(PAYROLL_REVIEW_EXAMPLE.controlTotals[0].totalA)}; B = {formatAmount(PAYROLL_REVIEW_EXAMPLE.controlTotals[0].totalB)}; diferencia = {formatAmount(PAYROLL_REVIEW_EXAMPLE.controlTotals[0].difference)}. La tolerancia clasifica las filas, pero no elimina sus importes del total.</p>
+      <h3>Qué cambia al encontrar una clave repetida</h3>
+      <p>En otro ejemplo, A contiene dos filas FICT-DUP de 100 y 50, mientras B contiene una fila de 50. Por defecto la revisión se bloquea. Solo si eliges conscientemente una estrategia se calculan los resultados siguientes:</p>
+      <div class="table-wrap"><table><caption>La estrategia elegida determina los totales de comparación</caption><thead><tr><th scope="col">Tratamiento</th><th scope="col">Total efectivo A</th><th scope="col">Total efectivo B</th><th scope="col">Resultado</th></tr></thead><tbody>{duplicateExamples.map(({ policy, result }) => <tr><th scope="row">{policy}</th><td>{result.blocked ? "No comparado" : formatAmount(result.controlTotals[0].totalA)}</td><td>{result.blocked ? "No comparado" : formatAmount(result.controlTotals[0].totalB)}</td><td>{result.blocked ? "Comparación bloqueada" : result.rows[0].status}</td></tr>)}</tbody></table></div>
+      <p>También existe la opción de comparar las filas por su orden; úsala únicamente si ese orden permite emparejarlas correctamente. Una coincidencia numérica no determina qué archivo es correcto ni acredita cumplimiento legal.</p>
       <h2>Claves repetidas y tolerancias</h2>
       <p>Si encuentra una clave repetida o incompleta, el comparador se detiene. Debes corregir el archivo o, para duplicados, elegir expresamente si corresponde sumar los importes, usar la última fila o comparar las filas por su orden. También puedes ignorar diferencias pequeñas con una tolerancia por importe o porcentaje; úsala solo cuando la regla de redondeo sea conocida.</p>
       <h2>CSV y fórmulas de Excel</h2>

@@ -2,6 +2,8 @@
 
 Fecha de revisión: 2026-09-23
 
+Actualización de código: 2026-10-03. Se añadieron ejemplos ficticios reproducibles al comparador y textos específicos para las cinco páginas de vacaciones no mexicanas. Las fechas editoriales se sincronizan con el registro existente, sin cambiar la revisión normativa. Esta actualización no confirma indexación, citas ni posiciones. El intento de lectura actual de Search Console terminó por timeout del navegador; no permite concluir que falten permisos. Véase `SEO_GEO_OPERATIONS.md` para el protocolo de evidencia.
+
 ## Implementado en código
 
 - Marca pública única: `CuadraNómina`.

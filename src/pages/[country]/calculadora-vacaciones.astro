@@ -6,6 +6,7 @@ import { COUNTRIES, type CountryGuide } from "../../data/countries";
 import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
 import { getCountryRulePack } from "../../lib/country-rules";
 import { makeBreadcrumbSchema } from "../../lib/seo";
+import { VACATION_PAGE_COPY } from "../../data/vacation-page-copy";
 
 export function getStaticPaths() {
   return COUNTRIES
@@ -17,13 +18,14 @@ interface Props { country: CountryGuide }
 const { country } = Astro.props;
 const pack = getCountryRulePack(country.code);
 const path = `/${country.code}/calculadora-vacaciones/`;
-const title = `Calculadora de vacaciones en ${country.name} | CuadraNómina`;
-const description = `Calcula una referencia de vacaciones por años completos en ${country.name}. Herramienta local, reglas separadas por país y fuentes oficiales.`;
+if (country.code === "mx") throw new Error("México conserva su página propia de vacaciones.");
+const copy = VACATION_PAGE_COPY[country.code];
+const { title, description } = copy;
 const contentDate = formatSpanishDate(getContentMetadata(path).contentUpdatedAt);
 const schema = makeBreadcrumbSchema([{ name: "Inicio", path: "/" }, { name: country.name, path: `/${country.code}/` }, { name: "Calculadora de vacaciones", path }]);
 ---
 <BaseLayout {title} {description} canonicalPath={path} htmlLang={country.locale} ogLocale={country.locale.replace("-", "_")} schemaType="webapp" {schema}>
-  <header class="page-head"><div class="container"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><a href={`/${country.code}/`}>{country.name}</a><span>/</span><span>Vacaciones</span></nav><p class="eyebrow">Herramienta gratuita · {country.name}</p><h1>Calculadora de vacaciones en {country.name}</h1><p class="lede">Calcula una referencia anual por antigüedad sin registro. La regla se limita a {country.name} y enlaza la fuente oficial utilizada.</p><span class="updated">Regla {pack.ruleSetId} · contenido actualizado el {contentDate}</span></div></header>
+  <header class="page-head"><div class="container"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><a href={`/${country.code}/`}>{country.name}</a><span>/</span><span>Vacaciones</span></nav><p class="eyebrow">Herramienta gratuita · {country.name}</p><h1>{country.code === "pe" ? "Referencia de duración anual de vacaciones en Perú" : `Calculadora de vacaciones en ${country.name}`}</h1><p class="lede">{copy.intro}</p><span class="updated">Regla {pack.ruleSetId} · contenido actualizado el {contentDate}</span></div></header>
   <section class="section compact"><div class="container"><CountryVacationCalculator countryCode={pack.code} countryName={pack.name} vacationUnit={pack.vacationUnit} minimumDescription={pack.minimumDescription} limitations={pack.limitations} /></div></section>
   <section class="section compact"><div class="container prose"><p class="eyebrow">Respuesta directa</p><h2>¿Cuál es la referencia anual en {country.name}?</h2><p><strong>{pack.minimumDescription}</strong> La calculadora aplica esta regla según los datos introducidos y muestra la unidad legal correspondiente: {pack.vacationUnit}. <a href={pack.sources[0].url} rel="external noreferrer">Fuente: {pack.sources[0].title}, {pack.sources[0].article}</a>.</p><h2>Qué calcula y qué debes verificar</h2><p>Calcula la antigüedad y la referencia anual dentro del alcance publicado. La regla se mantiene aislada en el módulo de {country.name}; no se aplica automáticamente a otro país. {pack.sourceSummary}</p><p>El resultado no sustituye una liquidación ni la revisión del convenio, contrato, jornada o régimen laboral aplicable. {pack.limitations.join(" ")}</p><VacationRuleEvidence {pack} /><h2>Consulta también</h2><p><a href={`/${country.code}/`}>Volver a la guía de nómina de {country.name}</a> · <a href="/validar-nomina-excel/">Comparar dos nóminas localmente</a> · <a href="/metodologia-editorial/">Cómo revisamos reglas y fuentes</a></p><h2>Fuentes oficiales de esta regla</h2><ul class="source-list">{pack.sources.map((source) => <li><a href={source.url} rel="external noreferrer"><span>{source.title}, {source.article}</span><span aria-hidden="true">↗</span></a></li>)}</ul></div></section>
 </BaseLayout>
