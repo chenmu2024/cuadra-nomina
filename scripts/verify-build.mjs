@@ -139,13 +139,22 @@ for (const relative of [
 
 const robots = await readFile(path.join(root, "dist", "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap-index.xml`)) throw new Error("robots.txt no apunta al sitemap canónico.");
-for (const crawler of ["Googlebot", "Bingbot", "OAI-SearchBot"]) {
-  if (!robots.includes(`User-agent: ${crawler}\nAllow: /`)) throw new Error(`robots.txt no permite explícitamente ${crawler}.`);
+for (const crawler of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"]) {
+  if (!robots.includes(`User-agent: ${crawler}\nAllow: /\nDisallow: /api/`)) throw new Error(`robots.txt no permite explícitamente ${crawler}.`);
 }
 if (!robots.includes("User-agent: GPTBot\nDisallow: /")) throw new Error("robots.txt no separa el rastreador de entrenamiento GPTBot.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
 if (sitemap.includes("/rules/mx/current.json") || sitemap.includes("/rules/mx/versions.json")) throw new Error("El sitemap XML no debe mezclar endpoints JSON con páginas indexables.");
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc);
+if (new Set(locs).size !== locs.length) throw new Error("El sitemap repite URL canónicas.");
+for (const loc of locs) {
+  const url = new URL(loc);
+  if (url.origin !== siteUrl || url.search || url.hash || !url.pathname.endsWith("/")) throw new Error(`URL inválida en sitemap: ${loc}`);
+  const relative = url.pathname === "/" ? "index.html" : `${url.pathname.slice(1)}index.html`;
+  const html = await readFile(path.join(root, "dist", relative), "utf8");
+  if (!html.includes(`<link rel="canonical" href="${loc}">`) || /<meta name="robots" content="[^"]*noindex/i.test(html)) throw new Error(`URL no indexable o canonical incorrecto: ${loc}`);
+}
 const sitemapEntries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)];
 for (const [, loc, lastmod] of sitemapEntries) {
   const pathname = new URL(loc).pathname;
