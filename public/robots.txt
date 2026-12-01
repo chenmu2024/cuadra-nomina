@@ -1,16 +1,43 @@
+# Public content is available to search engines and AI search retrieval.
+# Account API access is governed by authentication, not robots.txt.
 User-agent: Googlebot
 Allow: /
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
 
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
+# Preserve the existing opt-out for OpenAI training.
 User-agent: GPTBot
 Disallow: /
 
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://cuadranomina.com/sitemap-index.xml

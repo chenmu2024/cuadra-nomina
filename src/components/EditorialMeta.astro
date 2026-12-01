@@ -21,7 +21,7 @@ const reviewedAt = /^\d{4}-\d{2}-\d{2}$/.test(RULE_SET.reviewedAt)
   </div>
   <dl>
     <div><dt>Responsable editorial</dt><dd>{responsible}</dd></div>
-    <div><dt>Revisión de reglas</dt><dd>{review.internalReviewed ? "Revisión interna asistida por IA" : "Pendiente"}</dd></div>
+    <div><dt>Revisión de reglas</dt><dd>{review.internalReviewed ? "Revisión interna asistida por IA; sin certificación profesional externa" : "Pendiente"}</dd></div>
     <div><dt>Última revisión documental</dt><dd>{reviewedAt}</dd></div>
     <div><dt>Versión de regla</dt><dd><code>{RULE_SET.id}</code></dd></div>
   </dl>

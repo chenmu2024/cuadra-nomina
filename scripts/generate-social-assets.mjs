@@ -1,9 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 const publicDir = path.join(process.cwd(), "public");
-const releaseConfig = JSON.parse(await readFile(path.join(process.cwd(), "src", "config", "release.json"), "utf8"));
 await mkdir(publicDir, { recursive: true });
 
 const socialSvg = `
@@ -29,7 +28,7 @@ const iconSvg = `
 await Promise.all([
   sharp(Buffer.from(socialSvg)).png({ compressionLevel: 9 }).toFile(path.join(publicDir, "og-default.png")),
   sharp(Buffer.from(iconSvg)).png({ compressionLevel: 9 }).toFile(path.join(publicDir, "apple-touch-icon.png")),
-  writeFile(path.join(publicDir, "robots.txt"), `User-agent: Googlebot\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${releaseConfig.site.url}/sitemap-index.xml\n`, "utf8"),
+  // robots.txt is maintained in public/robots.txt; never regenerate it here.
 ]);
 
 console.log("Activos sociales generados.");
