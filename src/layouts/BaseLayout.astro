@@ -107,7 +107,7 @@ if (schemaType === "webapp") {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={schemaType === "article" ? "article" : "website"} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:site_name" content="CuadraNómina" />
     <meta property="og:title" content={title} />
@@ -117,7 +117,7 @@ if (schemaType === "webapp") {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="CuadraNómina: herramientas para revisar nóminas en español" />
-    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {schemaType === "article" && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
