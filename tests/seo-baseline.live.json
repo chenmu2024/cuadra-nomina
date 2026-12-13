@@ -1,0 +1,304 @@
+{
+  "kind": "seo-live",
+  "production": "https://cuadranomina.com",
+  "status": "PASS",
+  "observed_at": "2026-12-13T10:08:13.569Z",
+  "scope": "Existing public sitemap HTTP observations; no account routes, indexation or actual crawler identity claim",
+  "pages": [
+    {
+      "route": "/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/",
+      "canonical": [
+        "https://cuadranomina.com/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/acerca-de/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/acerca-de/",
+      "canonical": [
+        "https://cuadranomina.com/acerca-de/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/ar/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/ar/",
+      "canonical": [
+        "https://cuadranomina.com/ar/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/ar/calculadora-vacaciones/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/ar/calculadora-vacaciones/",
+      "canonical": [
+        "https://cuadranomina.com/ar/calculadora-vacaciones/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/calculadoras/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/calculadoras/",
+      "canonical": [
+        "https://cuadranomina.com/calculadoras/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/cl/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/cl/",
+      "canonical": [
+        "https://cuadranomina.com/cl/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/cl/calculadora-vacaciones/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/cl/calculadora-vacaciones/",
+      "canonical": [
+        "https://cuadranomina.com/cl/calculadora-vacaciones/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/co/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/co/",
+      "canonical": [
+        "https://cuadranomina.com/co/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/co/calculadora-vacaciones/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/co/calculadora-vacaciones/",
+      "canonical": [
+        "https://cuadranomina.com/co/calculadora-vacaciones/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/es/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/es/",
+      "canonical": [
+        "https://cuadranomina.com/es/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/es/calculadora-vacaciones/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/es/calculadora-vacaciones/",
+      "canonical": [
+        "https://cuadranomina.com/es/calculadora-vacaciones/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/metodologia-editorial/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/metodologia-editorial/",
+      "canonical": [
+        "https://cuadranomina.com/metodologia-editorial/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/",
+      "canonical": [
+        "https://cuadranomina.com/mx/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/como-calcular-factor-de-integracion/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/como-calcular-factor-de-integracion/",
+      "canonical": [
+        "https://cuadranomina.com/mx/como-calcular-factor-de-integracion/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/dias-de-vacaciones-mexico/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/dias-de-vacaciones-mexico/",
+      "canonical": [
+        "https://cuadranomina.com/mx/dias-de-vacaciones-mexico/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/errores-factor-integracion-imss/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/errores-factor-integracion-imss/",
+      "canonical": [
+        "https://cuadranomina.com/mx/errores-factor-integracion-imss/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/factor-de-integracion-imss/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/factor-de-integracion-imss/",
+      "canonical": [
+        "https://cuadranomina.com/mx/factor-de-integracion-imss/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/plantilla-factor-integracion-imss-excel/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/plantilla-factor-integracion-imss-excel/",
+      "canonical": [
+        "https://cuadranomina.com/mx/plantilla-factor-integracion-imss-excel/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/sbc-modificacion-aniversario/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/sbc-modificacion-aniversario/",
+      "canonical": [
+        "https://cuadranomina.com/mx/sbc-modificacion-aniversario/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/mx/tabla-factor-de-integracion/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/mx/tabla-factor-de-integracion/",
+      "canonical": [
+        "https://cuadranomina.com/mx/tabla-factor-de-integracion/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/pe/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/pe/",
+      "canonical": [
+        "https://cuadranomina.com/pe/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/pe/calculadora-vacaciones/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/pe/calculadora-vacaciones/",
+      "canonical": [
+        "https://cuadranomina.com/pe/calculadora-vacaciones/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/precios/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/precios/",
+      "canonical": [
+        "https://cuadranomina.com/precios/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    },
+    {
+      "route": "/validar-nomina-excel/",
+      "http_status": 200,
+      "final_url": "https://cuadranomina.com/validar-nomina-excel/",
+      "canonical": [
+        "https://cuadranomina.com/validar-nomina-excel/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "sitemap_listed": true
+    }
+  ],
+  "provenance": {
+    "source_run": 49096442959,
+    "artifact_id": 16669096309,
+    "entry": "seo-live.json",
+    "source_sha256": "56755c43e146ed5c6c906891b1e65f558e9c3bf68c3019e173df52857646fa23",
+    "workflow_checkout_commit": "7fba06e0df92c4b5d68224c5f57035ea231c4aec"
+  }
+}
