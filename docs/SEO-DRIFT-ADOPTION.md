@@ -1,0 +1,3 @@
+# Shared SEO Drift adoption
+
+Run the existing explicit production smoke script, node scripts/verify-live-seo.mjs. The same HTTP responses now supply an advisory shared report in qa-seo/. Exact canonical, same-origin route and robots checks qualify the evidence independently; the original audit exit status is unchanged. Only existing public sitemap URLs are observed; no account/legal route expansion, additional requests, schedule, deployment or release gate. Incomplete or failed evidence is PARTIAL or absent. Review a successful real report before retaining tests/seo-baseline.live.json. Shared comparator copied verbatim: c3f0305f0f68032219d16366d10373f8d3d65ca0.
