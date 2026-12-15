@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import {mkdir,readFile,writeFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+import {spawn} from "node:child_process";
+import {Workbook} from "exceljs";
+import {TEMPLATE_HEADERS} from "../src/lib/v3-payroll-template.mjs";
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.V3_PLAYWRIGHT_MODULE||"playwright-core");
+const origin="http://127.0.0.1:4397",out="qa-v3-browser";
+await mkdir(out,{recursive:true});
+const server=spawn(process.execPath,["node_modules/astro/astro.js","dev","--host","127.0.0.1","--port","4397"],{stdio:"inherit"});
+const results=[];let browser;
+const values=["0001","2026-12-01","2026-12-15","1000","40","40","10","0","900"];
+const expected={MX01:"1500.00",MX02:"7500.00",MX03:"1285.00",MX04:"800.00",MX05:"1000.00",CO01:"3500.00",CO02:"1000000.00",CO03:"1200000.00",CO04:"1200000.00",CO06:"1200000.00",CO07:"5000000.00"};
+async function ready(){
+ for(let i=0;i<120;i++){try{const r=await fetch(origin+"/__v3-preview/");if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,500));}
+ throw Error("Astro preview not ready");
+}
+async function download(page,button){
+ const [d]=await Promise.all([page.waitForEvent("download",{timeout:90000}),button.click()]);
+ const filename=await d.path();assert(filename);return new Uint8Array(await readFile(filename));
+}
+try{
+ await ready();browser=await chromium.launch({headless:true});
+ for(const [name,width,height] of [["desktop",1440,900],["mobile",390,844]]){
+  const context=await browser.newContext({viewport:{width,height},acceptDownloads:true});
+  const page=await context.newPage(),errors=[],network=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  context.on("request",r=>{if(!r.url().startsWith(origin+"/")&&!r.url().startsWith("blob:")||!["GET","HEAD"].includes(r.method()))network.push({url:r.url(),method:r.method()});});
+  await page.goto(origin+"/__v3-preview/");
+  await page.locator("astro-island:not([ssr])").waitFor({timeout:60000});
+  const select=page.getByLabel("Herramienta",{exact:true});
+  assert.equal(await select.locator("option").count(),12);
+  for(const [id,amount] of Object.entries(expected)){
+   await select.selectOption(id);
+   const confirm=page.getByRole("checkbox"),button=page.getByRole("button",{name:"Calcular prueba"});
+   assert(await button.isDisabled());
+   await confirm.check();await button.click();
+   const result=page.locator(".v3-panel").last();
+   await result.locator("dl").first().waitFor();
+   assert((await result.innerText()).includes(amount),id+" incorrect result");
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+" viewport overflow");
+   await page.screenshot({path:out+"/"+name+"-"+id+".png",fullPage:true});
+   await page.getByRole("button",{name:"Restablecer ejemplo"}).click();
+   assert(await button.isDisabled());
+   assert.equal(await result.locator("dl").count(),0);
+   results.push({viewport:name,tool:id,calculation:"passed",reset:"passed",overflow:"none"});
+  }
+  await select.selectOption("MX01");
+  await page.getByLabel("Base diaria confirmada",{exact:true}).fill("x");
+  await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Calcular prueba"}).click();
+  await page.getByRole("alert").waitFor();assert.equal(await page.locator(".v3-panel").last().locator("dl").count(),0);
+  await select.selectOption("CO05");
+  const template=await download(page,page.getByRole("button",{name:"Descargar plantilla XLSX"}));
+  const w=new Workbook();await w.xlsx.load(template);const s=w.getWorksheet("Nómina");assert.equal(s.getCell("A1").value,"ID empleado");s.addRow(values);
+  await page.locator("input[type=file]").setInputFiles({name:"synthetic.xlsx",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",buffer:Buffer.from(await w.xlsx.writeBuffer())});
+  await page.getByRole("button",{name:"Importar y revisar"}).click();
+  await page.getByRole("heading",{name:"Resumen de revisión · COP"}).waitFor({timeout:90000});
+  assert((await page.locator(".v3-table").innerText()).includes("0001"));assert((await page.locator(".v3-table").innerText()).includes("910.00"));
+  const report=await download(page,page.getByRole("button",{name:"Exportar revisión XLSX"}));
+  const rep=new Workbook();await rep.xlsx.load(report);assert.equal(rep.getWorksheet("Revisión").getCell("F2").value,"910.00");
+  await page.screenshot({path:out+"/"+name+"-CO05.png",fullPage:true});
+  const csv=Buffer.from([TEMPLATE_HEADERS.join(","),values.join(",")].join("\n"));
+  await page.locator("input[type=file]").setInputFiles({name:"synthetic.csv",mimeType:"text/csv",buffer:csv});
+  await page.getByRole("button",{name:"Importar y revisar"}).click();
+  await page.getByRole("heading",{name:"Resumen de revisión · COP"}).waitFor({timeout:90000});
+  await page.locator("input[type=file]").setInputFiles({name:"bad.csv",mimeType:"text/csv",buffer:Buffer.from("invalid,header\n1,2")});
+  await page.getByRole("button",{name:"Importar y revisar"}).click();
+  await page.getByRole("alert").waitFor({timeout:90000});
+  assert.equal(await page.getByRole("button",{name:"Exportar revisión XLSX"}).count(),0);
+  await page.getByRole("button",{name:"Limpiar / cancelar"}).click();
+  assert(await page.getByRole("button",{name:"Importar y revisar"}).isDisabled());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  results.push({viewport:name,tool:"CO05",xlsx:"passed",csv:"passed",invalidFile:"passed",download:"passed",unexpectedNetworkRequests:network.length,pageErrors:errors.length});
+  await context.close();
+ }
+ await writeFile(out+"/results.json",JSON.stringify({status:"passed",results},null,2));
+ console.log("Browser checks passed:",results.length);
+}catch(e){await writeFile(out+"/results.json",JSON.stringify({status:"failed",error:String(e),results},null,2));throw e;}
+finally{await browser?.close();server.kill();}

@@ -21,6 +21,24 @@ jobs:
       - run: npm run public-release-check
       - run: npm run commercial-release-check
       - run: npm run build
+      - name: Install isolated browser QA dependency
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/v3-browser-qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/v3-browser-qa/node_modules/.bin/playwright-core" install chromium --with-deps
+      - name: V3 browser smoke and privacy checks
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        timeout-minutes: 10
+        run: |
+          V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/v3-browser-qa/node_modules/playwright-core" node scripts/verify-v3-browser.mjs
+      - name: Retain V3 browser evidence
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-browser-evidence
+          path: qa-v3-browser/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Explicit existing public production SEO audit (advisory)
         if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[seo-evidence-pilot]'))) }}
         continue-on-error: true
