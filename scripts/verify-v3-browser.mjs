@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {createRequire} from "node:module";
 import {spawn} from "node:child_process";
-import {Workbook} from "exceljs";
+import ExcelJS from "exceljs";
+const {Workbook}=ExcelJS;
 import {TEMPLATE_HEADERS} from "../src/lib/v3-payroll-template.mjs";
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.V3_PLAYWRIGHT_MODULE||"playwright-core");
 const origin="http://127.0.0.1:4397",out="qa-v3-browser";
 await mkdir(out,{recursive:true});
-const server=spawn(process.execPath,["node_modules/astro/astro.js","dev","--host","127.0.0.1","--port","4397"],{stdio:"inherit"});
-const results=[];let browser;
+const server=spawn(process.execPath,["node_modules/.bin/astro","dev","--host","127.0.0.1","--port","4397"],{stdio:"inherit"});
+const results=[];let browser,activePage,activeViewport,activeTool;
 const values=["0001","2026-12-01","2026-12-15","1000","40","40","10","0","900"];
 const expected={MX01:"1500.00",MX02:"7500.00",MX03:"1285.00",MX04:"800.00",MX05:"1000.00",CO01:"3500.00",CO02:"1000000.00",CO03:"1200000.00",CO04:"1200000.00",CO06:"1200000.00",CO07:"5000000.00"};
 async function ready(){
@@ -25,13 +26,16 @@ try{
  for(const [name,width,height] of [["desktop",1440,900],["mobile",390,844]]){
   const context=await browser.newContext({viewport:{width,height},acceptDownloads:true});
   const page=await context.newPage(),errors=[],network=[];
+  activePage=page;activeViewport=name;activeTool="initial";
   page.on("pageerror",e=>errors.push(e.message));
   context.on("request",r=>{if(!r.url().startsWith(origin+"/")&&!r.url().startsWith("blob:")||!["GET","HEAD"].includes(r.method()))network.push({url:r.url(),method:r.method()});});
   await page.goto(origin+"/__v3-preview/");
-  await page.locator("astro-island:not([ssr])").waitFor({timeout:60000});
+  await page.locator("astro-island:not([ssr])").waitFor({state:"attached",timeout:60000});
   const select=page.getByLabel("Herramienta",{exact:true});
   assert.equal(await select.locator("option").count(),12);
   for(const [id,amount] of Object.entries(expected)){
+   activeTool=id;
+   console.log("Testing",name,id);
    await select.selectOption(id);
    const confirm=page.getByRole("checkbox"),button=page.getByRole("button",{name:"Calcular prueba"});
    assert(await button.isDisabled());
@@ -50,6 +54,7 @@ try{
   await page.getByLabel("Base diaria confirmada",{exact:true}).fill("x");
   await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Calcular prueba"}).click();
   await page.getByRole("alert").waitFor();assert.equal(await page.locator(".v3-panel").last().locator("dl").count(),0);
+  activeTool="CO05";console.log("Testing",name,"CO05");
   await select.selectOption("CO05");
   const template=await download(page,page.getByRole("button",{name:"Descargar plantilla XLSX"}));
   const w=new Workbook();await w.xlsx.load(template);const s=w.getWorksheet("Nómina");assert.equal(s.getCell("A1").value,"ID empleado");s.addRow(values);
@@ -77,5 +82,11 @@ try{
  }
  await writeFile(out+"/results.json",JSON.stringify({status:"passed",results},null,2));
  console.log("Browser checks passed:",results.length);
-}catch(e){await writeFile(out+"/results.json",JSON.stringify({status:"failed",error:String(e),results},null,2));throw e;}
+}catch(e){
+ if(activePage) {
+  try{await activePage.screenshot({path:out+"/failure-"+activeViewport+"-"+activeTool+".png",fullPage:true});}catch{}
+  try{await writeFile(out+"/failure-page.txt",(await activePage.locator("body").innerText({timeout:3000})).slice(0,16000));}catch{}
+ }
+ await writeFile(out+"/results.json",JSON.stringify({status:"failed",viewport:activeViewport,tool:activeTool,error:String(e),results},null,2));throw e;
+}
 finally{await browser?.close();server.kill();}

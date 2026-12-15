@@ -21,6 +21,9 @@ jobs:
       - run: npm run public-release-check
       - run: npm run commercial-release-check
       - run: npm run build
+      - name: V3 native Node ExcelJS compatibility
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        run: node scripts/verify-v3-native-excel.mjs
       - name: Install isolated browser QA dependency
         if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
         run: |

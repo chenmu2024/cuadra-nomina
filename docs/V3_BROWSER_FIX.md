@@ -1,0 +1,4 @@
+# V3.9 — corrección de arranque del navegador
+CI 49465178219: instalación, tipos, pruebas unitarias, controles de publicación y build aprobados; el paso Chromium falló antes de abrir una página: Node 24 no expone Workbook como exportación ESM nombrada del paquete CommonJS exceljs. No se generaron capturas ni resultados de herramientas.
+Se corrige la importación nativa y se añade resolución compatible en ambos módulos de Excel V3. Se ejecuta una comprobación nativa independiente de Vitest (plantilla, importación y reporte). El script usa el ejecutable Astro instalado, espera el nodo hidratado en el DOM y conserva evidencia de fallo con herramienta y viewport. Prueba posterior pendiente.
+Se mantienen las doce rutas y reglas deshabilitadas. No se modifican los archivos Excel V1 ni la producción, ni se aprueba ninguna regla laboral.

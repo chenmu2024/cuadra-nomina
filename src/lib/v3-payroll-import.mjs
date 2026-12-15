@@ -109,7 +109,9 @@ function literal(value){
 }
 export async function importPayrollXlsx(buffer){
  const b=bytesOf(buffer);await inspectPayrollXlsx(b);
- const {Workbook}=await import("exceljs");
+ const excel=await import("exceljs");
+ const Workbook=excel.Workbook??excel.default?.Workbook;
+ if(typeof Workbook!=="function")throw new Error("No se pudo cargar ExcelJS.");
  const w=new Workbook();await w.xlsx.load(b);
  const sheet=w.getWorksheet("Nómina");
  if(!sheet||sheet.rowCount>L.rows+1||sheet.columnCount>L.columns)fail("Hoja Nómina no reconocida o demasiado grande.");

@@ -47,7 +47,9 @@ export function reconcilePayrollDraft(rows) {
  return {status:"calculated",currency:"COP",rows:results,totals:{expected:expected.toFixed(2),paid:paid.toFixed(2),balance:due.toFixed(2),excess:excess.toFixed(2)}};
 }
 async function workbook() {
- const {Workbook}=await import("exceljs");
+ const excel=await import("exceljs");
+ const Workbook=excel.Workbook??excel.default?.Workbook;
+ if(typeof Workbook!=="function")throw new Error("No se pudo cargar ExcelJS.");
  return new Workbook();
 }
 function addSheet(w,name,headers,rows) {
