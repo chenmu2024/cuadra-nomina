@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "preparedOn": "2026-12-15",
+  "candidateCommit": "31648cb3057442f484718641c890a8f0ca25a689",
+  "engineRevision": "V5.6-candidate-477700a1ece6f495550d2e5dc78d08f7b9c1998b",
+  "priorAcceptance": {
+    "ciRun": 49477884121,
+    "browserScenarios": 72,
+    "artifact": 16849878958,
+    "status": "passed",
+    "meaning": "Candidate tests and negative authorization checks, not professional review"
+  },
+  "summary": {
+    "tools": 12,
+    "branches": 40,
+    "operations": 32,
+    "approvedOperations": 0
+  },
+  "entries": [
+    {
+      "operation": "MX01-fixed",
+      "toolId": "MX01",
+      "requiredBranches": [
+        "fixed"
+      ],
+      "reference": "LFT 76, 80",
+      "priorDocumentation": [
+        "docs/V4_MX_FIXED_BENEFITS.md"
+      ],
+      "supportedCandidateScope": "Aniversario 2026; cuota fija, días y prima pactados",
+      "reviewRequired": "Escala antigüedad, aniversario, vacaciones pendientes, salario y redondeo.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX01-tax",
+      "toolId": "MX01",
+      "requiredBranches": [
+        "tax"
+      ],
+      "reference": "LISR 93 XIV, 96; RLISR 174",
+      "priorDocumentation": [
+        "docs/V4_MX_BENEFIT_TAX_DISMISSAL.md",
+        "docs/V4_RELEASE_SCOPE.md"
+      ],
+      "supportedCandidateScope": "Exención anual y dos estimaciones de ISR sin subsidio ni ajustes",
+      "reviewRequired": "Cotejo de UMA, acumulación anual, tarifa y redondeo de ambas retenciones.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX02-fixed",
+      "toolId": "MX02",
+      "requiredBranches": [
+        "fixed",
+        "proportional"
+      ],
+      "reference": "LFT 87",
+      "priorDocumentation": [
+        "docs/V4_MX_FIXED_BENEFITS.md"
+      ],
+      "supportedCandidateScope": "Cuota fija, período 2026 y días excluidos confirmados",
+      "reviewRequired": "Contrastar días inclusivos, ausencias computables, mínimo y proporcionalidad.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX02-tax",
+      "toolId": "MX02",
+      "requiredBranches": [
+        "tax"
+      ],
+      "reference": "LISR 93 XIV, 96; RLISR 174",
+      "priorDocumentation": [
+        "docs/V4_MX_BENEFIT_TAX_DISMISSAL.md",
+        "docs/V4_RELEASE_SCOPE.md"
+      ],
+      "supportedCandidateScope": "Exención y estimaciones restringidas de retención",
+      "reviewRequired": "Cotejar exención anual, método opcional, cuota fija y ajuste.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX03-monthly",
+      "toolId": "MX03",
+      "requiredBranches": [
+        "gross-net",
+        "isr",
+        "imss",
+        "subsidy"
+      ],
+      "reference": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168",
+      "priorDocumentation": [
+        "docs/V4_IMSS_MX_OVERTIME.md",
+        "docs/V5_SHORT_VARIABLE.md"
+      ],
+      "supportedCandidateScope": "Mes completo, SBC fijo confirmado, sin incidencias ni excepción de salario mínimo",
+      "reviewRequired": "Contraste SAT/SUA con deducciones, cambio de UMA, cuotas y redondeo.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX03-short",
+      "toolId": "MX03",
+      "requiredBranches": [
+        "gross-net",
+        "isr",
+        "imss",
+        "subsidy"
+      ],
+      "reference": "Anexo 8 RMF 2026 B II–IV; decreto subsidio",
+      "priorDocumentation": [
+        "docs/V5_SHORT_VARIABLE.md"
+      ],
+      "supportedCandidateScope": "7, 10, 15 días dentro de un mes; cuota IMSS y asignación previa confirmadas",
+      "reviewRequired": "Cotejo de tarifa, prorrateo, tope mensual y casos de ajuste excluidos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX03-inverse",
+      "toolId": "MX03",
+      "requiredBranches": [
+        "net-gross",
+        "isr",
+        "imss",
+        "subsidy"
+      ],
+      "reference": "LISR 96; Anexo 8 RMF 2026; decreto subsidio",
+      "priorDocumentation": [
+        "docs/V4_IMSS_MX_OVERTIME.md",
+        "docs/V5_SHORT_VARIABLE.md"
+      ],
+      "supportedCandidateScope": "Deducciones fijas; bruto totalmente gravable",
+      "reviewRequired": "Verificar discontinuidades y múltiples soluciones; no recalcula IMSS.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX03-sbc",
+      "toolId": "MX03",
+      "requiredBranches": [
+        "imss"
+      ],
+      "reference": "LSS 27; LFT 76, 80, 87",
+      "priorDocumentation": [
+        "docs/V4_IMSS_MX_OVERTIME.md",
+        "docs/V4_MX_FIXED_BENEFITS.md"
+      ],
+      "supportedCandidateScope": "Prestaciones fijas y factor V1",
+      "reviewRequired": "Contrastar integración exacta, precisión, fecha aplicable y casos mixtos excluidos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX04-week",
+      "toolId": "MX04",
+      "requiredBranches": [
+        "ordinary",
+        "overtime"
+      ],
+      "reference": "LFT 66, 68 y transitorios II/IV DOF 01-05-2026",
+      "priorDocumentation": [
+        "docs/V4_IMSS_MX_OVERTIME.md"
+      ],
+      "supportedCandidateScope": "Semana ordinaria confirmada, tabla 2026–2030 candidata",
+      "reviewRequired": "Confirmar vigencia de reforma, límites diarios y semanales, excepciones y frontera.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX05-resignation",
+      "toolId": "MX05",
+      "requiredBranches": [
+        "benefits",
+        "termination"
+      ],
+      "reference": "LFT 76, 79, 80, 87",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md"
+      ],
+      "supportedCandidateScope": "Renuncia voluntaria, menos de 15 años, períodos anteriores liquidados",
+      "reviewRequired": "Cotejar derechos pendientes, prima antigüedad, aniversario y proporción.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX05-dismissal",
+      "toolId": "MX05",
+      "requiredBranches": [
+        "indemnity"
+      ],
+      "reference": "LFT 48, 89, 162, 485, 486",
+      "priorDocumentation": [
+        "docs/V4_MX_BENEFIT_TAX_DISMISSAL.md"
+      ],
+      "supportedCandidateScope": "Tres meses y antigüedad confirmados; sin otros derechos controvertidos",
+      "reviewRequired": "Contrastar salario integrado, tope doble mínimo, años proporcionales, 20 días/año excluidos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO01-shift",
+      "toolId": "CO01",
+      "requiredBranches": [
+        "ordinary",
+        "overtime",
+        "rest-day"
+      ],
+      "reference": "CST 160, 161, 168, 179; Ley 2101; Ley 2466",
+      "priorDocumentation": [
+        "docs/V4_RELEASE_SCOPE.md",
+        "docs/V4_IMSS_MX_OVERTIME.md"
+      ],
+      "supportedCandidateScope": "Turno 2026, clasificación ordinaria/extra y descanso confirmados",
+      "reviewRequired": "Contrastar fuente CO directa, divisor 220/210, fecha 15 julio, noche 19–06, descanso y compensatorio.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO01-table",
+      "toolId": "CO01",
+      "requiredBranches": [
+        "ordinary",
+        "overtime",
+        "rest-day"
+      ],
+      "reference": "CST 160, 161, 168, 179; Ley 2101; Ley 2466",
+      "priorDocumentation": [
+        "docs/V4_RELEASE_SCOPE.md"
+      ],
+      "supportedCandidateScope": "Tabla 2026; jornada máxima confirmada",
+      "reviewRequired": "Verificar factores, transición julio y distinción recargo frente a remuneración total.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO02-settlement",
+      "toolId": "CO02",
+      "requiredBranches": [
+        "benefits",
+        "balances",
+        "indemnity"
+      ],
+      "reference": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md",
+        "docs/V5_CO_INTEGRATION.md"
+      ],
+      "supportedCandidateScope": "Salario fijo; períodos anteriores liquidados; indemnización confirmada opcional",
+      "reviewRequired": "Contrastar cada concepto, bases y pagos separados, anticipos excluidos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO03-annual",
+      "toolId": "CO03",
+      "requiredBranches": [
+        "principal",
+        "interest"
+      ],
+      "reference": "CST 249, 253; Ley 52/1975",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md",
+        "docs/V4_RELEASE_SCOPE.md"
+      ],
+      "supportedCandidateScope": "Cesantías anuales sin anticipos; salario fijo",
+      "reviewRequired": "Cotejar base 360, 12% proporcional y créditos por separado.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO03-deposit",
+      "toolId": "CO03",
+      "requiredBranches": [
+        "deposit"
+      ],
+      "reference": "Ley 2466/2025 art.64; Ley 50/1990 art.99",
+      "priorDocumentation": [
+        "docs/V5_CO_INTEGRATION.md"
+      ],
+      "supportedCandidateScope": "Consignación mensual anticipada confirmada, no pago directo",
+      "reviewRequired": "Verificar vigencia, requisitos del mecanismo, base 8.33%, ajuste e intereses excluidos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO03-variable",
+      "toolId": "CO03",
+      "requiredBranches": [
+        "principal",
+        "interest"
+      ],
+      "reference": "CST 253; Ley 52/1975",
+      "priorDocumentation": [
+        "docs/V5_SHORT_VARIABLE.md"
+      ],
+      "supportedCandidateScope": "Ingresos y días de referencia confirmados; sin anticipos",
+      "reviewRequired": "Contrastar año/tiempo menor, cambio de salario, auxilio, causación e interés.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO04-fixed",
+      "toolId": "CO04",
+      "requiredBranches": [
+        "fixed",
+        "proportional"
+      ],
+      "reference": "CST 306",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md",
+        "docs/V4_RELEASE_SCOPE.md"
+      ],
+      "supportedCandidateScope": "Semestre ordinario fijo; días y auxilio confirmados",
+      "reviewRequired": "Verificar devengo, días computables, base y pagos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO04-variable",
+      "toolId": "CO04",
+      "requiredBranches": [
+        "variable",
+        "proportional"
+      ],
+      "reference": "CST 306; orientación MinJusticia",
+      "priorDocumentation": [
+        "docs/V5_SHORT_VARIABLE.md"
+      ],
+      "supportedCandidateScope": "Total salarial computable y período semestral confirmados",
+      "reviewRequired": "Cotejar factores variables, días y auxilio aplicable.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO05-template",
+      "toolId": "CO05",
+      "requiredBranches": [
+        "template"
+      ],
+      "reference": "Sin fórmula tributaria: estructura literal de plantilla",
+      "priorDocumentation": [
+        "docs/V5_FILE_SAFETY.md",
+        "docs/V5_CAPACITY_RELEASE.md"
+      ],
+      "supportedCandidateScope": "XLSX propio, nueve columnas, datos ya determinados",
+      "reviewRequired": "Revisión técnica de privacidad, seguridad y compatibilidad; no certifica cotizaciones.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO05-reconciliation",
+      "toolId": "CO05",
+      "requiredBranches": [
+        "reconciliation"
+      ],
+      "reference": "Aritmética de conciliación de importes suministrados",
+      "priorDocumentation": [
+        "docs/V5_FILE_SAFETY.md",
+        "docs/V5_CAPACITY_RELEASE.md"
+      ],
+      "supportedCandidateScope": "XLSX/CSV locales, límite 20.000 registros",
+      "reviewRequired": "Revisión independiente de seguridad, duplicados, errores y ausencia de datos enviados.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO05-report",
+      "toolId": "CO05",
+      "requiredBranches": [
+        "reconciliation"
+      ],
+      "reference": "Aritmética de conciliación de importes suministrados",
+      "priorDocumentation": [
+        "docs/V5_FILE_SAFETY.md",
+        "docs/V5_CAPACITY_RELEASE.md"
+      ],
+      "supportedCandidateScope": "Reporte XLSX de registros conciliados",
+      "reviewRequired": "Verificar exportación literal, totales y protección de datos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO06-compensation",
+      "toolId": "CO06",
+      "requiredBranches": [
+        "compensation"
+      ],
+      "reference": "CST 186, 189, 192",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md"
+      ],
+      "supportedCandidateScope": "Compensación fija confirmada; máximo 360 días de servicio pendientes",
+      "reviewRequired": "Contrastar divisor, base sin auxilio, períodos previos y compensación variable excluida.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO06-enjoyment",
+      "toolId": "CO06",
+      "requiredBranches": [
+        "enjoyment",
+        "variable"
+      ],
+      "reference": "CST 192",
+      "priorDocumentation": [
+        "docs/V5_SHORT_VARIABLE.md"
+      ],
+      "supportedCandidateScope": "Disfrute variable, promedio y días remunerados confirmados",
+      "reviewRequired": "Verificar promedio de año anterior, conceptos excluidos y días hábiles.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO07-indefinite",
+      "toolId": "CO07",
+      "requiredBranches": [
+        "indefinite"
+      ],
+      "reference": "CST 64",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md"
+      ],
+      "supportedCandidateScope": "Indefinido posterior a régimen histórico; derecho, SMMLV y días confirmados",
+      "reviewRequired": "Contrastar vigencia del mínimo, tramos 10 SMMLV, días, antigüedad y exclusiones.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO07-fixed",
+      "toolId": "CO07",
+      "requiredBranches": [
+        "fixed"
+      ],
+      "reference": "CST 64",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md"
+      ],
+      "supportedCandidateScope": "Término fijo; plazo restante confirmado",
+      "reviewRequired": "Cotejar base, días restantes y derecho.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "CO07-work",
+      "toolId": "CO07",
+      "requiredBranches": [
+        "work-contract"
+      ],
+      "reference": "CST 64",
+      "priorDocumentation": [
+        "docs/V4_TERMINATION.md"
+      ],
+      "supportedCandidateScope": "Obra/labor; plazo restante y derecho confirmados",
+      "reviewRequired": "Cotejar mínimo 15 días, salario, plazo y contrato.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX01-proportional",
+      "toolId": "MX01",
+      "requiredBranches": [
+        "proportional"
+      ],
+      "reference": "LFT 76, 79, 80",
+      "priorDocumentation": [
+        "docs/V5_MX_REMAINING.md"
+      ],
+      "supportedCandidateScope": "Separación confirmada; período actual y bases computables confirmadas",
+      "reviewRequired": "Causación por año de servicio, aniversario, período bisiesto, antigüedad.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX01-variable",
+      "toolId": "MX01",
+      "requiredBranches": [
+        "variable"
+      ],
+      "reference": "LFT 80",
+      "priorDocumentation": [
+        "docs/V5_MX_REMAINING.md"
+      ],
+      "supportedCandidateScope": "Remuneración de vacaciones previamente determinada",
+      "reviewRequired": "Confirmar base variable legal; no estima promedio universal.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX02-variable",
+      "toolId": "MX02",
+      "requiredBranches": [
+        "variable",
+        "proportional"
+      ],
+      "reference": "LFT 87; orientación PROFEDET",
+      "priorDocumentation": [
+        "docs/V5_MX_REMAINING.md"
+      ],
+      "supportedCandidateScope": "Destajo y agente comercial con ingreso y período confirmados",
+      "reviewRequired": "Verificar ventana de promedio, días trabajados, clasificación, remuneraciones.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX04-rest",
+      "toolId": "MX04",
+      "requiredBranches": [
+        "rest-day"
+      ],
+      "reference": "LFT 71, 73, 75",
+      "priorDocumentation": [
+        "docs/V5_MX_REMAINING.md"
+      ],
+      "supportedCandidateScope": "Día completo de descanso confirmado; sin extras concurrentes",
+      "reviewRequired": "Contrastar pago adicional, prima dominical y no duplicación con horas extra.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    },
+    {
+      "operation": "MX05-tax",
+      "toolId": "MX05",
+      "requiredBranches": [
+        "tax"
+      ],
+      "reference": "LISR 93 XIII, 96; art.95 excluido",
+      "priorDocumentation": [
+        "docs/V5_MX_REMAINING.md"
+      ],
+      "supportedCandidateScope": "Exención de separación y tasa confirmada si parte gravada >= último sueldo",
+      "reviewRequired": "Cotejar años fiscales, UMA, clasificación, acumulación, rama inferior y ajustes excluidos.",
+      "reviewStatus": "pending",
+      "reviewer": null,
+      "reviewDate": null,
+      "independentEvidence": null,
+      "approvedEffectiveFrom": null,
+      "approvedEffectiveTo": null
+    }
+  ]
+}
