@@ -1,0 +1,98 @@
+name: V6.9 live browser and account boundary acceptance
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v69-live-browser.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify real production anonymous API boundary
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='https://cuadranomina.com';
+          const get=async path=>{const r=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(20000)});const data=await r.json();return {status:r.status,data};};
+          const boot=await get('/api/v1/bootstrap');console.log('BOOTSTRAP',JSON.stringify(boot));assert.equal(boot.status,200);assert.equal(boot.data.session,null);assert.equal(boot.data.authAvailable,true);assert.equal(boot.data.billingAvailable,true);
+          const session=await get('/api/auth/get-session');console.log('SESSION',JSON.stringify(session));assert.equal(session.status,200);assert.equal(session.data,null);
+          for(const path of ['/api/v1/runs','/api/v1/reminders','/api/v1/export','/api/v1/comparison-profiles','/api/v1/comparison-summaries']){const r=await get(path);console.log('ANONYMOUS',path,r.status,r.data.error);assert.equal(r.status,401);assert.equal(r.data.error,'unauthorized');}
+          JS
+      - name: Verify complete deployed sitemap and search rules
+        if: always()
+        run: node scripts/verify-live-seo.mjs
+      - name: Install existing project test dependencies
+        if: always()
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/live-browser" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/live-browser/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Reuse accepted public-browser scenarios on real production domain
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source=Path('scripts/verify-v3-browser.mjs').read_text()
+          start=source.index('  for(const tool of manifest.tools){\n   activeTool="public-"+tool.id;')
+          end=source.index('  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);',start)
+          prefix=source[:source.index('const origin=')]
+          constants=source[source.index('const values='):source.index('async function ready()')]
+          helper=source[source.index('async function download('):source.index('try{\n await ready()')]
+          test=source[start:end].replace('   results.push({viewport:name,tool:tool.id,publicBuild:', '   console.log("LIVE_BROWSER_PASS",name,tool.id);\n   results.push({viewport:name,tool:tool.id,publicBuild:')
+          code=prefix+"""
+          const publicOrigin="https://cuadranomina.com",out="qa-v69-live";
+          await mkdir(out,{recursive:true});
+          const results=[];let browser,activePage,activeViewport,activeTool;
+          """+constants+helper+"""
+          try{
+           browser=await chromium.launch({headless:true});
+           for(const [name,width,height] of [["desktop",1440,900],["mobile",390,844]]){
+            const context=await browser.newContext({viewport:{width,height},acceptDownloads:true});
+            const page=await context.newPage(),errors=[],blocked=[];
+            activePage=page;activeViewport=name;
+            page.on("pageerror",e=>errors.push(e.message));
+            await context.route("**/*",async route=>{
+             const r=route.request();
+             if(!["GET","HEAD"].includes(r.method())||!r.url().startsWith(publicOrigin+"/")){
+              blocked.push({method:r.method(),origin:new URL(r.url()).origin});await route.abort();return;
+             }
+             await route.continue();
+            });
+          """+test+"""
+            console.log("LIVE_PUBLIC_NETWORK",name,JSON.stringify(blocked),"PAGE_ERRORS",JSON.stringify(errors));
+            assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
+            await context.close();
+           }
+           const account=await browser.newPage();
+           const response=await account.goto(publicOrigin+"/cuenta/");assert.equal(response.status(),200);
+           const login=account.getByRole("button",{name:"Continuar con Google"});
+           await login.waitFor({timeout:30000});assert(await login.isEnabled());
+           await account.screenshot({path:out+"/account-anonymous.png",fullPage:false});
+           console.log("ACCOUNT_LOGIN_BUTTON_ENABLED");
+           await writeFile(out+"/results.json",JSON.stringify({status:"passed",results,account:"anonymous login button enabled; no real OAuth login"},null,2));
+           console.log("LIVE_BROWSER_TOTAL",results.length);
+          }catch(e){
+           console.error("LIVE_FAILURE",activeViewport,activeTool,String(e));
+           if(activePage)try{await activePage.screenshot({path:out+"/failure.png",fullPage:true});}catch{}
+           await writeFile(out+"/results.json",JSON.stringify({status:"failed",results,error:String(e),viewport:activeViewport,tool:activeTool},null,2));throw e;
+          }finally{await browser?.close();}
+          """
+          Path('scripts/.v69-live-temporary.mjs').write_text(code)
+          PY
+          V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/live-browser/node_modules/playwright-core" node scripts/.v69-live-temporary.mjs
+      - name: Keep public acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v69-live-browser-evidence
+          path: |
+            qa-v69-live/
+            qa-seo/
+          retention-days: 7
+          if-no-files-found: warn
