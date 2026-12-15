@@ -1,8 +1,8 @@
 {
   "sourceRows": 176,
   "summary": {
-    "partial_candidate": 163,
-    "missing_function": 9,
+    "partial_candidate": 171,
+    "missing_function": 1,
     "intent_review": 4
   },
   "rows": [
@@ -1407,8 +1407,8 @@
       "kd": 18,
       "cpc": "0.0",
       "intent": "tax-exemption",
-      "status": "missing_function",
-      "remaining": "exención y retención, no implementadas"
+      "status": "partial_candidate",
+      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
     },
     {
       "index": 184,
@@ -1654,8 +1654,8 @@
       "kd": 14,
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
-      "status": "missing_function",
-      "remaining": "fiscalidad/régimen IMSS no implementado; verificar intención IMSS"
+      "status": "partial_candidate",
+      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
     },
     {
       "index": 205,
@@ -1875,8 +1875,8 @@
       "kd": 14,
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
-      "status": "missing_function",
-      "remaining": "fiscalidad/régimen IMSS no implementado; verificar intención IMSS"
+      "status": "partial_candidate",
+      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
     },
     {
       "index": 222,
@@ -1953,8 +1953,8 @@
       "kd": 18,
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
-      "status": "missing_function",
-      "remaining": "fiscalidad/régimen IMSS no implementado; verificar intención IMSS"
+      "status": "partial_candidate",
+      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
     },
     {
       "index": 228,
@@ -1992,8 +1992,8 @@
       "kd": 17,
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
-      "status": "missing_function",
-      "remaining": "fiscalidad/régimen IMSS no implementado; verificar intención IMSS"
+      "status": "partial_candidate",
+      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
     },
     {
       "index": 282,
@@ -2265,8 +2265,8 @@
       "kd": 28,
       "cpc": "0.04",
       "intent": "termination-or-dismissal",
-      "status": "missing_function",
-      "remaining": "solo renuncia; falta liquidación por despido y prima de antigüedad"
+      "status": "partial_candidate",
+      "remaining": "componentes confirmados de indemnización/antigüedad y renuncia; falta liquidación integral, impuestos, otros derechos y revisión"
     },
     {
       "index": 321,
@@ -2278,8 +2278,8 @@
       "kd": 18,
       "cpc": "0.02",
       "intent": "termination-or-dismissal",
-      "status": "missing_function",
-      "remaining": "solo renuncia; falta liquidación por despido y prima de antigüedad"
+      "status": "partial_candidate",
+      "remaining": "componentes confirmados de indemnización/antigüedad y renuncia; falta liquidación integral, impuestos, otros derechos y revisión"
     },
     {
       "index": 322,
@@ -2291,8 +2291,8 @@
       "kd": 21,
       "cpc": "0.02",
       "intent": "termination-or-dismissal",
-      "status": "missing_function",
-      "remaining": "solo renuncia; falta liquidación por despido y prima de antigüedad"
+      "status": "partial_candidate",
+      "remaining": "componentes confirmados de indemnización/antigüedad y renuncia; falta liquidación integral, impuestos, otros derechos y revisión"
     }
   ]
 }

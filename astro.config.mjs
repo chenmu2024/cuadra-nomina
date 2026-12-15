@@ -33,6 +33,7 @@ const globalEditorialReady = Boolean(
 export default defineConfig({
   site: releaseConfig.site.url,
   output: "static",
+  devToolbar: { enabled: false },
   integrations: [
     {
       name: "v3-internal-preview",

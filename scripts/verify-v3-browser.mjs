@@ -85,7 +85,8 @@ try{
    const url=origin+"/__v3-preview/"+tool.country+"/"+tool.slug+"/";
    await page.goto(url);
    await page.locator('.v3-workbench[data-preview-ready="true"]').waitFor({state:"visible",timeout:60000});
-   assert.equal(await page.locator("h1").count(),1);
+   assert.equal(await page.evaluate(()=>document.querySelectorAll("h1").length),1,"Document must have one H1");
+   assert.equal(await page.locator("main h1").count(),1,"Main must have one H1");
    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
    assert.equal(await page.locator("#v3-tool-select").count(),0);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" individual page overflow");
@@ -97,6 +98,11 @@ try{
     await form.locator(".v4-primary-result").waitFor();assert((await form.locator(".v3-panel").last().innerText()).includes(expected[tool.id]));
    }else{
     const bytes=await download(page,page.getByRole("button",{name:"Descargar plantilla XLSX"}));const wb=new Workbook();await wb.xlsx.load(bytes);assert(wb.getWorksheet("Nómina"));
+   }
+   if(["MX01","MX02","MX05"].includes(tool.id)){
+    const names={MX01:"Prima vacacional exenta y gravada",MX02:"Aguinaldo exento e ISR estimado",MX05:"Indemnización y prima de antigüedad confirmadas"};
+    const amounts={MX01:"1759.65",MX02:"3519.30",MX05:"114585.28"};
+    const extra=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:names[tool.id],exact:true})});await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes(amounts[tool.id]));
    }
    if(tool.id==="CO01"){
     const table=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Tabla de horas extras y recargos 2026"})});await table.getByRole("checkbox").check();await table.getByRole("button",{name:"Calcular",exact:true}).click();await table.locator("dl").first().waitFor();assert((await table.innerText()).includes("26500.00"));

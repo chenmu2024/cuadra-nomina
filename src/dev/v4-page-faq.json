@@ -7,6 +7,10 @@
     [
       "¿Se puede usar una prima mayor al 25%?",
       "Sí, el ejemplo admite prestaciones superiores pactadas. Las entradas inferiores a los mínimos configurados se rechazan. Para compensación por baja utilice el módulo de finiquito dentro de su alcance."
+    ],
+    [
+      "¿Qué parte de la prima vacacional está exenta de ISR?",
+      "Para prestaciones generales confirmadas, el SAT indica hasta 15 UMA de exención anual. El cálculo distingue el importe exento disponible y el gravado tras descontar la exención ya utilizada."
     ]
   ],
   "MX02": [
@@ -17,6 +21,14 @@
     [
       "¿El cálculo sirve para 2027?",
       "No. El módulo limita su cálculo a 2026 hasta que se revisen los parámetros del siguiente ejercicio. El importe es bruto, no una retención fiscal."
+    ],
+    [
+      "¿Cuánto aguinaldo está exento en 2026?",
+      "El SAT indica hasta 30 UMA de exención anual. El límite desde febrero de 2026 es 3,519.30 MXN; confirme la exención acumulada con todos los pagadores."
+    ],
+    [
+      "¿Cómo estimar el ISR de aguinaldo?",
+      "En el supuesto restringido sin subsidio ni ajustes, la herramienta estima la diferencia entre ISR mensual ordinario y el ISR sobre la base ordinaria más la parte gravada. No implementa el método opcional del artículo 174 ni retención definitiva."
     ]
   ],
   "MX03": [
@@ -55,6 +67,10 @@
     [
       "¿Es igual finiquito que liquidación por despido?",
       "No. Este módulo solo cubre renuncia voluntaria confirmada con menos de 15 años y períodos anteriores liquidados; no calcula indemnizaciones o prima de antigüedad."
+    ],
+    [
+      "¿Cómo estimar los tres meses de indemnización y prima de antigüedad?",
+      "Si ambos derechos están previamente confirmados, se calculan 90 días de salario integrado y 12 días por año con la base diaria de antigüedad y tope aplicable. La herramienta no determina el derecho ni incluye automáticamente otras indemnizaciones."
     ]
   ],
   "CO01": [
