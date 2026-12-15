@@ -213,7 +213,9 @@ for (const price of ["0 USD al mes", "15 USD al mes", "29 USD al mes"]) {
 for (const expected of [
   "<title>CuadraNómina | Compara nóminas en Excel y revisa por país</title>",
   "Encuentra diferencias <span>sin mezclar países</span>",
-  "Días de vacaciones por año y Factor de Integración IMSS.",
+  "Vacaciones, IMSS y prestaciones laborales.",
+  "Vacaciones, prestaciones, liquidación y revisión de nómina.",
+  'href="/calculadoras/">Ver calculadoras</a>',
   'href="/mx/dias-de-vacaciones-mexico/">Días de vacaciones por año en México →</a>',
   'href="/mx/factor-de-integracion-imss/">Factor de Integración IMSS →</a>',
 ]) {
@@ -302,6 +304,11 @@ for (const tool of v3ReleaseManifest.tools) {
     }
   }
   if (tool.enabled) {
+    for (const relative of ["index.html","calculadoras/index.html",tool.country+"/index.html"]) {
+      const directoryHtml=await readFile(path.join(root,"dist",relative),"utf8");
+      const mainHtml=directoryHtml.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]??"";
+      if (!mainHtml.includes('href="'+route+'"')) throw new Error("Falta enlace directo a herramienta publicada: "+relative+" / "+route);
+    }
     if (present.length !== 1 || !inSitemap || !editorialMetadata[route]) throw new Error(`Ruta V3 habilitada sin página, sitemap o metadata: ${route}`);
     const html = await readFile(present[0],"utf8");
     if (html.includes('href="/__v3-preview') || html.includes('href="/__v3-reviewed') || !html.includes('data-reviewed-mode="true"') || !html.includes(`<link rel="canonical" href="${siteUrl}${route}">`) || /<meta name="robots" content="[^"]*noindex/i.test(html) ||
