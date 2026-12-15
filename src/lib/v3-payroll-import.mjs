@@ -1,3 +1,4 @@
+import {checkPayrollXml} from "./v5-payroll-xml.mjs";
 import {TEMPLATE_HEADERS,rowsFromLiteralCells,reconcilePayrollDraft} from "./v3-payroll-template.mjs";
 
 // Conservative limits for the narrow payroll-template format, not a general Excel reader.
@@ -34,22 +35,6 @@ async function expand(method,data,expected){
  const result=new Uint8Array(size);let offset=0;
  for(const part of parts){result.set(part,offset);offset+=part.length;}
  return result;
-}
-function checkXml(name,data){
- const xml=decoder.decode(data);
- // XLSX generated here uses ordinary UTF-8 OOXML. Reject active/unsupported parts.
- if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)||/\bTargetMode\s*=\s*["']External["']/i.test(xml)||
-    /macroEnabled|vbaProject|externalLink/i.test(xml)&&name==="[Content_Types].xml")fail("Contenido XML no admitido.");
- if(/^xl\/worksheets\//.test(name)){
-  const rows=xml.match(/<(?:[\w.-]+:)?row(?:\s|\/?>)/g)??[];
-  const cells=xml.match(/<(?:[\w.-]+:)?c(?:\s|\/?>)/g)??[];
-  if(rows.length>L.rows+1||cells.length>(L.rows+1)*32)fail("Hoja demasiado grande.");
-  // Reject extreme sparse coordinates before handing the file to ExcelJS.
-  for(const match of xml.matchAll(/<(?:[\w.-]+:)?(?:row|c)\s[^>]*?\br\s*=\s*["']([A-Z]*)(\d+)["']/g)){
-   let col=0;for(const ch of match[1])col=col*26+ch.charCodeAt(0)-64;
-   if(Number(match[2])>L.rows+1||col>32)fail("Coordenada de hoja fuera de límite.");
-  }
- }
 }
 export async function inspectPayrollXlsx(buffer){
  const b=bytesOf(buffer),v=new DataView(b.buffer,b.byteOffset,b.byteLength);
@@ -99,7 +84,7 @@ export async function inspectPayrollXlsx(buffer){
   if(entry.directory)continue;
   const content=await expand(entry.method,b.subarray(entry.start,entry.start+entry.compressed),entry.expanded);
   if(crc32(content)!==entry.crc)fail("CRC ZIP incorrecto.");
-  checkXml(entry.name,content);
+  checkPayrollXml(entry.name,content,L);
  }
  return {entries:entries.length,expandedBytes:total,sheets:sheets.length};
 }

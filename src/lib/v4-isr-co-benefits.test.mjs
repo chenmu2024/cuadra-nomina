@@ -24,3 +24,9 @@ describe("CO ordinary candidate benefits",()=>{
  it("blocks special regime",()=>expect(coServiceBonus2026Draft({...co,regime:"special"}).status).toBe("review_required"));
  it("blocks unverified year",()=>expect(coAnnualSeverance2026Draft({...co,periodEnd:"2027-12-31"}).status).toBe("rule_unavailable"));
 });
+
+describe("CO date consistency",()=>{
+ it("rejects 180 semester days on July 1",()=>expect(coServiceBonus2026Draft({...co,periodEnd:"2026-07-01"}).status).toBe("invalid_input"));
+ it("rejects 180 annual days on January 1",()=>expect(coAnnualSeverance2026Draft({...co,periodEnd:"2026-01-01"}).status).toBe("invalid_input"));
+ it("accepts one confirmed day on July 1",()=>expect(coServiceBonus2026Draft({...co,periodEnd:"2026-07-01",confirmedEligibleDays:"1"}).status).toBe("calculated"));
+});

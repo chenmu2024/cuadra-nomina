@@ -157,6 +157,10 @@
     [
       "¿Es lo mismo que comparar dos nóminas?",
       "No. La plantilla verifica devengados, deducciones y pagos de un archivo; el comparador existente sirve para contrastar dos archivos."
+    ],
+    [
+      "¿Por qué se rechazan algunos archivos XLSX?",
+      "La plantilla admite texto literal y nueve columnas. El lector comprueba tamaño, estructura ZIP y XML, rechaza fórmulas, celdas combinadas, hojas ocultas y vínculos externos. Exporte los datos a CSV UTF-8 compatible o use la plantilla propia."
     ]
   ],
   "CO06": [

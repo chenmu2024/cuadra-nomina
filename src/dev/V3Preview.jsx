@@ -24,7 +24,10 @@ function Payroll(){
  function cancel(){stop();setBusy(false);setError("");setData(null);setFile(null);if(picker.current)picker.current.value="";}
  function start(action){
   stop();setBusy(true);setError("");
-  if(action==="import")setData(null);
+  if(action==="import"){
+   setData(null);
+   if(!file||file.size===0||file.size>10*1024*1024){setBusy(false);setError("Archivo vacío o superior a 10 MiB.");return;}
+  }
   try{
    const w=new Worker(new URL("./v3-payroll-preview.worker.mjs",import.meta.url),{type:"module"});worker.current=w;
    function finish(){if(worker.current!==w)return false;stop();setBusy(false);return true;}
@@ -44,7 +47,7 @@ function Payroll(){
   }catch{stop();setBusy(false);setError("El navegador no pudo iniciar el procesamiento local.");}
  }
  const review=data?.review;
- return <section className="v3-panel"><h2>Archivo de nómina</h2><p>Utilice datos ficticios. Descargue nuestra plantilla, conserve el formato de texto y vuelva a importarla. No se calculan cotizaciones legales.</p>
+ return <section className="v3-panel"><h2>Archivo de nómina</h2><p>Utilice datos ficticios. Descargue nuestra plantilla, conserve el formato de texto y vuelva a importarla. No se calculan cotizaciones legales. El lector rechaza fórmulas, celdas combinadas, hojas ocultas, vínculos externos y estructuras ajenas a esta plantilla.</p>
  <div className="v3-actions"><button type="button" disabled={busy} onClick={()=>start("template")}>Descargar plantilla XLSX</button><button type="button" onClick={cancel}>Limpiar / cancelar</button></div>
  <label>Archivo XLSX o CSV<input ref={picker} type="file" accept=".xlsx,.csv" disabled={busy} onChange={e=>{setFile(e.target.files?.[0]??null);setData(null);setError("");}}/></label>
  <label>Separador CSV<select value={delimiter} disabled={busy} onChange={e=>{setDelimiter(e.target.value);setData(null);}}><option value=",">Coma</option><option value=";">Punto y coma</option><option value={"\t"}>Tabulador</option></select></label>

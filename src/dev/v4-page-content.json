@@ -66,7 +66,7 @@
     "Formato de nómina en Excel y revisión de pagos",
     "Descargue la plantilla XLSX, conserve celdas de texto e identificadores internos, importe y revise el saldo por empleado y período. El archivo se procesa localmente.",
     "Devengado 1,000 COP, deducciones 90 y pago 900: saldo pendiente 10 COP.",
-    "Admite la plantilla compatible y CSV UTF-8, hasta 10 MiB y 20,000 filas; no calcula cotizaciones legales.",
+    "Admite la plantilla compatible y CSV UTF-8, hasta 10 MiB y 20,000 filas; no calcula cotizaciones legales. Se rechazan fórmulas, celdas combinadas, hojas ocultas y estructuras XML incompatibles.",
     null
   ],
   "CO06": [
