@@ -145,6 +145,10 @@ for (const crawler of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", 
 if (!robots.includes("User-agent: GPTBot\nDisallow: /")) throw new Error("robots.txt no separa el rastreador de entrenamiento GPTBot.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
+if (sitemap.includes("/__v3-preview") || sitemap.includes("/__v3-reviewed")) throw new Error("Vista interna V3 incluida en sitemap.");
+for await (const file of filesIn(path.join(root, "dist"))) {
+  if (path.relative(path.join(root,"dist"),file).split(path.sep).some(part=>["__v3-preview","__v3-reviewed"].includes(part))) throw new Error("Vista interna V3 incluida en producción.");
+}
 if (sitemap.includes("/rules/mx/current.json") || sitemap.includes("/rules/mx/versions.json")) throw new Error("El sitemap XML no debe mezclar endpoints JSON con páginas indexables.");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc);
 if (new Set(locs).size !== locs.length) throw new Error("El sitemap repite URL canónicas.");
@@ -278,6 +282,32 @@ async function checkInitialExcelDependencies(htmlPath) {
 }
 for await (const file of filesIn(path.join(root, "dist"))) {
   if (file.endsWith(".html")) await checkInitialExcelDependencies(file);
+}
+
+
+const v3ReleaseManifest = JSON.parse(await readFile(path.join(root,"src/config/v3-tool-rules.json"),"utf8"));
+for (const tool of v3ReleaseManifest.tools) {
+  const route = `/${tool.country}/${tool.slug}/`;
+  const candidates = [path.join(root,"dist",tool.country,tool.slug,"index.html"),path.join(root,"dist",tool.country,tool.slug+".html")];
+  const present = [];
+  for (const candidate of candidates) {
+    try { await access(candidate); present.push(candidate); } catch (error) { if (error?.code !== "ENOENT") throw error; }
+  }
+  const inSitemap = locs.some(loc => new URL(loc).pathname === route);
+  if (!tool.enabled && (present.length || inSitemap)) throw new Error(`Ruta V3 sin aprobación en build: ${route}`);
+  if (!tool.enabled) {
+    for (const relative of ["calculadoras/index.html",tool.country+"/index.html"]) {
+      const html=await readFile(path.join(root,"dist",relative),"utf8");
+      if(html.includes('href="'+route+'"')||(html.includes('href="/__v3-preview')||html.includes('href="/__v3-reviewed')))throw new Error("Navegación a ruta V3 no publicada: "+route);
+    }
+  }
+  if (tool.enabled) {
+    if (present.length !== 1 || !inSitemap || !editorialMetadata[route]) throw new Error(`Ruta V3 habilitada sin página, sitemap o metadata: ${route}`);
+    const html = await readFile(present[0],"utf8");
+    if (html.includes('href="/__v3-preview') || html.includes('href="/__v3-reviewed') || !html.includes('data-reviewed-mode="true"') || !html.includes(`<link rel="canonical" href="${siteUrl}${route}">`) || /<meta name="robots" content="[^"]*noindex/i.test(html) ||
+        (html.match(/<h1(?:\s|>)/g)??[]).length!==1 || !html.includes('"@type":"BreadcrumbList"') ||
+        !html.includes('"@type":"WebApplication"')) throw new Error(`SEO V3 incompleto: ${route}`);
+  }
 }
 
 console.log("Build verificado: marca, países, herramienta local, canonicals, sin hreflang cruzado inapropiado, redirects, sitemap, noindex y activos presentes. ExcelJS fuera de la carga inicial.");

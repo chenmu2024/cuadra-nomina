@@ -1,0 +1,151 @@
+{
+  "status": "internal_reviewed_2026_release_candidate",
+  "sourceDate": "2026-12-15",
+  "sourceRows": 324,
+  "pages": [
+    {
+      "id": "MX01",
+      "url": "/mx/calculadora-prima-vacacional/",
+      "title": "Calculadora de prima vacacional en México 2026 | CuadraNómina",
+      "h1": "Calculadora de prima vacacional en México",
+      "description": "Estima la prima vacacional de 2026 en México: aniversario, baja proporcional y base variable confirmada. Consulta importes brutos y límites fiscales.",
+      "sections": "Cálculo de prima; vacaciones y salario diario; porcentaje pactado; importe pendiente; parte exenta solo con regla fiscal validada.",
+      "limits": "No sustituye /mx/dias-de-vacaciones-mexico/ ni el factor de integración; no publicar exención sin ISR validado.",
+      "sourceRows": 11,
+      "sourceCandidateCount": 9,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "MX02",
+      "url": "/mx/calculadora-aguinaldo/",
+      "title": "Calculadora de aguinaldo en México 2026 | CuadraNómina",
+      "h1": "Calculadora de aguinaldo en México",
+      "description": "Calcula aguinaldo de 2026 en México con salario fijo o promedio variable confirmado. Estima la parte exenta y el ISR en supuestos limitados.",
+      "sections": "Aguinaldo anual y proporcional; fecha de ingreso; días elegibles; importe pendiente; retención y exención solo cuando estén verificadas.",
+      "limits": "No generar páginas por año ni prometer cálculo de ISR hasta aprobarlo.",
+      "sourceRows": 94,
+      "sourceCandidateCount": 43,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "MX03",
+      "url": "/mx/calculadora-nomina/",
+      "title": "Calculadora de nómina en México: sueldo bruto y neto 2026 | CuadraNómina",
+      "h1": "Calculadora de nómina en México: sueldo bruto y neto",
+      "description": "Estima sueldo neto en México con ISR 2026, IMSS y subsidio confirmado. Nómina mensual, semanal, de 10 días o quincenal, e inversa con deducciones fijas.",
+      "sections": "Bruto a neto y viceversa con deducciones fijas; ISR de nómina; IMSS; subsidio; períodos 7/10/15 días y mensual. Conversión diaria auxiliar solo en vista candidata hasta registrar operación revisada.",
+      "limits": "Excluir consultas fiscales generales e inglés (tax calculator mexico); bruto y neto, calculadora de impuestos y calculadora ISR se limitan a intención salarial. Sin publicar tarifa ficticia.",
+      "sourceRows": 33,
+      "sourceCandidateCount": 18,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "MX04",
+      "url": "/mx/calculadora-horas-extras/",
+      "title": "Calculadora de horas extras en México 2026 | CuadraNómina",
+      "h1": "Calculadora de horas extras en México",
+      "description": "Estima horas extras semanales en México según los tramos desde mayo de 2026 y el pago por descanso completo trabajado en un módulo separado.",
+      "sections": "Pago de horas extra; tramos y multiplicadores; jornada; períodos semanales; reforma y límites; revisión de pagos.",
+      "limits": "Resolver fecha, jornada y descansos antes de indexar; tres consultas siguen en revisión de intención.",
+      "sourceRows": 5,
+      "sourceCandidateCount": 2,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "MX05",
+      "url": "/mx/calculadora-finiquito/",
+      "title": "Calculadora de finiquito y liquidación en México 2026 | CuadraNómina",
+      "h1": "Calculadora de finiquito y liquidación en México",
+      "description": "Estima finiquito por renuncia en México en 2026 y componentes de indemnización confirmados. Revisa saldos brutos y exención fiscal limitada.",
+      "sections": "Finiquito por renuncia; salarios, vacaciones, prima y aguinaldo; componentes separados de indemnización y antigüedad; exención y retención limitada con bases confirmadas.",
+      "limits": "Evidencia de intención más débil: cuatro registros, uno histórico. No prometer cálculo automático de causa, impuestos o indemnización sin reglas.",
+      "sourceRows": 4,
+      "sourceCandidateCount": 3,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO01",
+      "url": "/co/calculadora-horas-extras/",
+      "title": "Calculadora de horas extras y recargos en Colombia 2026 | CuadraNómina",
+      "h1": "Calculadora de horas extras y recargos en Colombia",
+      "description": "Calcula horas extra y recargos diurnos, nocturnos y de descanso en Colombia en 2026, con turno y jornada previamente confirmados.",
+      "sections": "Horas extra diurnas y nocturnas; recargo nocturno, dominical y festivo; valor hora; jornada semanal; tabla de recargos por vigencia.",
+      "limits": "No generar páginas anuales. Distinguir horas ordinarias ya pagadas y trabajo en descanso; completar clasificación automática.",
+      "sourceRows": 100,
+      "sourceCandidateCount": 42,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO02",
+      "url": "/co/calculadora-liquidacion-laboral/",
+      "title": "Calculadora de liquidación laboral en Colombia 2026 | CuadraNómina",
+      "h1": "Calculadora de liquidación laboral en Colombia",
+      "description": "Estima liquidación laboral ordinaria en Colombia en 2026: prima, cesantías, intereses, vacaciones e indemnización confirmada cuando corresponda.",
+      "sections": "Liquidación laboral; prestaciones sociales; prima, cesantías, intereses y vacaciones; saldo pagado; terminación de contrato.",
+      "limits": "No duplicar cálculos de páginas específicas; enlazar módulos y excluir sanción moratoria automática.",
+      "sourceRows": 15,
+      "sourceCandidateCount": 12,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO03",
+      "url": "/co/calculadora-cesantias/",
+      "title": "Calculadora de cesantías e intereses en Colombia 2026 | CuadraNómina",
+      "h1": "Calculadora de cesantías e intereses en Colombia",
+      "description": "Estima cesantías e intereses de 2026 en Colombia, con salario fijo o variable confirmado. Consulta la consignación anticipada mensual por separado.",
+      "sections": "Cesantías; intereses anuales proporcionales; base y período; consignación anticipada al fondo por separado; salario variable confirmado. Sin intereses mensualizados.",
+      "limits": "Separar consignación al fondo y pago directo; no convertir automáticamente 12% anual en 1% mensual sin condiciones.",
+      "sourceRows": 24,
+      "sourceCandidateCount": 18,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO04",
+      "url": "/co/calculadora-prima-de-servicios/",
+      "title": "Calculadora de prima de servicios en Colombia 2026 | CuadraNómina",
+      "h1": "Calculadora de prima de servicios en Colombia",
+      "description": "Calcula prima de servicios de 2026 en Colombia con salario fijo o promedio semestral confirmado, días computables y pagos previos.",
+      "sections": "Prima de mitad de año y diciembre; prima proporcional; fórmula; base y período; fechas de pago verificadas.",
+      "limits": "No presentar fechas o bases sin evidencia; distinguir prima salarial de prima de servicios.",
+      "sourceRows": 19,
+      "sourceCandidateCount": 10,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO05",
+      "url": "/co/plantilla-nomina-excel/",
+      "title": "Plantilla de nómina en Excel para Colombia | CuadraNómina",
+      "h1": "Plantilla de nómina en Excel para Colombia",
+      "description": "Descarga una plantilla de nómina Excel para Colombia y concilia importes suministrados en XLSX o CSV localmente. No calcula cotizaciones legales.",
+      "sections": "Plantilla y formato de nómina Excel; descarga XLSX; ejemplo; importación; revisión y reporte; limitaciones de formato.",
+      "limits": "No anunciar cálculo automático de cotizaciones ni soporte universal XLSX. Diferenciar de /validar-nomina-excel/ (comparación de dos archivos).",
+      "sourceRows": 6,
+      "sourceCandidateCount": 6,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO06",
+      "url": "/co/liquidacion-de-vacaciones/",
+      "title": "Calculadora de liquidación de vacaciones en Colombia 2026 | CuadraNómina",
+      "h1": "Calculadora de liquidación de vacaciones en Colombia",
+      "description": "Estima compensación fija de vacaciones en Colombia en 2026 y, por separado, salario variable durante el disfrute con promedio confirmado.",
+      "sections": "Liquidación monetaria de vacaciones; fórmula y base; disfrute vs compensación; pago pendiente.",
+      "limits": "No sustituir /co/calculadora-vacaciones/ (duración anual). No confundir días hábiles de disfrute con unidades monetarias.",
+      "sourceRows": 4,
+      "sourceCandidateCount": 4,
+      "status": "internal_reviewed_2026_release_candidate"
+    },
+    {
+      "id": "CO07",
+      "url": "/co/calculadora-indemnizacion/",
+      "title": "Calculadora de indemnización por despido en Colombia 2026 | CuadraNómina",
+      "h1": "Calculadora de indemnización por despido en Colombia",
+      "description": "Estima indemnización en Colombia en 2026 por contrato indefinido, fijo u obra, con derecho, base y período previamente confirmados.",
+      "sections": "Despido sin justa causa; indefinido, fijo y obra o labor; antigüedad; umbral salarial; importe.",
+      "limits": "No determinar causa del despido ni estabilidad reforzada; excluir sanción moratoria y regímenes no verificados.",
+      "sourceRows": 9,
+      "sourceCandidateCount": 9,
+      "status": "internal_reviewed_2026_release_candidate"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+---
+interface Props { items: {id:string;name:string;path:string;description:string}[]; heading?: string; }
+const {items,heading="Más herramientas"}=Astro.props;
+---
+{items.length>0&&<section class="v5-directory"><h2>{heading}</h2><div class="grid-3 country-tools">{items.map(item=><article class="card"><h3 class="card-heading"><a href={item.path}>{item.name}</a></h3><p>{item.description}</p><a class="card-link" href={item.path}>Abrir herramienta →</a></article>)}</div></section>}
+<style>
+.v5-directory{margin-block:24px}.v5-directory .card{min-width:0}.v5-directory a{overflow-wrap:anywhere}
+</style>

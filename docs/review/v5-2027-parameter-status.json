@@ -1,0 +1,61 @@
+{
+  "checkedOn": "2026-12-15",
+  "status": "incomplete-not-approved",
+  "items": [
+    {
+      "country": "mx",
+      "parameter": "general-minimum-wage",
+      "effectiveFrom": "2027-01-01",
+      "announcedValue": "348.12",
+      "unit": "MXN/day",
+      "status": "official-announcement-located",
+      "source": "https://www.gob.mx/conasami/articulos/incremento-a-los-salarios-minimos-para-2027",
+      "sourceDate": "2026-12-07",
+      "remaining": "Confirmar resolución DOF y vigencia; integrar sin modificar 2026."
+    },
+    {
+      "country": "mx",
+      "parameter": "northern-border-minimum-wage",
+      "effectiveFrom": "2027-01-01",
+      "announcedValue": "462.91",
+      "unit": "MXN/day",
+      "status": "official-announcement-located",
+      "source": "https://www.gob.mx/conasami/documentos/tabla-de-salarios-minimos-generales-y-profesionales-por-areas-geograficas?idiom=es",
+      "sourceDate": "2026-12-07",
+      "remaining": "Confirmar resolución DOF y supuestos profesionales excluidos."
+    },
+    {
+      "country": "mx",
+      "parameter": "ISR-withholding-tables",
+      "status": "new-year-official-table-not-located",
+      "value": null,
+      "source": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/",
+      "remaining": "Localizar RMF y Anexo 8 vigentes 2027; comparar filas de 7/10/15/mensual."
+    },
+    {
+      "country": "mx",
+      "parameter": "UMA",
+      "status": "2027-value-not-located",
+      "value": null,
+      "source": "https://www.inegi.org.mx/temas/uma/",
+      "remaining": "Verificar valor oficial, fecha de publicación y vigencia; conservar período enero separado."
+    },
+    {
+      "country": "mx",
+      "parameter": "employment-subsidy",
+      "status": "2027-rule-not-confirmed",
+      "value": null,
+      "source": "https://dof.gob.mx/",
+      "remaining": "Confirmar decreto aplicable, porcentaje, umbral y transición."
+    },
+    {
+      "country": "co",
+      "parameter": "minimum-wage-and-transport",
+      "status": "final-2027-decision-not-located",
+      "value": null,
+      "source": "https://www.presidencia.gov.co/prensa/Paginas/Gobierno-nacional-adelantara-reuniones-bilaterales-con-trabajadores-y-empresarios-para-lograr-concertacion-20261210.aspx",
+      "sourceDate": "2026-12-10",
+      "remaining": "Confirmar decretos definitivos, vigencia, auxilio y eventuales decisiones judiciales."
+    }
+  ]
+}

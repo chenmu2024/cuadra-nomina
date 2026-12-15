@@ -27,18 +27,20 @@
     "preview": "astro preview",
     "cf:dev": "npm run build && npm run db:local:migrate && wrangler dev --port 8799",
     "deploy:dry-run": "npm run commercial-release-check && npm run quality && wrangler deploy --dry-run",
-    "deploy": "npm run commercial-release-check && npm run quality && npm run db:remote:migrate && wrangler deploy && npm run indexnow:submit"
+    "deploy": "npm run commercial-release-check && npm run quality && npm run db:remote:migrate && wrangler deploy && npm run indexnow:submit",
+    "v3-release-check": "node scripts/release-check.mjs --commercial --v3-complete"
   },
   "dependencies": {
     "@astrojs/react": "6.0.5",
     "@astrojs/sitemap": "3.7.4",
     "@waffo/pancake-ts": "^0.21.0",
-    "astro": "7.3.2",
-    "better-auth": "1.7.4",
+    "astro": "7.5.1",
+    "better-auth": "1.7.30",
     "decimal.js": "10.6.0",
     "exceljs": "4.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "saxes": "5.0.1",
     "web-vitals": "6.2.1"
   },
   "devDependencies": {
@@ -46,9 +48,9 @@
     "@cloudflare/workers-types": "5.20260914.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "sharp": "0.35.4",
+    "sharp": "0.35.6",
     "typescript": "5.9.3",
-    "vitest": "5.0.0",
+    "vitest": "5.1.2",
     "wrangler": "4.131.1"
   },
   "overrides": {

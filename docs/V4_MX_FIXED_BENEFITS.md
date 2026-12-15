@@ -1,0 +1,9 @@
+# V4.0 — MX01 y MX02: cálculos candidatos con fechas y mínimos
+CI previo 49465901859: 24 escenarios de navegador superados, 12 herramientas en dos viewports; evidencia archivada. Son formularios de prueba, no certificación legal.
+Fuentes oficiales localizadas 2026-12-15:
+- PROFEDET, 23-07-2025, Persona trabajadora, las vacaciones son tu derecho: https://www.gob.mx/profedet/articulos/persona-trabajadora-las-vacaciones-son-tu-derecho
+- PROFEDET, Prima vacacional: https://profedet.gob.mx/micrositio/index.php/prima-vacacional
+- PROFEDET, Preguntas Frecuentes Aguinaldo 2026: https://www.gob.mx/profedet/documentos/preguntas-frecuentes-aguinaldo-2026
+- PROFEDET/STPS, salario fijo y aguinaldo: https://www.gob.mx/profedet/prensa/la-profedet-y-la-stps-invitan-a-las-empresas-a-cumplir-con-el-pago-del-aguinaldo?idiom=es
+- PROFEDET, tiempo computable: https://www.gob.mx/profedet/es/articulos/trabajador-como-fruto-de-tu-esfuerzo-mereces-el-pago-del-aguinaldo?idiom=es
+Resultados indexados oficiales respaldan mínimos 25% y 15 días, escala de vacaciones y proporcionalidad. Reapertura completa de gob.mx falló en esta sesión; no se registra aprobación. Reutiliza la escala V1 sin heredar su aprobación. Implementación candidata 2026 únicamente: salario fijo, referencia de aniversario exacto, prima bruta y aguinaldo por año civil de 365 días, fechas inclusivas y días no computables previamente confirmados. Las convenciones precisas de días y excepciones requieren validación independiente. No deduce ausencias automáticamente; no decide vacaciones pendientes, derecho a compensación, salario variable, ISR ni reglas 2027. El 31-12 antes del cierre es una proyección. Los datos de prueba del navegador son ficticios. Todo resultado permanece en previsualización interna; las doce herramientas siguen deshabilitadas en producción.

@@ -1,0 +1,43 @@
+import {describe,it,expect} from "vitest";
+import {grossToNetDraft,netToGrossDraft,payPeriodConversionDraft,calculatePayroll} from "./v3-payroll.mjs";
+import {TEMPLATE_HEADERS,rowsFromLiteralCells,reconcilePayrollDraft,createPayrollTemplateDraft,createPayrollReportDraft,calculateTemplateReconciliation} from "./v3-payroll-template.mjs";
+import {Workbook} from "exceljs";
+// Synthetic tariffs, deliberately NOT official tax rates.
+const table=[{lower:"0",upper:"999.99",fixed:"0",percent:"10"},{lower:"1000",upper:"10000",fixed:"100",percent:"20"}];
+const fixed={confirmedImss:"25",confirmedOtherDeductions:"10",confirmedSubsidy:"20"};
+const row={employeeId:"0001",from:"2026-12-01",to:"2026-12-15",gross:"1000",health:"40",pension:"40",withholding:"10",other:"0",paid:"900"};
+describe("draft supplied-tax arithmetic",()=>{
+ it("applies a supplied synthetic tariff",()=>expect(grossToNetDraft({...fixed,gross:"1500"},table).result).toEqual({currency:"MXN",gross:"1500.00",taxBeforeSubsidy:"200.00",subsidyApplied:"20.00",isrWithheld:"180.00",imss:"25.00",otherDeductions:"10.00",net:"1285.00"}));
+ it("inverts to lowest matching cent",()=>{const r=netToGrossDraft({...fixed,targetNet:"1285"},table);expect(r.result.gross).toBe("1500.00");expect(r.result.net).toBe("1285.00")});
+ it("caps applied subsidy at tax",()=>expect(grossToNetDraft({...fixed,confirmedImss:"0",confirmedOtherDeductions:"0",gross:"100"},table).result.isrWithheld).toBe("0.00"));
+ it("does not invent a negative payable",()=>expect(grossToNetDraft({...fixed,gross:"0"},table).status).toBe("review_required"));
+ it("rejects tariff gap",()=>expect(()=>grossToNetDraft({...fixed,gross:"1000"},[{...table[0],upper:"998"},table[1]])).toThrow());
+ it("rejects decreasing net at bracket transition",()=>expect(()=>netToGrossDraft({...fixed,targetNet:"1000"},[table[0],{...table[1],fixed:"300"}])).toThrow());
+ it("rejects gross outside table",()=>expect(()=>grossToNetDraft({...fixed,gross:"10001"},table)).toThrow());
+ it("rejects inverse target outside table",()=>expect(netToGrossDraft({...fixed,targetNet:"99999"},table).status).toBe("review_required"));
+ it("reports non-unique cent result",()=>expect(netToGrossDraft({...fixed,confirmedImss:"0",confirmedOtherDeductions:"0",confirmedSubsidy:"0",targetNet:"0.04"},table).multipleGrossValues).toBe(true));
+ it("explicit period conversion",()=>expect(payPeriodConversionDraft({amount:"15000",fromUnits:"30",toUnits:"1"})).toBe("500.00"));
+ it("rejects zero period",()=>expect(()=>payPeriodConversionDraft({amount:"15000",fromUnits:"0",toUnits:"1"})).toThrow());
+ it("blocks out-of-period payroll rules",()=>expect(calculatePayroll({toolId:"MX03",country:"mx",branch:"gross-net",date:"2027-01-01"}).status).toBe("rule_unavailable"));
+});
+describe("draft CO payroll template and reconciliation",()=>{
+ it("preserves ID leading zeros",()=>expect(rowsFromLiteralCells([TEMPLATE_HEADERS,Object.values(row)])[0].employeeId).toBe("0001"));
+ it("rejects formula or cached object cells",()=>expect(()=>rowsFromLiteralCells([TEMPLATE_HEADERS,[{formula:"1+1",result:2},...Object.values(row).slice(1)]])).toThrow());
+ it("rejects missing headers",()=>expect(()=>rowsFromLiteralCells([["ID"]])).toThrow());
+ it("rejects non-string IDs",()=>expect(()=>rowsFromLiteralCells([TEMPLATE_HEADERS,[1,...Object.values(row).slice(1)]])).toThrow());
+ it("validates net and payment",()=>expect(reconcilePayrollDraft([row]).totals).toEqual({expected:"910.00",paid:"900.00",balance:"10.00",excess:"0.00"}));
+ it("reports excess without offsets",()=>expect(reconcilePayrollDraft([row,{...row,employeeId:"0002",paid:"920"}]).totals).toEqual({expected:"1820.00",paid:"1820.00",balance:"10.00",excess:"10.00"}));
+ it("blocks duplicate period",()=>expect(reconcilePayrollDraft([row,row]).status).toBe("invalid_input"));
+ it("blocks nested overlap",()=>expect(reconcilePayrollDraft([{...row,to:"2026-12-31"},{...row,from:"2026-12-03",to:"2026-12-04"},{...row,from:"2026-12-07",to:"2026-12-08"}]).errors).toHaveLength(2));
+ it("allows adjacent non-overlapping periods",()=>expect(reconcilePayrollDraft([row,{...row,from:"2026-12-16",to:"2026-12-31"}]).status).toBe("calculated"));
+ it("blocks formula ID",()=>expect(reconcilePayrollDraft([{...row,employeeId:"=1+1"}]).status).toBe("invalid_input"));
+ it("rejects invalid date",()=>expect(reconcilePayrollDraft([{...row,to:"2026-02-30"}]).status).toBe("invalid_input"));
+ it("rejects missing deduction",()=>expect(reconcilePayrollDraft([{...row,health:""}]).status).toBe("invalid_input"));
+ it("rejects deductions exceeding gross",()=>expect(reconcilePayrollDraft([{...row,health:"2000"}]).status).toBe("invalid_input"));
+ it("does not expose totals after rejecting a row",()=>expect(reconcilePayrollDraft([row,{...row,employeeId:"0002",paid:"?"}])).not.toHaveProperty("totals"));
+ it("rejects over row limit",()=>expect(()=>reconcilePayrollDraft(Array(20001).fill(row))).toThrow());
+ it("exports and reads real workbook header",async()=>{const w=new Workbook();await w.xlsx.load(await createPayrollTemplateDraft());expect(w.getWorksheet("Nómina").getCell("A1").value).toBe("ID empleado");expect(w.getWorksheet("Instrucciones")).toBeDefined()});
+ it("exports literal ID and exact amount",async()=>{const w=new Workbook();await w.xlsx.load(await createPayrollReportDraft([row]));expect(w.getWorksheet("Revisión").getCell("A2").value).toBe("0001");expect(w.getWorksheet("Revisión").getCell("F2").value).toBe("910.00")});
+ it("rejects export of invalid batch",async()=>{await expect(createPayrollReportDraft([row,row])).rejects.toThrow()});
+ it("blocks out-of-period reconciliation route",()=>expect(calculateTemplateReconciliation({toolId:"CO05",country:"co",branch:"reconciliation",date:"2027-01-01",input:{rows:[row]}}).status).toBe("rule_unavailable"));
+});

@@ -1,0 +1,32 @@
+import {describe,it,expect} from "vitest";
+import {mxMonthlyPayroll2026Draft} from "./v4-mx-monthly-payroll.mjs";
+import {coClassifiedShift2026Draft} from "./v4-co-classified-shift.mjs";
+const mx={date:"2026-12-15",scope:"confirmed-ordinary-month",subsidyStatus:"eligible",gross:"15000",taxableBase:"15000",confirmedImss:"300",confirmedOtherDeductions:"0"};
+describe("MX monthly candidate, confirmed deductions",()=>{
+ it("uses real ISR and supplied IMSS",()=>expect(mxMonthlyPayroll2026Draft(mx).result).toMatchObject({taxBeforeSubsidy:"1402.82",subsidyApplied:"0.00",net:"13297.18"}));
+ it("uses January transitional UMA and rate",()=>expect(mxMonthlyPayroll2026Draft({...mx,date:"2026-01-15",gross:"11000",taxableBase:"11000"}).result).toMatchObject({umaMonthly:"3439.46",subsidyRate:"15.59",subsidyMaximum:"536.21",subsidyApplied:"536.21"}));
+ it("uses February UMA and percentage",()=>expect(mxMonthlyPayroll2026Draft({...mx,date:"2026-02-01",gross:"11000",taxableBase:"11000"}).result).toMatchObject({umaMonthly:"3566.22",subsidyRate:"15.02",subsidyMaximum:"535.65",subsidyApplied:"535.65"}));
+ it("includes exact income ceiling",()=>expect(mxMonthlyPayroll2026Draft({...mx,gross:"11492.66",taxableBase:"11492.66"}).result.subsidyEntitlement).toBe("535.65"));
+ it("excludes one cent over ceiling",()=>expect(mxMonthlyPayroll2026Draft({...mx,gross:"11492.67",taxableBase:"11492.67"}).result.subsidyEntitlement).toBe("0.00"));
+ it("caps applied subsidy at tax without cash credit",()=>expect(mxMonthlyPayroll2026Draft({...mx,gross:"5000",taxableBase:"5000"}).result.isrWithheld).toBe("0.00"));
+ it("does not infer entitlement",()=>expect(mxMonthlyPayroll2026Draft({...mx,subsidyStatus:"unknown"}).status).toBe("review_required"));
+ it("allows confirmed ineligibility",()=>expect(mxMonthlyPayroll2026Draft({...mx,gross:"11000",taxableBase:"11000",subsidyStatus:"not-eligible"}).result.subsidyApplied).toBe("0.00"));
+ it("requires ordinary monthly scope",()=>expect(mxMonthlyPayroll2026Draft({...mx,scope:"special"}).status).toBe("review_required"));
+ it("rejects missing IMSS",()=>expect(mxMonthlyPayroll2026Draft({...mx,confirmedImss:""}).status).toBe("invalid_input"));
+ it("rejects taxable base above gross",()=>expect(mxMonthlyPayroll2026Draft({...mx,taxableBase:"16000"}).status).toBe("invalid_input"));
+ it("blocks future parameters",()=>expect(mxMonthlyPayroll2026Draft({...mx,date:"2027-01-01"}).status).toBe("rule_unavailable"));
+});
+const co={regime:"ordinary-fixed",workType:"ordinary",restPolicy:"gradual",start:"2026-12-15T19:00",end:"2026-12-15T20:00",restByDate:{"2026-12-15":false},hourlyBase:"10000",paid:"10000"};
+describe("CO classified shifts",()=>{
+ it("automatically applies night premium",()=>expect(coClassifiedShift2026Draft(co).result.balance).toBe("3500.00"));
+ it("splits at 19:00",()=>expect(coClassifiedShift2026Draft({...co,start:"2026-12-15T18:30",end:"2026-12-15T19:30"}).result).toMatchObject({categoryAddition:"1750.00",balance:"1750.00"}));
+ it("splits at 06:00",()=>expect(coClassifiedShift2026Draft({...co,start:"2026-12-15T05:30",end:"2026-12-15T06:30"}).result.categoryAddition).toBe("1750.00"));
+ it("uses mutually exclusive night overtime",()=>expect(coClassifiedShift2026Draft({...co,workType:"extra",paid:"0"}).result.accrued).toBe("17500.00"));
+ it("adds rest premium after July",()=>expect(coClassifiedShift2026Draft({...co,restByDate:{"2026-12-15":true},workType:"extra",paid:"0"}).result.accrued).toBe("26500.00"));
+ it("uses 80 percent before July and 90 percent after midnight",()=>expect(coClassifiedShift2026Draft({...co,start:"2026-06-30T23:00",end:"2026-07-01T01:00",restByDate:{"2026-06-30":true,"2026-07-01":true},paid:"0"}).result).toMatchObject({restAddition:"17000.00",accrued:"44000.00"}));
+ it("supports confirmed early full premium",()=>expect(coClassifiedShift2026Draft({...co,restPolicy:"early-full",restByDate:{"2026-12-15":true}}).result.restAddition).toBe("10000.00"));
+ it("requires each date's rest classification",()=>expect(coClassifiedShift2026Draft({...co,end:"2026-12-16T01:00"}).status).toBe("review_required"));
+ it("blocks year transition",()=>expect(coClassifiedShift2026Draft({...co,start:"2026-12-31T23:00",end:"2027-01-01T01:00"}).status).toBe("rule_unavailable"));
+ it("blocks special regime",()=>expect(coClassifiedShift2026Draft({...co,regime:"special"}).status).toBe("review_required"));
+ it("rejects reversed interval",()=>expect(coClassifiedShift2026Draft({...co,end:"2026-12-15T18:00"}).status).toBe("invalid_input"));
+});

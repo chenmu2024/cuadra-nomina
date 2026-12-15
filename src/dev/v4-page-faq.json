@@ -1,0 +1,222 @@
+{
+  "MX01": [
+    [
+      "¿Cómo se calcula la prima vacacional?",
+      "Multiplique el salario diario por los días aplicables y por el porcentaje de prima. El formulario separa salario de vacaciones, prima y saldo pagado."
+    ],
+    [
+      "¿Se puede usar una prima mayor al 25%?",
+      "Sí, se admiten prestaciones superiores pactadas. El módulo rechaza porcentajes inferiores al mínimo configurado. Para la baja confirmada, utilice el módulo de prima proporcional de esta página; no sustituya vacaciones durante el empleo activo."
+    ],
+    [
+      "¿Qué parte de la prima vacacional está exenta de ISR?",
+      "Para prestaciones generales confirmadas, el SAT indica hasta 15 UMA de exención anual. El cálculo distingue el importe exento disponible y el gravado tras descontar la exención ya utilizada."
+    ],
+    [
+      "¿Cómo calcular prima vacacional proporcional al terminar el empleo?",
+      "En la separación confirmada, se prorratean días del período vigente según el tiempo de servicio. La prima se aplica a la remuneración proporcional. No sustituye vacaciones de una relación activa."
+    ],
+    [
+      "¿Cómo calcular la prima con salario variable?",
+      "Introduzca la remuneración ordinaria de vacaciones previamente determinada. El módulo aplica el porcentaje confirmado, no inventa un promedio salarial universal."
+    ]
+  ],
+  "MX02": [
+    [
+      "¿Cómo calcular el aguinaldo proporcional?",
+      "En el supuesto fijo 2026, multiplique la cuota diaria por los días de aguinaldo y por la fracción de días computables sobre 365. El período final es inclusivo."
+    ],
+    [
+      "¿El cálculo sirve para 2027?",
+      "No. El módulo limita su cálculo a 2026 hasta que se revisen los parámetros del siguiente ejercicio. El importe es bruto, no una retención fiscal."
+    ],
+    [
+      "¿Cuánto aguinaldo está exento en 2026?",
+      "El SAT indica hasta 30 UMA de exención anual. El límite desde febrero de 2026 es 3,519.30 MXN; confirme la exención acumulada con todos los pagadores."
+    ],
+    [
+      "¿Cómo estimar el ISR de aguinaldo?",
+      "Con base ordinaria confirmada sin subsidio ni ajustes, el módulo ofrece diferencia mensual y opción del artículo 174 del Reglamento. La opción convierte la prestación gravada en equivalente mensual, calcula la tasa diferencial y la aplica a la prestación gravada. Ambas son estimaciones limitadas; el redondeo y retención definitiva requieren revisión."
+    ],
+    [
+      "¿El aguinaldo de pensionados del IMSS se calcula igual?",
+      "No. El IMSS distingue el régimen de pensión y la prestación laboral. Este formulario calcula aguinaldo laboral, no pensiones ni prestaciones específicas del contrato colectivo del IMSS. Consulte al IMSS para su régimen."
+    ],
+    [
+      "¿Cómo calcular aguinaldo con salario variable?",
+      "PROFEDET distingue destajo, con promedio de los últimos 30 días efectivamente trabajados, y agentes comerciales, con promedio del último año o período menor. Confirme ingresos y período aplicable."
+    ],
+    [
+      "¿Cómo interpretar una tabla de días de aguinaldo?",
+      "Con cuota diaria de 500 MXN, 15 días anuales y año civil de 365 días, los ejemplos de 90, 180 y 365 días computables dan 1,849.32, 3,698.63 y 7,500.00 MXN brutos, respectivamente. Son ejemplos proporcionales, no una tabla de mínimos por antigüedad. Confirme las ausencias y prestaciones pactadas."
+    ]
+  ],
+  "MX03": [
+    [
+      "¿Cuál es la diferencia entre sueldo bruto y neto?",
+      "El bruto es el importe antes de deducciones; el neto de este modelo resta ISR después del subsidio, cuota obrera IMSS y otras deducciones confirmadas. La base gravable puede diferir del bruto."
+    ],
+    [
+      "¿Por qué puede haber varias soluciones de sueldo neto a bruto?",
+      "La pérdida del subsidio y los cambios de tramo del ISR pueden producir saltos; el redondeo también puede generar más de una solución. El modo inverso busca por intervalos y conserva deducciones fijas."
+    ],
+    [
+      "¿Cómo se obtiene el SBC?",
+      "El estimador reutiliza el factor de integración de salario fijo. El SBC estimado debe contrastarse con el registrado y las prestaciones integrables antes de calcular la cuota."
+    ],
+    [
+      "¿Cómo calcular el salario diario?",
+      "Divida la cuota fija semanal por 7, quincenal por 15 o mensual por 30. Es una referencia aritmética; este sitio no ofrece un formulario separado de conversión ni determina salario integrado."
+    ],
+    [
+      "¿Se puede calcular la nómina semanal o quincenal?",
+      "El módulo por períodos de 7, 10 y 15 días usa la tarifa ISR correspondiente y una referencia proporcional de subsidio con base mensual confirmada. Requiere IMSS del período confirmado y no calcula ajustes de fin de mes."
+    ],
+    [
+      "¿Esta calculadora sirve para todos los impuestos de México?",
+      "No. Se limita a estimaciones de nómina ordinaria de 2026 y sus supuestos expresos. No calcula IVA, ingresos empresariales, declaración anual, impuestos estatales ni retenciones de regímenes especiales."
+    ]
+  ],
+  "MX04": [
+    [
+      "¿Cómo calcular el pago de horas extra dobles y triples?",
+      "El módulo aplica 2 y 3 veces la base horaria según las horas extraordinarias previas de la semana y el primer tramo del año correspondiente."
+    ],
+    [
+      "¿Se calculan las horas extras de cualquier jornada?",
+      "No. Es necesario clasificar previamente las horas y confirmar la semana. El módulo no determina legalidad, descansos o límites diarios; bloquea semanas fuera de la transición modelada."
+    ],
+    [
+      "¿Cuánto se paga por trabajar en día de descanso?",
+      "En día de descanso semanal u obligatorio confirmado, se distingue salario del descanso y pago doble adicional. Si se trabaja en domingo, se añade la prima dominical aplicable. No combina horas extra concurrentes."
+    ]
+  ],
+  "MX05": [
+    [
+      "¿Qué incluye el finiquito por renuncia?",
+      "En el escenario del módulo: salario devengado, vacaciones proporcionales, prima vacacional y aguinaldo del período aplicable, menos pagos acreditados del mismo concepto."
+    ],
+    [
+      "¿Es igual finiquito que liquidación por despido?",
+      "No. El módulo principal cubre renuncia voluntaria confirmada, menos de 15 años y períodos anteriores liquidados. Los módulos separados estiman componentes de indemnización, antigüedad y exención en supuestos confirmados; no realizan una liquidación integral por despido."
+    ],
+    [
+      "¿Cómo estimar los tres meses de indemnización y prima de antigüedad?",
+      "Si ambos derechos están previamente confirmados, se calculan 90 días de salario integrado y 12 días por año con la base diaria de antigüedad y tope aplicable. La herramienta no determina el derecho ni incluye automáticamente otras indemnizaciones."
+    ],
+    [
+      "¿Cómo estimar la parte exenta de indemnización?",
+      "El módulo aplica el límite de 90 UMA por año fiscal computable confirmado, descontando exención ya utilizada. No mezcla indemnización con nómina ordinaria. La estimación de ISR requiere tasa confirmada y no sustituye impuesto anual."
+    ]
+  ],
+  "CO01": [
+    [
+      "¿Cómo se calcula una hora extra nocturna?",
+      "Dentro del supuesto ordinario 2026, el módulo clasifica el intervalo confirmado como extra y aplica un recargo del 75% sobre la base de la hora nocturna. No suma el 35% nocturno ordinario a ese 75%."
+    ],
+    [
+      "¿Cuál es el recargo dominical o festivo?",
+      "Para descanso o festivo confirmado, el modelo gradual aplica 80% antes del 1 de julio de 2026 y 90% desde esa fecha. Admite 100% anticipado confirmado; no identifica automáticamente los festivos."
+    ],
+    [
+      "¿Qué pasa si un turno cruza las 19:00?",
+      "El módulo divide el intervalo a las 06:00, 19:00 y medianoche. Si cambia la clasificación de descanso entre fechas, divida el cálculo."
+    ],
+    [
+      "¿Cuánto vale la hora laboral en Colombia en 2026?",
+      "Para jornada máxima ordinaria, la Circular 101 de 2025 establece 220 horas mensuales hasta el 14 de julio de 2026 y 210 desde el 15 de julio. Divida el salario mensual ordinario por las horas de referencia. El formulario no aplica esta conversión a jornadas especiales o reducidas."
+    ],
+    [
+      "¿Dónde consultar la tabla de horas extras y recargos 2026?",
+      "La tabla interactiva de esta página muestra el valor total por hora de cada categoría, tanto en día ordinario como en descanso confirmado, con el salario y la fecha introducidos. Distingue el total del recargo adicional."
+    ]
+  ],
+  "CO02": [
+    [
+      "¿Cómo liquidar las prestaciones sociales?",
+      "El supuesto fijo anualizado combina prima de servicios, cesantías, intereses, compensación de vacaciones y salario devengado; cada partida mantiene su propia base y pagos acreditados."
+    ],
+    [
+      "¿Se incluyen indemnizaciones y anticipos?",
+      "Puede incluir indemnización artículo 64 si el derecho y la base están previamente confirmados, con pagos separados. Los anticipos, períodos anteriores pendientes y los impuestos requieren revisión aparte."
+    ]
+  ],
+  "CO03": [
+    [
+      "¿Cómo calcular los intereses de cesantías?",
+      "En el régimen anualizado ordinario, el principal de referencia se obtiene con base mensual por días computables entre 360; los intereses se calculan sobre ese principal al 12% proporcional a los días."
+    ],
+    [
+      "¿Qué ocurre si ya se consignaron cesantías?",
+      "Los importes acreditados y los intereses pagados se descuentan en partidas separadas. El formulario anual no admite anticipos ni mensualización de intereses."
+    ],
+    [
+      "¿Cómo calcular una consignación anticipada mensual de cesantías?",
+      "El artículo 64 de la Ley 2466 de 2025 contempla 8,33% de la base mensual con auxilio de transporte cuando corresponda, destinado al fondo. El módulo separado compara esa referencia con el importe consignado. No determina aplicabilidad, intereses ni ajuste anual."
+    ],
+    [
+      "¿Cómo calcular cesantías con salario variable?",
+      "Use el promedio del último año de servicio o del tiempo servido si es menor; confirme ingresos computables y días de referencia. El módulo separado distingue el período del promedio y los días de causación."
+    ]
+  ],
+  "CO04": [
+    [
+      "¿Cómo se calcula la prima de junio o diciembre?",
+      "Seleccione el semestre del período y confirme sus días computables. El cálculo fijo divide la base mensual por 360 y multiplica por los días; un semestre completo de 180 días equivale a media base mensual."
+    ],
+    [
+      "¿Se incluye el auxilio de transporte?",
+      "Se admite el auxilio aplicable previamente confirmado; no se decide su elegibilidad. Para salario variable, el módulo separado utiliza totales salariales y de auxilio del semestre confirmado."
+    ],
+    [
+      "¿Cómo calcular prima con comisiones y salario variable?",
+      "Introduzca el total salarial computable y el auxilio aplicable del semestre confirmado. El módulo calcula el promedio mensual y prima proporcional sin clasificar automáticamente los conceptos."
+    ]
+  ],
+  "CO05": [
+    [
+      "¿Cómo llenar el formato de nómina en Excel?",
+      "Descargue la plantilla propia y mantenga encabezados y celdas de texto. Introduzca identificador interno, fechas, devengado, deducciones y pago registrado."
+    ],
+    [
+      "¿Se puede importar cualquier plantilla Excel?",
+      "No. El lector acepta su estructura compatible y CSV UTF-8. Rechaza fórmulas, macros, formatos incompatibles y archivos superiores a los límites configurados."
+    ],
+    [
+      "¿Es lo mismo que comparar dos nóminas?",
+      "No. La plantilla verifica devengados, deducciones y pagos de un archivo; el comparador existente sirve para contrastar dos archivos."
+    ],
+    [
+      "¿Por qué se rechazan algunos archivos XLSX?",
+      "La plantilla admite texto literal y nueve columnas. El lector comprueba tamaño, estructura ZIP y XML, rechaza fórmulas, celdas combinadas, hojas ocultas y vínculos externos. Exporte los datos a CSV UTF-8 compatible o use la plantilla propia."
+    ]
+  ],
+  "CO06": [
+    [
+      "¿Cómo liquidar vacaciones en dinero?",
+      "Para la compensación fija confirmada, el ejemplo usa base salarial mensual por días de servicio pendientes, dividida por 720. La base de vacaciones no es necesariamente la misma de otras prestaciones."
+    ],
+    [
+      "¿El resultado indica días hábiles de descanso?",
+      "No. El resultado corresponde a una compensación monetaria; la duración del descanso se consulta en la calculadora de vacaciones existente."
+    ],
+    [
+      "¿Cómo se estima el salario variable durante vacaciones?",
+      "El artículo 192 prevé un promedio del año anterior. El módulo usa el total computable y días confirmados, excluyendo auxilio; no calcula compensación por terminación ni derecho a días hábiles."
+    ],
+    [
+      "¿Cuál es la diferencia entre calcular vacaciones y liquidarlas?",
+      "La calculadora de días de vacaciones existente estima duración de descanso. Esta página estima el importe de una compensación fija confirmada o el salario durante disfrute variable confirmado; no convierte automáticamente días hábiles en compensación."
+    ]
+  ],
+  "CO07": [
+    [
+      "¿Cómo calcular indemnización por despido sin justa causa?",
+      "Una vez confirmado el derecho, el modelo aplica los tramos del artículo 64 para contrato indefinido, el plazo restante del contrato fijo o el mínimo aplicable de obra o labor."
+    ],
+    [
+      "¿Cómo se elige el tramo de salario?",
+      "Compare la base mensual confirmada con diez veces el salario mínimo aplicable, también confirmado. El resultado no determina la legalidad del despido ni la protección especial."
+    ]
+  ]
+}

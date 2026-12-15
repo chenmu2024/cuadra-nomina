@@ -1,0 +1,32 @@
+import {describe,it,expect} from "vitest";
+import {coVacationCompensation2026Draft,coIndemnity2026Draft,coTermination2026Draft,mxResignation2026Draft} from "./v4-termination.mjs";
+const vac={periodEnd:"2026-12-31",scope:"confirmed-fixed-compensation",monthlyVacationBase:"2400000",confirmedServiceDays:"360",paid:"0"};
+const ind={endDate:"2026-12-31",startDate:"2025-01-01",scope:"confirmed-art64",contract:"indefinite",monthlyIndemnityBase:"3000000",confirmedMinimumWage:"1750905",confirmedServiceDays:"720",confirmedRemainingDays:"8"};
+const co={startDate:"2026-01-01",endDate:"2026-12-31",scope:"confirmed-ordinary-termination",priorAdvance:"none",indemnityStatus:"not-applicable",monthlySalary:"2400000",confirmedTransport:"0",confirmedAnnualDays:"360",confirmedSemesterDays:"180",monthlyVacationBase:"2400000",confirmedVacationServiceDays:"360",salaryDue:"0",salaryPaid:"0",primaPaid:"0",principalCredited:"0",interestPaid:"0",vacationPaid:"0"};
+const mx={startDate:"2026-07-01",endDate:"2026-12-31",scope:"confirmed-voluntary-current-period",dailyBase:"500",confirmedVacationEligibleDays:"184",contractVacationDays:"",contractPremiumPercent:"",contractBonusDays:"",confirmedExcludedDays:"0",salaryDue:"1000",salaryPaid:"0",vacationPaid:"0",premiumPaid:"0",bonusPaid:"0"};
+describe("CO vacation and indemnity candidates",()=>{
+ it("full year compensation uses vacation base /720",()=>expect(coVacationCompensation2026Draft(vac).result.compensation.accrued).toBe("1200000.00"));
+ it("half year and paid amount",()=>expect(coVacationCompensation2026Draft({...vac,confirmedServiceDays:"180",paid:"100000"}).result.compensation.balance).toBe("500000.00"));
+ it("blocks unconfirmed scope",()=>expect(coVacationCompensation2026Draft({...vac,scope:"special"}).status).toBe("review_required"));
+ it("lower band 30+20",()=>expect(coIndemnity2026Draft(ind).result).toMatchObject({salaryBand:"lower",indemnityDays:"50",gross:"5000000.00"}));
+ it("exactly 10 minimum wages uses upper band",()=>expect(coIndemnity2026Draft({...ind,monthlyIndemnityBase:"17509050"}).result).toMatchObject({salaryBand:"upper",indemnityDays:"35"}));
+ it("first year not prorated",()=>expect(coIndemnity2026Draft({...ind,confirmedServiceDays:"180"}).result.indemnityDays).toBe("30"));
+ it("additional partial year prorated",()=>expect(coIndemnity2026Draft({...ind,confirmedServiceDays:"540"}).result.indemnityDays).toBe("40"));
+ it("fixed contract remaining term",()=>expect(coIndemnity2026Draft({...ind,contract:"fixed",confirmedRemainingDays:"25"}).result.gross).toBe("2500000.00"));
+ it("work contract minimum",()=>expect(coIndemnity2026Draft({...ind,contract:"work-contract"}).result.indemnityDays).toBe("15"));
+ it("blocks legacy cases",()=>expect(coIndemnity2026Draft({...ind,startDate:"2002-12-31"}).status).toBe("review_required"));
+ it("blocks unknown dismissal entitlement",()=>expect(coIndemnity2026Draft({...ind,scope:"unknown"}).status).toBe("review_required"));
+ it("blocks future date",()=>expect(coIndemnity2026Draft({...ind,endDate:"2027-01-01"}).status).toBe("rule_unavailable"));
+});
+describe("candidate termination workflows",()=>{
+ it("combines five CO amounts",()=>expect(coTermination2026Draft(co).result.totals.balance).toBe("5088000.00"));
+ it("uses separate vacation salary base",()=>expect(coTermination2026Draft({...co,confirmedTransport:"200000"}).result.lines.find(x=>x.category==="vacation").accrued).toBe("1200000.00"));
+ it("does not double pay credited severance",()=>expect(coTermination2026Draft({...co,principalCredited:"2400000"}).result.totals.balance).toBe("2688000.00"));
+ it("blocks advance or indemnity case",()=>{expect(coTermination2026Draft({...co,priorAdvance:"yes"}).status).toBe("review_required");expect(coTermination2026Draft({...co,indemnityStatus:"unknown"}).status).toBe("review_required");});
+ it("rejects impossible annual days",()=>expect(coTermination2026Draft({...co,startDate:"2026-12-01"}).status).toBe("invalid_input"));
+ it("MX current service year and proportion",()=>expect(mxResignation2026Draft(mx).result.totals.balance).toBe("8561.64"));
+ it("MX sums only unpaid balances",()=>expect(mxResignation2026Draft({...mx,salaryPaid:"1000"}).result.totals.balance).toBe("7561.64"));
+ it("MX blocks 15 year seniority case",()=>expect(mxResignation2026Draft({...mx,startDate:"2010-07-01"}).status).toBe("review_required"));
+ it("MX blocks nonvoluntary case",()=>expect(mxResignation2026Draft({...mx,scope:"unknown"}).status).toBe("review_required"));
+ it("MX blocks impossible days",()=>expect(mxResignation2026Draft({...mx,confirmedVacationEligibleDays:"185"}).status).toBe("invalid_input"));
+});

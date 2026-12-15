@@ -1,0 +1,27 @@
+import {describe,it,expect} from "vitest";
+import {mxProportionalVacation2026Draft,mxVariableVacationPremium2026Draft,mxVariableBonus2026Draft,mxRestDay2026Draft,mxSeparationTax2026Draft} from "./v5-mx-remaining.mjs";
+const p={date:"2026-12-31",startDate:"2026-07-01",scope:"confirmed-proportional-termination",confirmedEligibleDays:"184",dailyBase:"500",contractVacationDays:"",premiumPercent:"25",vacationPaid:"0",premiumPaid:"0"};
+const v={date:"2026-12-15",scope:"confirmed-variable-vacation-remuneration",confirmedVacationPay:"6000",premiumPercent:"25",premiumPaid:"0"};
+const b={date:"2026-12-31",startDate:"2026-01-01",scope:"confirmed-variable-bonus-reference",salaryType:"piecework",confirmedReferenceIncome:"15000",confirmedReferenceDays:"30",confirmedExcludedDays:"0",contractBonusDays:"15",paid:"0"};
+const r={date:"2026-12-13",scope:"confirmed-full-rest-day",restType:"weekly-rest",dailyWage:"500",sundayPremiumPercent:"25",restWagePaid:"500",workPaid:"0",sundayPaid:"0"};
+const t={date:"2026-12-15",scope:"confirmed-separation-tax-classification",confirmedSeparationGross:"100000",confirmedTaxServiceYears:"5",priorExempt:"0",method:"exemption-only",taxScope:"confirmed-art96-rate-no-adjustments",confirmedLastMonthlyOrdinary:"15000",confirmedLastMonthlyIsr:"1402.82"};
+describe("remaining Mexican candidates",()=>{
+ it("proportional exit vacation",()=>expect(mxProportionalVacation2026Draft(p).result).toMatchObject({compensation:{accrued:"3024.66"},premium:{accrued:"756.16"}}));
+ it("blocks active employment cash substitution",()=>expect(mxProportionalVacation2026Draft({...p,scope:"active"}).status).toBe("review_required"));
+ it("rejects impossible accrual days",()=>expect(mxProportionalVacation2026Draft({...p,confirmedEligibleDays:"185"}).status).toBe("invalid_input"));
+ it("variable vacation confirmed pay",()=>expect(mxVariableVacationPremium2026Draft(v).result.premium.accrued).toBe("1500.00"));
+ it("rejects below-minimum premium",()=>expect(mxVariableVacationPremium2026Draft({...v,premiumPercent:"24"}).status).toBe("invalid_input"));
+ it("piecework 30 day average",()=>expect(mxVariableBonus2026Draft(b).result).toMatchObject({dailyAverage:"500.00000000",bonus:{accrued:"7500.00"}}));
+ it("rejects other piecework averaging period",()=>expect(mxVariableBonus2026Draft({...b,confirmedReferenceDays:"29"}).status).toBe("review_required"));
+ it("commercial agent confirmed period",()=>expect(mxVariableBonus2026Draft({...b,salaryType:"commercial-agent",confirmedReferenceIncome:"180000",confirmedReferenceDays:"360"}).result.bonus.accrued).toBe("7500.00"));
+ it("Sunday rest wage and double additional plus premium",()=>expect(mxRestDay2026Draft(r).result).toMatchObject({totalGross:"1625.00",totalBalance:"1125.00",sundayPremium:{accrued:"125.00"}}));
+ it("non-Sunday holiday",()=>expect(mxRestDay2026Draft({...r,date:"2026-12-25",restType:"mandatory-holiday"}).result.totalGross).toBe("1500.00"));
+ it("does not offset excess across concepts",()=>expect(mxRestDay2026Draft({...r,restWagePaid:"1000"}).result.totalBalance).toBe("1125.00"));
+ it("requires no overlap confirmed",()=>expect(mxRestDay2026Draft({...r,scope:"unknown"}).status).toBe("review_required"));
+ it("separation exemption 90 UMA per confirmed year",()=>expect(mxSeparationTax2026Draft(t).result).toMatchObject({exemptionLimit:"52789.50",taxableBenefit:"47210.50"}));
+ it("uses prior exemption only once",()=>expect(mxSeparationTax2026Draft({...t,priorExempt:"10000"}).result.exemptBenefit).toBe("42789.50"));
+ it("January UMA",()=>expect(mxSeparationTax2026Draft({...t,date:"2026-01-15"}).result.exemptionLimit).toBe("50913.00"));
+ it("applies confirmed art96 rate",()=>expect(mxSeparationTax2026Draft({...t,method:"confirmed-rate"}).result.estimatedBenefitIsr).toBe("4415.19"));
+ it("blocks below last monthly salary branch",()=>expect(mxSeparationTax2026Draft({...t,confirmedSeparationGross:"60000",method:"confirmed-rate"}).status).toBe("review_required"));
+ it("blocks unverified years",()=>expect(mxSeparationTax2026Draft({...t,date:"2027-01-01"}).status).toBe("rule_unavailable"));
+});

@@ -1,0 +1,37 @@
+import { describe, it, expect } from "vitest";
+import { vacationPremiumDraft, annualBonusDraft, serviceBonusDraft, severanceSavingsDraft, vacationCompensationDraft, calculateBenefit } from "./v3-benefits.mjs";
+const mx={dailyBase:"500",eligibleVacationDays:"12",premiumPercent:"25",premiumPaid:"0"};
+const bonus={dailyBase:"500",annualBonusDays:"15",eligibleDays:"365",periodDays:"365",paid:"0"};
+const co={monthlyBase:"2400000",eligibleDays:"180",periodDays:"360",paid:"0"};
+const savings={monthlyBase:"2400000",eligibleDays:"360",periodDays:"360",confirmedInterestBase:"2400000",annualInterestPercent:"12",interestEligibleDays:"360",interestPeriodDays:"360",principalCredited:"0",interestPaid:"0"};
+const vacation={dailyBase:"80000",eligibleCompensationUnits:"15",paid:"0"};
+describe("V3 draft benefit arithmetic; no legal approval",()=>{
+ it("separates vacation salary and premium",()=>expect(vacationPremiumDraft(mx)).toEqual({currency:"MXN",vacationPay:"6000.00",premium:{accrued:"1500.00",paid:"0.00",balance:"1500.00",excess:"0.00"}}));
+ it("computes a supplied 40 percent premium",()=>expect(vacationPremiumDraft({...mx,premiumPercent:"40"}).premium.accrued).toBe("2400.00"));
+ it("subtracts recorded premium payment",()=>expect(vacationPremiumDraft({...mx,premiumPaid:"500"}).premium.balance).toBe("1000.00"));
+ it("reports excess separately",()=>expect(vacationPremiumDraft({...mx,premiumPaid:"1800"}).premium).toEqual({accrued:"1500.00",paid:"1800.00",balance:"0.00",excess:"300.00"}));
+ it("does not round intermediate vacation base",()=>expect(vacationPremiumDraft({...mx,dailyBase:"1.005",eligibleVacationDays:"1",premiumPercent:"50"}).premium.accrued).toBe("0.50"));
+ it("uses a supplied complete annual period",()=>expect(annualBonusDraft(bonus).bonus.accrued).toBe("7500.00"));
+ it("uses explicit proportional period",()=>expect(annualBonusDraft({...bonus,eligibleDays:"73"}).bonus.accrued).toBe("1500.00"));
+ it("accepts a supplied leap denominator without selecting it",()=>expect(annualBonusDraft({...bonus,eligibleDays:"183",periodDays:"366"}).bonus.accrued).toBe("3750.00"));
+ it("rejects impossible period",()=>expect(()=>annualBonusDraft({...bonus,eligibleDays:"367"})).toThrow());
+ it("rejects zero denominator",()=>expect(()=>annualBonusDraft({...bonus,periodDays:"0"})).toThrow());
+ it("calculates supplied service bonus base",()=>expect(serviceBonusDraft(co).bonus.accrued).toBe("1200000.00"));
+ it("does not repay a settled service bonus",()=>expect(serviceBonusDraft({...co,paid:"1200000"}).bonus.balance).toBe("0.00"));
+ it("supports zero eligible days",()=>expect(serviceBonusDraft({...co,eligibleDays:"0"}).bonus.accrued).toBe("0.00"));
+ it("separates principal and interest",()=>{const r=severanceSavingsDraft(savings);expect(r.principal.accrued).toBe("2400000.00");expect(r.interest.accrued).toBe("288000.00")});
+ it("does not substitute principal balance for confirmed interest base",()=>{const r=severanceSavingsDraft({...savings,principalCredited:"2400000"});expect(r.principal.balance).toBe("0.00");expect(r.interest.balance).toBe("288000.00")});
+ it("computes independent partial interest period",()=>expect(severanceSavingsDraft({...savings,interestEligibleDays:"180"}).interest.accrued).toBe("144000.00"));
+ it("rejects missing confirmed interest base",()=>expect(()=>severanceSavingsDraft({...savings,confirmedInterestBase:undefined})).toThrow());
+ it("computes compensation from supplied monetary units",()=>expect(vacationCompensationDraft(vacation).compensation.accrued).toBe("1200000.00"));
+ it("subtracts previously paid compensation",()=>expect(vacationCompensationDraft({...vacation,paid:"200000"}).compensation.balance).toBe("1000000.00"));
+ it.each(["-1","NaN","1e3","1,000",undefined])("rejects malformed amount %s",dailyBase=>expect(()=>vacationCompensationDraft({...vacation,dailyBase})).toThrow());
+ it("rejects sub-cent payment record",()=>expect(()=>serviceBonusDraft({...co,paid:"1.001"})).toThrow());
+});
+describe("actual manifest publication gate",()=>{
+ it.each([["MX01","mx","fixed"],["MX02","mx","proportional"],["CO03","co","principal"],["CO04","co","proportional"],["CO06","co","compensation"]])("blocks out-of-period %s",(toolId,country,branch)=>expect(calculateBenefit({toolId,country,branch,date:"2027-01-01",input:{}})).toEqual({status:"rule_unavailable"}));
+ it("blocks cross-country use",()=>expect(calculateBenefit({toolId:"MX01",country:"co",branch:"fixed",date:"2026-12-15"}).status).toBe("review_required"));
+ it("blocks unknown branch",()=>expect(calculateBenefit({toolId:"MX01",country:"mx",branch:"variable",date:"2026-12-15"}).status).toBe("review_required"));
+ it("rejects invalid date",()=>expect(calculateBenefit({toolId:"CO04",country:"co",branch:"proportional",date:"2026-02-30"}).status).toBe("invalid_input"));
+ it("rejects prototype names",()=>expect(calculateBenefit({toolId:"toString",country:"mx",branch:"fixed",date:"2026-12-15"}).status).toBe("review_required"));
+});

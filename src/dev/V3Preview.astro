@@ -1,0 +1,12 @@
+---
+import "../styles/global.css";
+import "./v3-preview.css";
+import manifest from "../config/v3-tool-rules.json";
+import drafts from "../../docs/research/v3-seo-page-drafts.json";
+import V3Preview from "./V3Preview.jsx";
+---
+<!doctype html>
+<html lang="es">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex, nofollow"/><title>CuadraNómina · Previsualización interna V3</title></head>
+<body><main class="container v3-preview"><p class="eyebrow">CuadraNómina · Desarrollo</p><h1>Banco de pruebas de herramientas</h1><V3Preview client:load /><section class="v3-panel v4-editorial"><h2>Páginas independientes de desarrollo</h2><p><a href="/__v3-preview/catalogo/">Catálogo con navegación del sitio</a></p><ul>{manifest.tools.map(t=><li><a href={`/__v3-preview/${t.country}/${t.slug}/`}>{drafts.pages.find(p=>p.id===t.id)?.h1}</a></li>)}</ul></section></main></body>
+</html>

@@ -1,0 +1,9 @@
+---
+import manifest from "../config/v3-tool-rules.json";
+import ToolPage from "./V6ToolBody.astro";
+export function getStaticPaths(){
+ return manifest.tools.map(tool=>({params:{country:tool.country,slug:tool.slug},props:{tool}}));
+}
+const {tool}=Astro.props;
+---
+<ToolPage {tool}/>

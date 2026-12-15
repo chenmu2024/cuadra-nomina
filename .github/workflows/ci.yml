@@ -16,11 +16,42 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Inspect runtime dependency advisories (release candidate)
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        timeout-minutes: 2
+        continue-on-error: true
+        run: |
+          npm audit --omit=dev --json > "$RUNNER_TEMP/cuadra-runtime-audit.json" || true
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/cuadra-runtime-audit.json","utf8"));console.log(JSON.stringify({metadata:r.metadata,error:r.error,vulnerabilities:Object.entries(r.vulnerabilities??{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,via:v.via,range:v.range,fixAvailable:v.fixAvailable}))},null,2));'
       - run: npm run check
       - run: npm test
       - run: npm run public-release-check
       - run: npm run commercial-release-check
       - run: npm run build
+      - name: Validate Cloudflare Worker bundle without deployment
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        run: npx --no-install wrangler deploy --dry-run --outdir "$RUNNER_TEMP/cuadra-worker-bundle"
+      - name: V3 native Node ExcelJS compatibility
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        run: node scripts/verify-v3-native-excel.mjs
+      - name: Install isolated browser QA dependency
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/v3-browser-qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/v3-browser-qa/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: V3 browser smoke and privacy checks
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        timeout-minutes: 10
+        run: |
+          V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/v3-browser-qa/node_modules/playwright-core" node scripts/verify-v3-browser.mjs
+      - name: Retain V3 browser evidence
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-browser-evidence
+          path: qa-v3-browser/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Explicit existing public production SEO audit (advisory)
         if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[seo-evidence-pilot]'))) }}
         continue-on-error: true

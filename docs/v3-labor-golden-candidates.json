@@ -1,0 +1,218 @@
+{
+  "status": "draft",
+  "reviewed": false,
+  "executed": false,
+  "description": "Casos manuales candidatos, sin certificación; no consumir en producción. Los valores prevalidables comprueban aritmética; falta revisión profesional, fechas, reglas anuales y casos completos.",
+  "cases": [
+    {
+      "id": "MX01-01",
+      "tool": "MX01",
+      "input": "12 días, salario diario 500, prima 25%",
+      "expected": "Salario vacaciones 6000 MXN; prima 1500 MXN",
+      "source": "LFT 80; PROFEDET; días ya determinados"
+    },
+    {
+      "id": "MX01-02",
+      "tool": "MX01",
+      "input": "12 días, salario diario 500, prima contractual 40%",
+      "expected": "Prima 2400 MXN",
+      "source": "LFT 80; prestación superior"
+    },
+    {
+      "id": "MX02-01",
+      "tool": "MX02",
+      "input": "Año completo elegible, salario diario fijo 500, 15 días",
+      "expected": "Aguinaldo bruto 7500 MXN",
+      "source": "LFT 87; sin ISR"
+    },
+    {
+      "id": "MX02-02",
+      "tool": "MX02",
+      "input": "Salario variable sin promedio verificado",
+      "expected": "review_required",
+      "source": "Base no determinada"
+    },
+    {
+      "id": "MX03-01",
+      "tool": "MX03",
+      "input": "Conversión neta de pago 2027 sin tablas aprobadas",
+      "expected": "rule_unavailable",
+      "source": "SAT"
+    },
+    {
+      "id": "MX03-02",
+      "tool": "MX03",
+      "input": "Solicitud de neto sin datos de deducciones requeridos",
+      "expected": "review_required",
+      "source": "No omitir deducciones"
+    },
+    {
+      "id": "MX04-2026",
+      "tool": "MX04",
+      "input": "Fecha 2026-12-31",
+      "expected": "Parámetros semanales 48 ordinarias, 9 tramo art.66",
+      "source": "DOF 2026-05-01 transitorios; no determina pago por sí solo"
+    },
+    {
+      "id": "MX04-2027",
+      "tool": "MX04",
+      "input": "Fecha 2027-12-31",
+      "expected": "Parámetros semanales 46 ordinarias, 9 tramo art.66",
+      "source": "DOF 2026-05-01 transitorios; no determina pago por sí solo"
+    },
+    {
+      "id": "MX04-2028",
+      "tool": "MX04",
+      "input": "Fecha 2028-12-31",
+      "expected": "Parámetros semanales 44 ordinarias, 10 tramo art.66",
+      "source": "DOF 2026-05-01 transitorios; no determina pago por sí solo"
+    },
+    {
+      "id": "MX04-2029",
+      "tool": "MX04",
+      "input": "Fecha 2029-12-31",
+      "expected": "Parámetros semanales 42 ordinarias, 11 tramo art.66",
+      "source": "DOF 2026-05-01 transitorios; no determina pago por sí solo"
+    },
+    {
+      "id": "MX04-2030",
+      "tool": "MX04",
+      "input": "Fecha 2030-12-31",
+      "expected": "Parámetros semanales 40 ordinarias, 12 tramo art.66",
+      "source": "DOF 2026-05-01 transitorios; no determina pago por sí solo"
+    },
+    {
+      "id": "MX05-01",
+      "tool": "MX05",
+      "input": "Renuncia voluntaria, adeudos 1000, aguinaldo pendiente 500, vacaciones 800, prima 200; importes ya validados",
+      "expected": "Suma finiquito bruto 2500 MXN; no añadir indemnización por defecto",
+      "source": "PROFEDET; suma de importes suministrados"
+    },
+    {
+      "id": "MX05-02",
+      "tool": "MX05",
+      "input": "Causa de terminación discutida",
+      "expected": "review_required para indemnización",
+      "source": "No decidir controversia"
+    },
+    {
+      "id": "CO01-01",
+      "tool": "CO01",
+      "input": "Hora base 10000 COP, 1 hora nocturna ordinaria, base ya pagada",
+      "expected": "Recargo adicional 3500 COP",
+      "source": "CST 168"
+    },
+    {
+      "id": "CO01-02",
+      "tool": "CO01",
+      "input": "Hora base 10000 COP, 1 hora extra diurna en día ordinario",
+      "expected": "12500 COP total",
+      "source": "CST 168"
+    },
+    {
+      "id": "CO01-03",
+      "tool": "CO01",
+      "input": "Hora base 10000 COP, 1 hora extra nocturna en día ordinario",
+      "expected": "17500 COP total; no sumar 35%",
+      "source": "CST 168"
+    },
+    {
+      "id": "CO01-04",
+      "tool": "CO01",
+      "input": "2026-07-14 vs 2026-07-15",
+      "expected": "44 vs 42 horas semanales",
+      "source": "Ley 2101; caso régimen ordinario sin adopción anticipada"
+    },
+    {
+      "id": "CO01-05",
+      "tool": "CO01",
+      "input": "2026-06-30 vs 2026-07-01 vs 2027-07-01",
+      "expected": "80% vs 90% vs 100% descanso obligatorio",
+      "source": "Ley 2466; sin mejora anticipada"
+    },
+    {
+      "id": "CO02-01",
+      "tool": "CO02",
+      "input": "Prima pendiente 500000, cesantía pendiente 1000000, interés pendiente 60000, vacaciones pendientes 250000; sin otros adeudos",
+      "expected": "1810000 COP; sin repetir prestaciones",
+      "source": "Suma de importes ya validados, no cálculo legal"
+    },
+    {
+      "id": "CO03-01",
+      "tool": "CO03",
+      "input": "Cesantía anual liquidada 2400000; año completo, régimen anualizado ordinario",
+      "expected": "Intereses 288000 COP",
+      "source": "Decreto 116/1976; sin pagos anticipados"
+    },
+    {
+      "id": "CO03-02",
+      "tool": "CO03",
+      "input": "Variación salarial en últimos 3 meses; no hay datos de promedio",
+      "expected": "review_required",
+      "source": "CST 253"
+    },
+    {
+      "id": "CO04-01",
+      "tool": "CO04",
+      "input": "Base mensual elegible 2400000; semestre completo",
+      "expected": "Prima 1200000 COP",
+      "source": "CST 306; base previamente validada"
+    },
+    {
+      "id": "CO04-02",
+      "tool": "CO04",
+      "input": "Primer semestre ya pagado íntegramente",
+      "expected": "Saldo 0; no sumar de nuevo",
+      "source": "CST 306; saldo ya conciliado"
+    },
+    {
+      "id": "CO05-01",
+      "tool": "CO05",
+      "input": "Dos empleados anónimos, importes validados 1000000 y 1500000",
+      "expected": "Total 2500000 COP; no solicitud de red con importes",
+      "source": "Integridad aritmética y privacidad"
+    },
+    {
+      "id": "CO05-02",
+      "tool": "CO05",
+      "input": "Archivo corrupto o texto de celda que empieza por =",
+      "expected": "Error de archivo o tratamiento literal; no ejecutar fórmula",
+      "source": "Seguridad de importación/exportación"
+    },
+    {
+      "id": "CO06-01",
+      "tool": "CO06",
+      "input": "Base ordinaria fija mensual 2400000; un año completo no disfrutado, compensación ordinaria sujeta a revisión",
+      "expected": "1200000 COP candidato; no confundir con 15 días calendario",
+      "source": "CST 186/189/192; revisar compensación"
+    },
+    {
+      "id": "CO07-01",
+      "tool": "CO07",
+      "input": "Contrato indefinido, salario <10 SMMLV, 2 años completos, base diaria validada 100000",
+      "expected": "50 días, 5000000 COP",
+      "source": "CST 64, sin transitorios"
+    },
+    {
+      "id": "CO07-02",
+      "tool": "CO07",
+      "input": "Contrato indefinido, salario exactamente 10 SMMLV, 2 años completos",
+      "expected": "35 días de salario; base diaria suministrada",
+      "source": "CST 64, umbral inclusivo"
+    },
+    {
+      "id": "CO07-03",
+      "tool": "CO07",
+      "input": "Contrato obra/labor, plazo restante desconocido",
+      "expected": "review_required",
+      "source": "CST 64"
+    },
+    {
+      "id": "CO07-04",
+      "tool": "CO07",
+      "input": "Solicitud indemnización moratoria por atraso",
+      "expected": "review_required; no añadir a art.64",
+      "source": "CST 65; jurisprudencia pendiente"
+    }
+  ]
+}

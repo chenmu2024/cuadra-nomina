@@ -1,0 +1,1494 @@
+{
+  "schemaVersion": 1,
+  "tools": [
+    {
+      "id": "MX01",
+      "country": "mx",
+      "slug": "calculadora-prima-vacacional",
+      "enabled": true,
+      "requiredBranches": [
+        "fixed",
+        "proportional",
+        "variable",
+        "tax"
+      ],
+      "rules": [
+        {
+          "branch": "fixed",
+          "version": "INT-2026-MX01-fixed-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.profedet.gob.mx/micrositio/index.php/vacaciones",
+              "article": "LFT 76, 80"
+            },
+            {
+              "url": "https://profedet.gob.mx/micrositio/index.php/prima-vacacional",
+              "article": "LFT 76, 80"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX01-fixed; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX01-fixed"
+            ]
+          }
+        },
+        {
+          "branch": "proportional",
+          "version": "INT-2026-MX01-proportional-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 76, 79, 80"
+            },
+            {
+              "url": "https://www.gob.mx/profedet/es/articulos/conoce-tus-derechos-laborales-23554",
+              "article": "LFT 76, 79, 80"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX01-proportional; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX01-proportional"
+            ]
+          }
+        },
+        {
+          "branch": "variable",
+          "version": "INT-2026-MX01-variable-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 80"
+            },
+            {
+              "url": "https://www.gob.mx/profedet/es/articulos/conoce-tus-derechos-laborales-23554",
+              "article": "LFT 80"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX01-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX01-variable"
+            ]
+          }
+        },
+        {
+          "branch": "tax",
+          "version": "INT-2026-MX01-tax-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/15199/articulo-93",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/46306/articulo-174",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/consulta/02330/conoce-los-beneficios-del-regimen-de-salarios",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX01-tax; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX01-tax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "MX02",
+      "country": "mx",
+      "slug": "calculadora-aguinaldo",
+      "enabled": true,
+      "requiredBranches": [
+        "fixed",
+        "proportional",
+        "variable",
+        "tax"
+      ],
+      "rules": [
+        {
+          "branch": "fixed",
+          "version": "INT-2026-MX02-fixed-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.profedet.gob.mx/micrositio/index.php/aguinaldo",
+              "article": "LFT 87"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX02-fixed; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX02-fixed"
+            ]
+          }
+        },
+        {
+          "branch": "proportional",
+          "version": "INT-2026-MX02-proportional-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.profedet.gob.mx/micrositio/index.php/aguinaldo",
+              "article": "LFT 87"
+            },
+            {
+              "url": "https://www.gob.mx/profedet/articulos/preguntas-frecuentes-sobre-aguinaldo/",
+              "article": "LFT 87; orientación PROFEDET"
+            },
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 87; orientación PROFEDET"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX02-fixed, MX02-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX02-fixed",
+              "MX02-variable"
+            ]
+          }
+        },
+        {
+          "branch": "variable",
+          "version": "INT-2026-MX02-variable-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.gob.mx/profedet/articulos/preguntas-frecuentes-sobre-aguinaldo/",
+              "article": "LFT 87; orientación PROFEDET"
+            },
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 87; orientación PROFEDET"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX02-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX02-variable"
+            ]
+          }
+        },
+        {
+          "branch": "tax",
+          "version": "INT-2026-MX02-tax-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/15199/articulo-93",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/46306/articulo-174",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/consulta/02330/conoce-los-beneficios-del-regimen-de-salarios",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 93 XIV, 96; RLISR 174"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX02-tax; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX02-tax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "MX03",
+      "country": "mx",
+      "slug": "calculadora-nomina",
+      "enabled": true,
+      "requiredBranches": [
+        "gross-net",
+        "net-gross",
+        "isr",
+        "imss",
+        "subsidy"
+      ],
+      "rules": [
+        {
+          "branch": "gross-net",
+          "version": "INT-2026-MX03-gross-net-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "Anexo 8 RMF 2026 B II–IV; decreto subsidio"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+              "article": "Anexo 8 RMF 2026 B II–IV; decreto subsidio"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "Anexo 8 RMF 2026 B II–IV; decreto subsidio"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "Anexo 8 RMF 2026 B II–IV; decreto subsidio"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "Anexo 8 RMF 2026 B II–IV; decreto subsidio"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/informes/20252026/15-anexos.pdf#page=6",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX03-monthly, MX03-short; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX03-monthly",
+              "MX03-short"
+            ]
+          }
+        },
+        {
+          "branch": "net-gross",
+          "version": "INT-2026-MX03-net-gross-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX03-inverse; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX03-inverse"
+            ]
+          }
+        },
+        {
+          "branch": "isr",
+          "version": "INT-2026-MX03-isr-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/informes/20252026/15-anexos.pdf#page=6",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX03-monthly, MX03-short, MX03-inverse; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX03-monthly",
+              "MX03-short",
+              "MX03-inverse"
+            ]
+          }
+        },
+        {
+          "branch": "imss",
+          "version": "INT-2026-MX03-imss-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf",
+              "article": "LSS 27; LFT 76, 80, 87"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/informes/20252026/15-anexos.pdf#page=6",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            },
+            {
+              "url": "https://www.imss.gob.mx/node/96496",
+              "article": "LSS 27; LFT 76, 80, 87"
+            },
+            {
+              "url": "https://www.gob.mx/profedet/articulos/conoce-tus-derechos-laborales-23554",
+              "article": "LSS 27; LFT 76, 80, 87"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX03-monthly, MX03-short, MX03-inverse, MX03-sbc; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX03-monthly",
+              "MX03-short",
+              "MX03-inverse",
+              "MX03-sbc"
+            ]
+          }
+        },
+        {
+          "branch": "subsidy",
+          "version": "INT-2026-MX03-subsidy-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            },
+            {
+              "url": "https://www.imss.gob.mx/sites/all/statics/pdf/informes/20252026/15-anexos.pdf#page=6",
+              "article": "LISR 96; Anexo 8 RMF 2026; decreto subsidio; LSS 25, 28, 36, 106, 107, 147, 168"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX03-monthly, MX03-short, MX03-inverse; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX03-monthly",
+              "MX03-short",
+              "MX03-inverse"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "MX04",
+      "country": "mx",
+      "slug": "calculadora-horas-extras",
+      "enabled": true,
+      "requiredBranches": [
+        "ordinary",
+        "overtime",
+        "rest-day"
+      ],
+      "rules": [
+        {
+          "branch": "ordinary",
+          "version": "INT-2026-MX04-ordinary-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-05-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5786537",
+              "article": "LFT 66, 68 y transitorios II/IV DOF 01-05-2026"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX04-week; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX04-week"
+            ]
+          }
+        },
+        {
+          "branch": "overtime",
+          "version": "INT-2026-MX04-overtime-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-05-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5786537",
+              "article": "LFT 66, 68 y transitorios II/IV DOF 01-05-2026"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX04-week; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX04-week"
+            ]
+          }
+        },
+        {
+          "branch": "rest-day",
+          "version": "INT-2026-MX04-rest-day-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.gob.mx/profedet/es/articulos/sabes-cuales-son-los-dias-de-descanso-obligatorio-para-este-2026?idiom=es",
+              "article": "LFT 71, 73, 75"
+            },
+            {
+              "url": "https://www.gob.mx/stps/prensa/orienta-profedet-sobre-pago-de-dia-feriado?idiom=es-MX",
+              "article": "LFT 71, 73, 75"
+            },
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 71, 73, 75"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX04-rest; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX04-rest"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "MX05",
+      "country": "mx",
+      "slug": "calculadora-finiquito",
+      "enabled": true,
+      "requiredBranches": [
+        "benefits",
+        "termination",
+        "indemnity",
+        "tax"
+      ],
+      "rules": [
+        {
+          "branch": "benefits",
+          "version": "INT-2026-MX05-benefits-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.profedet.gob.mx/micrositio/index.php/renuncia-voluntaria",
+              "article": "LFT 76, 79, 80, 87"
+            },
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 76, 79, 80, 87"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX05-resignation; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX05-resignation"
+            ]
+          }
+        },
+        {
+          "branch": "termination",
+          "version": "INT-2026-MX05-termination-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.profedet.gob.mx/micrositio/index.php/renuncia-voluntaria",
+              "article": "LFT 76, 79, 80, 87"
+            },
+            {
+              "url": "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+              "article": "LFT 76, 79, 80, 87"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX05-resignation; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX05-resignation"
+            ]
+          }
+        },
+        {
+          "branch": "indemnity",
+          "version": "INT-2026-MX05-indemnity-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.gob.mx/profedet/articulos/conoce-tus-derechos-en-caso-de-renuncia-o-despido?idiom=es",
+              "article": "LFT 48, 89, 162, 485, 486"
+            },
+            {
+              "url": "https://www.gob.mx/empleo/es/articulos/al-finalizar-la-vida-laboral",
+              "article": "LFT 48, 89, 162, 485, 486"
+            },
+            {
+              "url": "https://www.gob.mx/profedet/articulos/conoce-tus-derechos-laborales-23554",
+              "article": "LFT 48, 89, 162, 485, 486"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX05-dismissal; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX05-dismissal"
+            ]
+          }
+        },
+        {
+          "branch": "tax",
+          "version": "INT-2026-MX05-tax-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/15199/articulo-93",
+              "article": "LISR 93 XIII, 96; art.95 excluido"
+            },
+            {
+              "url": "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+              "article": "LISR 93 XIII, 96; art.95 excluido"
+            },
+            {
+              "url": "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+              "article": "LISR 93 XIII, 96; art.95 excluido"
+            },
+            {
+              "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+              "article": "LISR 93 XIII, 96; art.95 excluido"
+            },
+            {
+              "url": "https://sat.gob.mx/minisitio/DeclaracionAnual/Personas/documentos/PreguntasFrecuentes_AnualPF2025.pdf",
+              "article": "LISR 93 XIII, 96; art.95 excluido"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: MX05-tax; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "MX05-tax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO01",
+      "country": "co",
+      "slug": "calculadora-horas-extras",
+      "enabled": true,
+      "requiredBranches": [
+        "ordinary",
+        "overtime",
+        "rest-day"
+      ],
+      "rules": [
+        {
+          "branch": "ordinary",
+          "version": "INT-2026-CO01-ordinary-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            },
+            {
+              "url": "https://bogotajuridica.gov.co/sisjur/normas/Norma1.jsp?i=190844",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO01-shift, CO01-table; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO01-shift",
+              "CO01-table"
+            ]
+          }
+        },
+        {
+          "branch": "overtime",
+          "version": "INT-2026-CO01-overtime-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            },
+            {
+              "url": "https://bogotajuridica.gov.co/sisjur/normas/Norma1.jsp?i=190844",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO01-shift, CO01-table; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO01-shift",
+              "CO01-table"
+            ]
+          }
+        },
+        {
+          "branch": "rest-day",
+          "version": "INT-2026-CO01-rest-day-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            },
+            {
+              "url": "https://bogotajuridica.gov.co/sisjur/normas/Norma1.jsp?i=190844",
+              "article": "CST 160, 161, 168, 179; Ley 2101; Ley 2466"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO01-shift, CO01-table; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO01-shift",
+              "CO01-table"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO02",
+      "country": "co",
+      "slug": "calculadora-liquidacion-laboral",
+      "enabled": true,
+      "requiredBranches": [
+        "benefits",
+        "balances",
+        "indemnity"
+      ],
+      "rules": [
+        {
+          "branch": "benefits",
+          "version": "INT-2026-CO02-benefits-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO02-settlement; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO02-settlement"
+            ]
+          }
+        },
+        {
+          "branch": "balances",
+          "version": "INT-2026-CO02-balances-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO02-settlement; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO02-settlement"
+            ]
+          }
+        },
+        {
+          "branch": "indemnity",
+          "version": "INT-2026-CO02-indemnity-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            },
+            {
+              "url": "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+              "article": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO02-settlement; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO02-settlement"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO03",
+      "country": "co",
+      "slug": "calculadora-cesantias",
+      "enabled": true,
+      "requiredBranches": [
+        "principal",
+        "interest",
+        "deposit"
+      ],
+      "rules": [
+        {
+          "branch": "principal",
+          "version": "INT-2026-CO03-principal-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 253; Ley 52/1975"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+              "article": "CST 253; Ley 52/1975"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 253; Ley 52/1975"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO03-annual, CO03-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO03-annual",
+              "CO03-variable"
+            ]
+          }
+        },
+        {
+          "branch": "interest",
+          "version": "INT-2026-CO03-interest-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 253; Ley 52/1975"
+            },
+            {
+              "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+              "article": "CST 253; Ley 52/1975"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 253; Ley 52/1975"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO03-annual, CO03-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO03-annual",
+              "CO03-variable"
+            ]
+          }
+        },
+        {
+          "branch": "deposit",
+          "version": "INT-2026-CO03-deposit-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+              "article": "Ley 2466/2025 art.64; Ley 50/1990 art.99"
+            },
+            {
+              "url": "https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281",
+              "article": "Ley 2466/2025 art.64; Ley 50/1990 art.99"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO03-deposit; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO03-deposit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO04",
+      "country": "co",
+      "slug": "calculadora-prima-de-servicios",
+      "enabled": true,
+      "requiredBranches": [
+        "fixed",
+        "variable",
+        "proportional"
+      ],
+      "rules": [
+        {
+          "branch": "fixed",
+          "version": "INT-2026-CO04-fixed-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 306"
+            },
+            {
+              "url": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/codigo_sustantivo_trabajo_pr010.htm",
+              "article": "CST 306"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO04-fixed; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO04-fixed"
+            ]
+          }
+        },
+        {
+          "branch": "variable",
+          "version": "INT-2026-CO04-variable-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 306; orientación MinJusticia"
+            },
+            {
+              "url": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/codigo_sustantivo_trabajo_pr010.htm",
+              "article": "CST 306; orientación MinJusticia"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO04-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO04-variable"
+            ]
+          }
+        },
+        {
+          "branch": "proportional",
+          "version": "INT-2026-CO04-proportional-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 306; orientación MinJusticia"
+            },
+            {
+              "url": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/codigo_sustantivo_trabajo_pr010.htm",
+              "article": "CST 306; orientación MinJusticia"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO04-fixed, CO04-variable; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO04-fixed",
+              "CO04-variable"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO05",
+      "country": "co",
+      "slug": "plantilla-nomina-excel",
+      "enabled": true,
+      "requiredBranches": [
+        "template",
+        "reconciliation"
+      ],
+      "rules": [
+        {
+          "branch": "template",
+          "version": "INT-2026-CO05-template-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://cuadranomina.com/privacidad/",
+              "article": "Procesamiento local; alcance técnico de plantilla, sin tasas legales"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO05-template; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO05-template"
+            ]
+          }
+        },
+        {
+          "branch": "reconciliation",
+          "version": "INT-2026-CO05-reconciliation-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://cuadranomina.com/privacidad/",
+              "article": "Procesamiento local; alcance técnico de plantilla, sin tasas legales"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO05-reconciliation, CO05-report; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO05-reconciliation",
+              "CO05-report"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO06",
+      "country": "co",
+      "slug": "liquidacion-de-vacaciones",
+      "enabled": true,
+      "requiredBranches": [
+        "enjoyment",
+        "compensation",
+        "variable"
+      ],
+      "rules": [
+        {
+          "branch": "enjoyment",
+          "version": "INT-2026-CO06-enjoyment-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://normograma.invima.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm",
+              "article": "CST 192"
+            },
+            {
+              "url": "https://jurinfo.jep.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm",
+              "article": "CST 192"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO06-enjoyment; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO06-enjoyment"
+            ]
+          }
+        },
+        {
+          "branch": "compensation",
+          "version": "INT-2026-CO06-compensation-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+              "article": "CST 186, 189, 192"
+            },
+            {
+              "url": "https://normograma.invima.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm",
+              "article": "CST 186, 189, 192"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO06-compensation; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO06-compensation"
+            ]
+          }
+        },
+        {
+          "branch": "variable",
+          "version": "INT-2026-CO06-variable-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://normograma.invima.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm",
+              "article": "CST 192"
+            },
+            {
+              "url": "https://jurinfo.jep.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm",
+              "article": "CST 192"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO06-enjoyment; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO06-enjoyment"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CO07",
+      "country": "co",
+      "slug": "calculadora-indemnizacion",
+      "enabled": true,
+      "requiredBranches": [
+        "indefinite",
+        "fixed",
+        "work-contract"
+      ],
+      "rules": [
+        {
+          "branch": "indefinite",
+          "version": "INT-2026-CO07-indefinite-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+              "article": "CST 64"
+            },
+            {
+              "url": "https://normativa.colpensiones.gov.co/colpensiones/docs/codigo_sustantivo_trabajo.htm",
+              "article": "CST 64"
+            },
+            {
+              "url": "https://www.corteconstitucional.gov.co/relatoria/2026/T-409-26.htm",
+              "article": "CST 64"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO07-indefinite; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO07-indefinite"
+            ]
+          }
+        },
+        {
+          "branch": "fixed",
+          "version": "INT-2026-CO07-fixed-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+              "article": "CST 64"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 64"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO07-fixed; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO07-fixed"
+            ]
+          }
+        },
+        {
+          "branch": "work-contract",
+          "version": "INT-2026-CO07-work-contract-V6.7",
+          "status": "approved",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "sources": [
+            {
+              "url": "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+              "article": "CST 64"
+            },
+            {
+              "url": "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+              "article": "CST 64"
+            }
+          ],
+          "reviewedOn": "2026-12-15",
+          "reviewEvidence": "docs/review/v5-operation-review.json: CO07-work; revisión interna asistida por IA, sin certificación externa.",
+          "testEvidence": "CI 49495002367, 785 unitarias y 96 escenarios Chromium; revisión y pruebas de integración de alcance limitado.",
+          "goldenCasesPassed": true,
+          "automatedTestsPassed": true,
+          "parameters": {
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
+            "approvedOperations": [
+              "CO07-work"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "releaseReferenceDate": "2026-12-15"
+}

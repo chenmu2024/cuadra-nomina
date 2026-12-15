@@ -1,0 +1,86 @@
+{
+  "MX01": [
+    "Prima vacacional y salario de vacaciones",
+    "El salario de vacaciones y la prima son conceptos separados. Para un aniversario de 2026, la referencia parte de 12 días en el primer año y una prima mínima del 25%.",
+    "500 MXN × 12 días × 25% = 1,500 MXN de prima bruta.",
+    "Aniversario fijo, módulo proporcional de separación y prima sobre remuneración variable confirmada. No determina promedio variable ni períodos anteriores pendientes. Módulo fiscal restringido.",
+    "https://profedet.gob.mx/micrositio/index.php/prima-vacacional"
+  ],
+  "MX02": [
+    "Cómo calcular el aguinaldo proporcional",
+    "En el ejemplo de salario fijo de 2026 se usa el mínimo anual de 15 días y la proporción de días computables del año civil. Confirme qué ausencias no computan.",
+    "500 MXN × 15 × 365/365 = 7,500 MXN brutos.",
+    "Incluye promedio de destajo o agentes comerciales con período e ingresos confirmados, además de salario fijo. No calcula pensiones, otros años, ajustes ni retención definitiva.",
+    "https://www.gob.mx/profedet/documentos/preguntas-frecuentes-aguinaldo-2026"
+  ],
+  "MX03": [
+    "Sueldo bruto y neto: ISR, IMSS y subsidio",
+    "La retención de ISR se calcula por tramos. Se resta el subsidio aplicable hasta el impuesto y la cuota obrera IMSS según el SBC confirmado.",
+    "15,000 MXN brutos, ISR 1,402.82 e IMSS 407.99: neto 13,189.19 MXN en el supuesto de prueba.",
+    "Mes completo ordinario y módulo separado de 7, 10 y 15 días dentro del mismo mes, con IMSS confirmado en períodos cortos. No calcula ajustes ni declaraciones; inversión con deducciones fijas.",
+    "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219"
+  ],
+  "MX04": [
+    "Pago de horas extras por semana",
+    "La reforma de mayo de 2026 establece una transición de jornada ordinaria y tramos extra. El módulo calcula horas ya clasificadas como extraordinarias.",
+    "Con 100 MXN por hora, ocho horas extra previas y tres nuevas: 1 × 200 + 2 × 300 = 800 MXN.",
+    "No identifica descansos, jornada pactada ni legalidad de las horas. Módulo separado de descanso trabajado completo confirmado, sin extras concurrentes.",
+    "https://dof.gob.mx/nota_detalle_popup.php?codigo=5786537"
+  ],
+  "MX05": [
+    "Finiquito por renuncia y conceptos pendientes",
+    "En una renuncia voluntaria ordinaria se revisan salario devengado, vacaciones proporcionales, prima vacacional y aguinaldo. No se confunde finiquito con indemnización.",
+    "El ejemplo integra cada prestación y resta únicamente el pago del mismo concepto.",
+    "El módulo de finiquito cubre renuncia confirmada, menos de 15 años y períodos previos liquidados. Los módulos separados estiman componentes de indemnización y antigüedad confirmados, exención y tasa confirmada del art. 96. No es liquidación completa por despido, retención integral ni impuesto anual.",
+    "https://www.profedet.gob.mx/micrositio/index.php/renuncia-voluntaria"
+  ],
+  "CO01": [
+    "Horas extra diurnas, nocturnas y recargos",
+    "En 2026 el tramo nocturno va de 19:00 a 06:00. Las categorías 35%, 25% y 75% son excluyentes; el recargo por descanso confirmado se añade por separado. Para jornada máxima ordinaria, la base horaria se obtiene del salario mensual dividido por 220 hasta el 14 de julio de 2026 o por 210 desde el 15 de julio.",
+    "Una hora ordinaria nocturna con base de 10,000 COP y base ya pagada genera 3,500 COP adicionales.",
+    "Confirme horas extra, descanso y jornada máxima ordinaria para la conversión mensual; no determina festivos, compensatorios ni jornada pactada. Puede introducir una base horaria confirmada directamente.",
+    "https://cancilleria.gov.co/normograma/compilacion/docs/ley_2466_2025.htm"
+  ],
+  "CO02": [
+    "Liquidación de prestaciones sociales",
+    "El ejemplo combina salarios, prima, cesantías, intereses y vacaciones. La base de vacaciones no incluye auxilio de transporte.",
+    "Con base mensual de 2,400,000 COP y los períodos confirmados del ejemplo: saldo 5,088,000 COP.",
+    "No incluye anticipos, otros años ni cotizaciones pendientes. Puede añadir indemnización artículo 64 con derecho, contrato y bases previamente confirmados.",
+    "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
+  ],
+  "CO03": [
+    "Fórmula de cesantías e intereses",
+    "La base mensual confirmada se multiplica por días computables y se divide por 360. En el régimen anual ordinario, el interés se calcula al 12% proporcional.",
+    "2,400,000 × 180/360 = 1,200,000 COP; interés 72,000 COP.",
+    "La liquidación anual bloquea anticipos y mensualización. El módulo separado estima consignación anticipada mensual al fondo; no determina aplicación, interés ni ajuste final. Módulo de salario variable con base y días previamente confirmados.",
+    "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
+  ],
+  "CO04": [
+    "Cómo calcular la prima de servicios",
+    "Para el semestre ordinario, multiplique la base mensual confirmada por días computables y divida por 360. Incluya auxilio de transporte solo si corresponde.",
+    "2,400,000 × 180/360 = 1,200,000 COP.",
+    "No determina derecho al auxilio; el módulo de salario variable exige totales salariales y días computables confirmados.",
+    "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
+  ],
+  "CO05": [
+    "Formato de nómina en Excel y revisión de pagos",
+    "Descargue la plantilla XLSX, conserve celdas de texto e identificadores internos, importe el archivo y revise el saldo por empleado y período. El archivo se procesa localmente; no necesita enviar los registros al servidor.",
+    "Devengado 1,000 COP, deducciones 90 y pago 900: saldo pendiente 10 COP.",
+    "Admite la plantilla compatible y CSV UTF-8, hasta 10 MiB y 20,000 filas; no calcula cotizaciones legales. Se rechazan fórmulas, celdas combinadas, hojas ocultas y estructuras XML incompatibles.",
+    null
+  ],
+  "CO06": [
+    "Fórmula para liquidar vacaciones",
+    "La compensación monetaria usa la base ordinaria de vacaciones y días de servicio pendientes; no equivale a los días hábiles de disfrute.",
+    "2,400,000 × 360/720 = 1,200,000 COP.",
+    "La compensación fija sigue limitada a 360 días. Módulo separado de disfrute con salario variable y promedio confirmado, no compensación variable.",
+    "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
+  ],
+  "CO07": [
+    "Indemnización por despido sin justa causa",
+    "El artículo 64 distingue contrato indefinido, fijo y obra o labor. En indefinido hay dos tramos según diez salarios mínimos mensuales.",
+    "Con base de 3,000,000 COP, tramo inferior confirmado y 720 días computables: 50 días, 5,000,000 COP.",
+    "Confirme derecho, mínimo vigente y días; no decide causa ni protección especial.",
+    "https://cancilleria.gov.co/sites/default/files/Normograma/docs/codigo_sustantivo_trabajo.htm"
+  ]
+}

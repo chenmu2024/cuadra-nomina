@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import {toolDirectory} from "../lib/v5-tool-directory.mjs";
 import { COUNTRIES } from "../data/countries";
 import { makeBreadcrumbSchema, makeItemListSchema } from "../lib/seo";
 
 const title = "Calculadoras laborales por país | CuadraNómina";
 const description = "Accede a las calculadoras laborales de CuadraNómina para México, España, Colombia, Argentina, Perú y Chile.";
+const extraTools=toolDirectory();
 const schema = [
   makeBreadcrumbSchema([
     { name: "Inicio", path: "/" },
@@ -13,6 +15,7 @@ const schema = [
   makeItemListSchema([
     ...COUNTRIES.map((country) => ({ name: `Calculadora de vacaciones en ${country.name}`, path: country.vacationToolPath })),
     { name: "Calculadora de Factor de Integración IMSS", path: "/mx/factor-de-integracion-imss/" },
+    ...extraTools.map(t=>({name:t.name,path:t.path})),
   ], "Calculadoras laborales de CuadraNómina"),
 ];
 ---
@@ -37,6 +40,7 @@ const schema = [
             <p>{country.code === "mx" ? "Vacaciones y Factor de Integración IMSS." : "Vacaciones por antigüedad."}</p>
             <a class="card-link" href={country.vacationToolPath}>Calcular vacaciones →</a>
             {country.code === "mx" && <a class="card-link" href="/mx/factor-de-integracion-imss/">Calcular Factor de Integración IMSS →</a>}
+            {extraTools.filter(t=>t.country===country.code).map(t=><a class="card-link" href={t.path}>{t.name} →</a>)}
           </article>
         ))}
       </div>
