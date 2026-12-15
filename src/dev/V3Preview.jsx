@@ -59,6 +59,7 @@ function Calculator({form}){
  <section className="v3-panel" aria-live="polite"><h2>Resultado de prueba</h2>{!result?<p>Complete los datos y confirme el alcance para calcular.</p>:result.status==="calculated"?<><Result value={result.result}/>{result.multipleGrossValues&&<p>Existen varias soluciones posibles.</p>}</>:<p role="alert">No hay resultado válido. Revise los datos y el alcance.</p>}<p className="v3-warning">No constituye una liquidación legal ni una aprobación de reglas.</p></section></div>;
 }
 export default function V3Preview(){
- const [id,setId]=useState("MX01"),form=PREVIEW_FORMS.find(f=>f.id===id);
- return <div className="v3-workbench"><p className="v3-warning">Entorno interno de desarrollo. Use exclusivamente datos ficticios. Las doce herramientas siguen deshabilitadas en producción.</p><label>Herramienta<select value={id} onChange={e=>setId(e.target.value)}>{PREVIEW_FORMS.map(f=><option key={f.id} value={f.id}>{f.id.slice(0,2)} · {f.name}</option>)}</select></label><h2>{form.name}</h2>{form.file?<Payroll key={id}/>:<Calculator key={id} form={form}/>}</div>;
+ const [id,setId]=useState("MX01"),[ready,setReady]=useState(false),form=PREVIEW_FORMS.find(f=>f.id===id);
+ useEffect(()=>{setReady(true);},[]);
+ return <div className="v3-workbench" data-preview-ready={ready?"true":"false"}><p className="v3-warning">Entorno interno de desarrollo. Use exclusivamente datos ficticios. Las doce herramientas siguen deshabilitadas en producción.</p><label htmlFor="v3-tool-select">Herramienta</label><select id="v3-tool-select" value={id} onChange={e=>setId(e.target.value)}>{PREVIEW_FORMS.map(f=><option key={f.id} value={f.id}>{f.id.slice(0,2)} · {f.name}</option>)}</select><h2>{form.name}</h2>{form.file?<Payroll key={id}/>:<Calculator key={id} form={form}/>}</div>;
 }

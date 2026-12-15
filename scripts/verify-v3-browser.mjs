@@ -27,11 +27,14 @@ try{
   const context=await browser.newContext({viewport:{width,height},acceptDownloads:true});
   const page=await context.newPage(),errors=[],network=[];
   activePage=page;activeViewport=name;activeTool="initial";
-  page.on("pageerror",e=>errors.push(e.message));
+  page.on("pageerror",e=>{errors.push(e.message);console.error("Browser page error:",e.message);});
+  page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text());});
   context.on("request",r=>{if(!r.url().startsWith(origin+"/")&&!r.url().startsWith("blob:")||!["GET","HEAD"].includes(r.method()))network.push({url:r.url(),method:r.method()});});
   await page.goto(origin+"/__v3-preview/");
-  await page.locator("astro-island:not([ssr])").waitFor({state:"attached",timeout:60000});
-  const select=page.getByLabel("Herramienta",{exact:true});
+  await page.locator('.v3-workbench[data-preview-ready="true"]').waitFor({state:"visible",timeout:60000});
+  const select=page.locator("#v3-tool-select");
+  await select.waitFor({state:"visible",timeout:30000});
+  await page.waitForFunction(()=>document.querySelector("#v3-tool-select")?.options.length===12,{},{timeout:30000});
   assert.equal(await select.locator("option").count(),12);
   for(const [id,amount] of Object.entries(expected)){
    activeTool=id;

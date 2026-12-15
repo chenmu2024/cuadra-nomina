@@ -293,13 +293,13 @@ for (const tool of v3ReleaseManifest.tools) {
   for (const candidate of candidates) {
     try { await access(candidate); present.push(candidate); } catch (error) { if (error?.code !== "ENOENT") throw error; }
   }
-  const inSitemap = locs.some(loc => new URL(loc).pathname.replace(/\\/+$/,"") === route.replace(/\\/+$/,""));
+  const inSitemap = locs.some(loc => new URL(loc).pathname === route);
   if (!tool.enabled && (present.length || inSitemap)) throw new Error(`Ruta V3 sin aprobación en build: ${route}`);
   if (tool.enabled) {
     if (present.length !== 1 || !inSitemap || !editorialMetadata[route]) throw new Error(`Ruta V3 habilitada sin página, sitemap o metadata: ${route}`);
     const html = await readFile(present[0],"utf8");
     if (!html.includes(`<link rel="canonical" href="${siteUrl}${route}">`) || /<meta name="robots" content="[^"]*noindex/i.test(html) ||
-        (html.match(/<h1(?:\\s|>)/g)??[]).length!==1 || !html.includes('"@type":"BreadcrumbList"') ||
+        (html.match(/<h1(?:\s|>)/g)??[]).length!==1 || !html.includes('"@type":"BreadcrumbList"') ||
         !html.includes('"@type":"WebApplication"')) throw new Error(`SEO V3 incompleto: ${route}`);
   }
 }
