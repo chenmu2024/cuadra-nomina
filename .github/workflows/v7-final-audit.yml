@@ -1,0 +1,124 @@
+name: V7 final production and full regression audit
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v7-final-audit.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 7d76d4c5d2897fa626250f532b8657a883cfa7ff
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node scripts/verify-v3-native-excel.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Full calculation regression on exact deployed source
+        run: V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/qa/node_modules/playwright-core" node scripts/verify-v3-browser.mjs
+      - name: Check public headers, canonical and version without writes
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='https://cuadranomina.com';
+          for(const path of ['/','/?audit=v7-final','/calculadoras/','/validar-nomina-excel/','/mx/calculadora-nomina/','/co/plantilla-nomina-excel/','/cuenta/']){
+            const r=await fetch(base+path,{headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
+            const html=await r.text(),names=['content-security-policy','x-content-type-options','x-frame-options','strict-transport-security','referrer-policy','cache-control','cf-cache-status','age'];
+            console.log('LIVE',path,r.status,html.includes('name="primary-navigation-group"'),JSON.stringify(Object.fromEntries(names.map(n=>[n,r.headers.get(n)]))));
+            assert.equal(r.status,200);assert(html.includes('name="primary-navigation-group"'));
+          }
+          const boot=await fetch(base+'/api/v1/bootstrap');const data=await boot.json();
+          console.log('BOOT',boot.status,JSON.stringify({session:data.session,authAvailable:data.authAvailable,billingAvailable:data.billingAvailable,cache:boot.headers.get('cache-control')}));
+          assert.equal(boot.status,200);assert.equal(data.session,null);assert(data.authAvailable&&data.billingAvailable);
+          for(const p of ['/api/v1/runs','/api/v1/reminders','/api/v1/export','/api/v1/comparison-profiles','/api/v1/comparison-summaries']){const r=await fetch(base+p);console.log('PROTECTED',p,r.status);assert.equal(r.status,401);}
+          JS
+      - name: Complete public SEO regression
+        if: always()
+        run: node scripts/verify-live-seo.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-final-release-evidence
+          path: |
+            qa-v3-browser/
+            qa-seo/
+          retention-days: 7
+          if-no-files-found: warn
+  legacy-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Real browser smoke of older comparison and vacation tools
+        run: |
+          mkdir -p qa-legacy
+          cat > "$RUNNER_TEMP/qa/live.cjs" <<'JS'
+          const {chromium}=require('playwright-core');
+          const assert=require('node:assert/strict');
+          const origin='https://cuadranomina.com';
+          (async()=>{
+          const browser=await chromium.launch({headless:true});
+          try{
+          for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]){
+            const c=await browser.newContext({viewport:{width,height},acceptDownloads:true});
+            const p=await c.newPage(),errors=[],bad=[];
+            p.on('pageerror',e=>errors.push(e.message));
+            await c.route('**/*',async route=>{
+              const r=route.request();if(!['GET','HEAD'].includes(r.method())||!r.url().startsWith(origin+'/')){bad.push({method:r.method(),url:new URL(r.url()).origin});await route.abort();}else await route.continue();
+            });
+            await p.goto(origin+'/validar-nomina-excel/');
+            await p.getByLabel('Seleccionar archivo A').scrollIntoViewIfNeeded();
+            await p.locator('astro-island[component-export="default"]:not([ssr])').first().waitFor({state:'attached',timeout:30000}).catch(()=>{});
+            await p.getByLabel('Seleccionar archivo A').setInputFiles({name:'synthetic-a.csv',mimeType:'text/csv',buffer:Buffer.from('ID empleado,Neto\nQA-001,1000\n')});
+            await p.getByText('synthetic-a.csv',{exact:true}).waitFor();
+            await p.getByLabel('Seleccionar archivo B').setInputFiles({name:'synthetic-b.csv',mimeType:'text/csv',buffer:Buffer.from('ID empleado,Neto\nQA-001,1010\n')});
+            await p.getByText('synthetic-b.csv',{exact:true}).waitFor();
+            await p.locator('#numeric-format-A').selectOption('decimal-dot');
+            await p.locator('#numeric-format-B').selectOption('decimal-dot');
+            await p.getByRole('button',{name:'Comparar archivos',exact:true}).click();
+            const totals=p.locator('.control-totals');
+            await totals.waitFor({timeout:15000});assert((await totals.innerText()).includes('10,00')||(await totals.innerText()).includes('10.00'));
+            for(const label of ['Exportar anomalías CSV','Exportar informe XLSX']){
+              const [d]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.getByRole('button',{name:label}).click()]);
+              assert.equal(await d.failure(),null);console.log('DOWNLOAD',name,d.suggestedFilename());
+            }
+            await p.screenshot({path:'qa-legacy/'+name+'-compare.png',fullPage:true});
+            assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+            await p.getByRole('button',{name:'Limpiar datos locales'}).click();assert.equal(await totals.count(),0);
+            console.log('COMPARE_PASS',name);
+            for(const [country,expected] of [['es',30],['co',15],['ar',14],['pe',30],['cl',15]]){
+              await p.goto(origin+'/'+country+'/calculadora-vacaciones/');
+              await p.locator('[name=startDate]').fill('2021-01-01');
+              if(country==='ar')await p.locator('[name=vacationYear]').fill('2026');else await p.locator('[name=calculationDate]').fill('2026-01-01');
+              await p.getByRole('button',{name:'Consultar vacaciones'}).click();
+              const days=p.locator('[data-days]');await days.waitFor();assert.equal((await days.innerText()).trim(),String(expected));
+              assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              console.log('VACATION_PASS',name,country,expected);
+            }
+            assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);await c.close();
+          }
+          }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node "$RUNNER_TEMP/qa/live.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-final-legacy-evidence
+          path: qa-legacy/
+          retention-days: 7
+          if-no-files-found: warn
