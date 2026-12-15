@@ -1,0 +1,45 @@
+name: V7.3 SEO GEO public evidence
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v73-seo-geo.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dadad1553010f846ecb96b4185b4ab18ddeeac34
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Inspect real public HTML across sitemap
+        run: node scripts/verify-live-seo.mjs
+      - name: Probe public search user agents and rule sources
+        run: |
+          node --input-type=module <<'JS'
+          import {writeFile} from 'node:fs/promises';
+          const origin='https://cuadranomina.com';
+          const routes=['/','/calculadoras/','/validar-nomina-excel/','/mx/calculadora-nomina/','/co/plantilla-nomina-excel/','/co/calculadora-liquidacion-laboral/'];
+          const bots=['Googlebot','bingbot','OAI-SearchBot','ChatGPT-User','Claude-SearchBot','PerplexityBot'];
+          const results=[];
+          for(const path of routes){
+            for(const agent of bots){
+              try{
+                const r=await fetch(origin+path,{headers:{'user-agent':agent},redirect:'manual',signal:AbortSignal.timeout(15000)});
+                const html=await r.text();
+                const row={path,agent,status:r.status,html:r.headers.get('content-type')?.includes('text/html')??false,main:html.includes('<main'),challenge:r.headers.get('cf-mitigated')??null};results.push(row);console.log('BOT_HTTP',JSON.stringify(row));
+              }catch(e){results.push({path,agent,error:e.message});}
+            }
+          }
+          await writeFile('qa-seo/bot-http-probes.json',JSON.stringify({scope:'User agent simulations only; no verified crawler identity, indexation or citation claims',results},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v73-seo-geo-evidence
+          path: qa-seo/
+          retention-days: 7
