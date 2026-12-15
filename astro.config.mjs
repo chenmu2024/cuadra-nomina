@@ -1,5 +1,9 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
+import v3Registry from "./src/config/v3-tool-rules.json" with {type:"json"};
+import reviewPacket from "./docs/review/v5-operation-review.json" with {type:"json"};
+import {planPublicRoutes} from "./scripts/v6-public-routes.mjs";
+import {verifyEngineSnapshot} from "./scripts/verify-v5-engine-snapshot.mjs";
 import sitemap from "@astrojs/sitemap";
 import contentMetadata from "./src/config/content-metadata.json" with { type: "json" };
 import releaseConfig from "./src/config/release.json" with { type: "json" };
@@ -38,7 +42,12 @@ export default defineConfig({
     {
       name: "v3-internal-preview",
       hooks: {
-        "astro:config:setup": ({ command, injectRoute }) => {
+        "astro:config:setup": async ({ command, injectRoute }) => {
+          const routes=planPublicRoutes({registry:v3Registry,metadata:contentMetadata,packet:reviewPacket,date:new Date().toISOString().slice(0,10)});
+          if(routes.length){
+            const errors=await verifyEngineSnapshot(process.cwd());if(errors.length)throw Error(errors.join("\n"));
+            injectRoute({pattern:"/[country]/[slug]",entrypoint:new URL("./src/dev/V6PublicToolPage.astro",import.meta.url)});
+          }
           if (command === "dev") {
             injectRoute({ pattern: "/__v3-preview", entrypoint: new URL("./src/dev/V3Preview.astro", import.meta.url) });
             injectRoute({ pattern: "/__v3-preview/catalogo", entrypoint: new URL("./src/dev/V5Catalog.astro", import.meta.url) });

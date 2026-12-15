@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ToolDirectory from "../components/V5ToolDirectory.astro";
+import "./v3-preview.css";
+import V3Preview from "./V3Preview.jsx";
+import metadata from "../config/content-metadata.json";
+import drafts from "../../docs/research/v3-seo-page-drafts.json";
+import content from "./v4-page-content.json";
+import questions from "./v4-page-faq.json";
+import {toolDirectory} from "../lib/v5-tool-directory.mjs";
+import {makeBreadcrumbSchema} from "../lib/seo";
+
+const {tool,publicPage=false}=Astro.props;
+const draft=drafts.pages.find(p=>p.id===tool.id);
+if(!draft)throw Error("Falta ficha editorial");
+const [heading,explanation,example,limitation,source]=content[tool.id as keyof typeof content];
+const faq=questions[tool.id as keyof typeof questions];
+const related=toolDirectory({preview:!publicPage,country:tool.country}).filter(t=>t.id!==tool.id);
+const country=tool.country==="mx"?"México":"Colombia";
+const locale=tool.country==="mx"?"es-MX":"es-CO";
+const reviewed=publicPage||Astro.url.pathname.startsWith("/__v3-reviewed/");
+const path=(publicPage?"":reviewed?"/__v3-reviewed":"/__v3-preview")+draft.url;
+const updated=(metadata as Record<string,{contentUpdatedAt:string}>)[draft.url]?.contentUpdatedAt;
+const schema=makeBreadcrumbSchema([{name:"Inicio",path:"/"},{name:"Calculadoras",path:"/calculadoras/"},{name:country,path:"/"+tool.country+"/"},{name:draft.h1,path}]);
+---
+<BaseLayout title={draft.title} description={draft.description} canonicalPath={path} htmlLang={locale} ogLocale={locale.replace("-","_")} noindex={!publicPage} disableAnalytics={true} schemaType="webapp" {schema} modifiedTime={publicPage?updated:"2026-12-15"}>
+<div class="container v3-preview">
+<nav class="breadcrumbs" aria-label="Migas de pan">{publicPage?<><a href="/">Inicio</a><span>/</span><a href="/calculadoras/">Calculadoras</a><span>/</span><a href={"/"+tool.country+"/"}>{country}</a></>:<><a href="/__v3-preview/">Banco de pruebas</a><span>/</span><a href="/__v3-preview/catalogo/">Catálogo de desarrollo</a><span>/</span><span>{country}</span></>}</nav>
+<div class="v4-hero"><span class="v4-kicker">{country} · {publicPage?"Calculadora laboral":"Borrador interno"}</span><h1>{draft.h1}</h1><p>{draft.description}</p><p class="v6-date">{publicPage?"Contenido revisado · "+updated:"Contenido candidato · 15 dic 2026"}</p></div>
+<V3Preview fixedId={tool.id} reviewed={reviewed} publicPage={publicPage} client:load/>
+<section id="metodo" class="v3-panel v4-editorial"><h2>{heading}</h2><p>{explanation}</p><h3>Ejemplo de cálculo</h3><p>{example}</p><h3>Alcance y limitaciones</h3><p>{limitation}</p>{source&&<p>Fuente de revisión: <a href={source} rel="external noreferrer">documento oficial</a>. {publicPage?"Consulte el texto aplicable y las limitaciones.":"Candidato sin aprobación de publicación."}</p>}</section>
+<section id="preguntas-frecuentes" class="v3-panel v4-editorial v4-faq"><h2>Preguntas frecuentes</h2>{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</section>
+<section class="v4-editorial"><ToolDirectory items={related} heading={"Herramientas relacionadas de "+country}/><p><a href="/validar-nomina-excel/">Comparar dos archivos de nómina</a> · {tool.country==="mx"?<><a href="/mx/factor-de-integracion-imss/">Factor de integración IMSS</a> · <a href="/mx/dias-de-vacaciones-mexico/">Días de vacaciones por antigüedad en México</a></>:<a href="/co/calculadora-vacaciones/">Días de vacaciones en Colombia</a>}</p></section>
+</div>
+</BaseLayout>

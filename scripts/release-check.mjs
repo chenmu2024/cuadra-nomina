@@ -3,6 +3,7 @@ import path from "node:path";
 import { auditRegistry } from "../src/lib/v3-rule-registry.mjs";
 import {auditOperationCoverage} from "../src/lib/v5-operation-gate.mjs";
 import {verifyEngineSnapshot} from "./verify-v5-engine-snapshot.mjs";
+import {planPublicRoutes} from "./v6-public-routes.mjs";
 
 const root = process.cwd();
 const config = JSON.parse(await readFile(path.join(root, "src", "config", "release.json"), "utf8"));
@@ -85,13 +86,17 @@ const reviewDate=new Date().toISOString().slice(0,10);
 for (const error of auditRegistry(v3,reviewDate)) fail(error);
 for (const error of auditOperationCoverage(v3,reviewDate)) fail(error);
 if(v3Complete||v3.tools.some(t=>t.enabled))for(const error of await verifyEngineSnapshot(root))fail(error);
+let publicPlan=[];
+try{publicPlan=planPublicRoutes({registry:v3,metadata:JSON.parse(await readFile(path.join(root,"src/config/content-metadata.json"),"utf8")),packet:JSON.parse(await readFile(path.join(root,"docs/review/v5-operation-review.json"),"utf8")),date:reviewDate});}catch(error){fail(error.message);}
+if(!(await exists("src/dev/V6PublicToolPage.astro")))fail("Falta la entrada compartida V3.");
 for (const tool of v3.tools) {
   if(v3Complete && !tool.enabled) fail("Expansión V3 pendiente: " + tool.id + " no habilitada.");
   const paths = [`src/pages/${tool.country}/${tool.slug}.astro`,`src/pages/${tool.country}/${tool.slug}/index.astro`,
     `src/pages/[country]/${tool.slug}.astro`,`src/pages/[country]/${tool.slug}/index.astro`];
   const actual = (await Promise.all(paths.map(exists))).some(Boolean);
   if (!tool.enabled && actual) fail("Ruta V3 sin aprobación: " + tool.id);
-  if (tool.enabled && !actual) fail("Falta ruta V3 habilitada: " + tool.id);
+  if (actual) fail("Ruta V3 individual fuera del generador compartido: " + tool.id);
+  if (tool.enabled && !publicPlan.some(p=>p.props.tool.id===tool.id)) fail("Falta ruta V3 habilitada: " + tool.id);
 }
 if (failures.length > 0) {
   console.error("Publicación bloqueada. Revisión interna V1:");

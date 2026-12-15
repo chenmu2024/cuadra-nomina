@@ -304,7 +304,7 @@ for (const tool of v3ReleaseManifest.tools) {
   if (tool.enabled) {
     if (present.length !== 1 || !inSitemap || !editorialMetadata[route]) throw new Error(`Ruta V3 habilitada sin página, sitemap o metadata: ${route}`);
     const html = await readFile(present[0],"utf8");
-    if (!html.includes(`<link rel="canonical" href="${siteUrl}${route}">`) || /<meta name="robots" content="[^"]*noindex/i.test(html) ||
+    if (html.includes('href="/__v3-preview') || html.includes('href="/__v3-reviewed') || !html.includes('data-reviewed-mode="true"') || !html.includes(`<link rel="canonical" href="${siteUrl}${route}">`) || /<meta name="robots" content="[^"]*noindex/i.test(html) ||
         (html.match(/<h1(?:\s|>)/g)??[]).length!==1 || !html.includes('"@type":"BreadcrumbList"') ||
         !html.includes('"@type":"WebApplication"')) throw new Error(`SEO V3 incompleto: ${route}`);
   }
