@@ -1,0 +1,77 @@
+name: V7.2 production performance baseline
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v72-performance-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/perf" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/perf/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Measure live first-load and tool readiness
+        run: |
+          mkdir -p qa-performance
+          cat > "$RUNNER_TEMP/perf/measure.cjs" <<'JS'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs/promises');
+          const origin='https://cuadranomina.com';
+          const paths=['/','/calculadoras/','/validar-nomina-excel/','/mx/calculadora-nomina/','/co/plantilla-nomina-excel/','/mx/factor-de-integracion-imss/','/cuenta/'];
+          (async()=>{
+          const browser=await chromium.launch({headless:true});
+          const results=[];
+          try{
+          for(const [mode,width,height] of [['mobile',390,844],['desktop',1440,900]]){
+            for(const path of paths){
+              for(let run=0;run<2;run++){
+                const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:mode==='mobile',hasTouch:mode==='mobile'});
+                const page=await context.newPage();
+                const cdp=await context.newCDPSession(page);
+                await cdp.send('Network.enable');
+                await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+                if(mode==='mobile'){
+                  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+                  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});
+                }
+                await page.addInitScript(()=>{
+                  const stats={lcp:0,lcpTag:'',cls:0,longTaskCount:0,longTaskMs:0,tbt:0,shifts:[],navReady:null};
+                  window.__perf=stats;
+                  const observe=(type,fn)=>{try{new PerformanceObserver(list=>list.getEntries().forEach(fn)).observe({type,buffered:true});}catch{}};
+                  observe('largest-contentful-paint',e=>{stats.lcp=e.startTime;stats.lcpTag=e.element?.tagName||'';});
+                  observe('layout-shift',e=>{if(!e.hadRecentInput){stats.cls+=e.value;stats.shifts.push({time:e.startTime,value:e.value,nodes:e.sources?.map(s=>s.node?.nodeName)})}});
+                  observe('longtask',e=>{stats.longTaskCount++;stats.longTaskMs+=e.duration;stats.tbt+=Math.max(0,e.duration-50)});
+                  const mo=new MutationObserver(()=>{if(document.querySelector('.site-header[data-enhanced=true]')){stats.navReady=performance.now();mo.disconnect();}});
+                  mo.observe(document,{subtree:true,attributes:true,attributeFilter:['data-enhanced']});
+                });
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                const response=await page.goto(origin+path,{waitUntil:'load',timeout:60000});
+                await page.waitForTimeout(2500);
+                const data=await page.evaluate(()=>{
+                  const n=performance.getEntriesByType('navigation')[0],rs=performance.getEntriesByType('resource');
+                  const grouped={};for(const r of rs){const kind=r.name.includes('/_astro/')&&r.name.includes('.js')?'js':r.name.includes('.css')?'css':r.initiatorType==='img'?'img':r.initiatorType;const g=grouped[kind]??={count:0,transfer:0,decoded:0};g.count++;g.transfer+=r.transferSize;g.decoded+=r.decodedBodySize;}
+                  return {ttfb:n.responseStart,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,dom:n.domContentLoadedEventEnd,load:n.loadEventEnd,htmlTransfer:n.transferSize,htmlDecoded:n.decodedBodySize,...window.__perf,resources:grouped,largest:rs.sort((a,b)=>b.decodedBodySize-a.decodedBodySize).slice(0,6).map(r=>({path:new URL(r.name).pathname,decoded:r.decodedBodySize,transfer:r.transferSize})),overflow:document.documentElement.scrollWidth>innerWidth+1,islands:[...document.querySelectorAll('astro-island')].map(i=>({component:i.getAttribute('component-url'),hydrated:!i.hasAttribute('ssr'),client:i.getAttribute('client')}))};
+                });
+                const row={mode,path,run,status:response.status(),cache:response.headers()['cf-cache-status'],errors,...data};results.push(row);console.log('PERF',JSON.stringify(row));
+                if(run===0)await page.screenshot({path:'qa-performance/'+mode+'-'+(path==='/'?'home':path.replaceAll('/','-'))+'.png'});
+                await context.close();
+              }
+            }
+          }
+          await fs.writeFile('qa-performance/baseline.json',JSON.stringify(results,null,2));
+          }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node "$RUNNER_TEMP/perf/measure.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v72-performance-baseline
+          path: qa-performance/
+          retention-days: 7
