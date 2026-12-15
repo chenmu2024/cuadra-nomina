@@ -1,0 +1,114 @@
+name: V7.2 controlled before-after performance
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v72-performance-compare.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 72256f893f9483e5523ee6e28a35b7a315c52f49
+          path: before
+      - uses: actions/checkout@v7
+        with:
+          ref: 8885dd0b5b25670d9bc5c420370021e1a8e70621
+          path: after
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          for dir in before after; do
+            (cd "$dir" && npm ci --no-audit --no-fund && npm run build)
+          done
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/perf" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/perf/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Compare identical browser conditions and force slow navigation modules
+        run: |
+          mkdir -p qa-perf-compare
+          (cd before && node node_modules/.bin/astro preview --host 127.0.0.1 --port 4397 > "$RUNNER_TEMP/before.log" 2>&1) &
+          (cd after && node node_modules/.bin/astro preview --host 127.0.0.1 --port 4398 > "$RUNNER_TEMP/after.log" 2>&1) &
+          cat > "$RUNNER_TEMP/perf/compare.cjs" <<'JS'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs/promises');
+          const assert=require('node:assert/strict');
+          const zlib=require('node:zlib');
+          const versions=[['before','http://127.0.0.1:4397'],['after','http://127.0.0.1:4398']];
+          const routes=['/','/calculadoras/','/validar-nomina-excel/','/mx/calculadora-nomina/','/co/plantilla-nomina-excel/','/mx/factor-de-integracion-imss/','/cuenta/'];
+          (async()=>{
+          for(const [,origin] of versions){for(let i=0;i<100;i++){try{if((await fetch(origin)).ok)break;}catch{}if(i===99)throw Error('preview unavailable');await new Promise(r=>setTimeout(r,300));}}
+          const browser=await chromium.launch({headless:true});
+          const results=[];
+          try{
+          for(const route of routes){
+            for(let run=0;run<3;run++){
+              const order=run%2?versions.slice().reverse():versions;
+              for(const [version,origin] of order){
+                const c=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+                const p=await c.newPage();const cdp=await c.newCDPSession(p);
+                await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+                await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+                await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750,connectionType:'cellular4g'});
+                await p.addInitScript(()=>{
+                  const s={lcp:0,cls:0,tbt:0,navReady:null,shifts:[]};window.__perf=s;
+                  const observe=(type,fn)=>{try{new PerformanceObserver(l=>l.getEntries().forEach(fn)).observe({type,buffered:true});}catch{}};
+                  observe('largest-contentful-paint',e=>{s.lcp=e.startTime;});
+                  observe('layout-shift',e=>{if(!e.hadRecentInput){s.cls+=e.value;s.shifts.push({time:e.startTime,value:e.value})}});
+                  observe('longtask',e=>{s.tbt+=Math.max(0,e.duration-50)});
+                  const mo=new MutationObserver(()=>{if(document.querySelector('.site-header[data-enhanced=true]')){s.navReady=performance.now();mo.disconnect();}});mo.observe(document,{subtree:true,attributes:true,attributeFilter:['data-enhanced']});
+                });
+                // Same anonymous bootstrap for both versions; no production requests.
+                await c.route('**/api/v1/bootstrap',r=>r.fulfill({json:{session:null,authAvailable:true,billingAvailable:true}}));
+                const errors=[];p.on('pageerror',e=>errors.push(e.message));
+                const response=await p.goto(origin+route,{waitUntil:'load',timeout:60000});
+                assert.equal(response.status(),200);
+                await p.waitForTimeout(1500);
+                const data=await p.evaluate(()=>{
+                  const n=performance.getEntriesByType('navigation')[0],rs=performance.getEntriesByType('resource'),js=rs.filter(r=>new URL(r.name).pathname.endsWith('.js'));
+                  return {...window.__perf,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,html:n.decodedBodySize,jsCount:js.length,jsDecoded:js.reduce((sum,r)=>sum+r.decodedBodySize,0),jsPaths:[...new Set(js.map(r=>new URL(r.name).pathname))],overflow:document.documentElement.scrollWidth>innerWidth+1,islands:[...document.querySelectorAll('astro-island')].map(i=>({component:i.getAttribute('component-url'),hydrated:!i.hasAttribute('ssr')}))};
+                });
+                let jsGzip=0;for(const asset of data.jsPaths){const bytes=await fs.readFile(version+'/dist'+asset);jsGzip+=zlib.gzipSync(bytes).length;}
+                const row={version,route,run,...data,jsGzip,errors};
+                assert(!row.overflow);assert.deepEqual(errors,[]);
+                results.push(row);console.log('AB_PERF',JSON.stringify(row));
+                if(run===0)await p.screenshot({path:'qa-perf-compare/'+version+'-'+(route==='/'?'home':route.replaceAll('/','-'))+'.png'});
+                await c.close();
+              }
+            }
+          }
+          for(const [version,origin] of versions){
+            const c=await browser.newContext({viewport:{width:390,height:844}});
+            const p=await c.newPage();let release;const hold=new Promise(r=>{release=r;});
+            await c.route('**/_astro/*.js',async r=>{await hold;await r.continue();});
+            try{
+              await p.goto(origin+'/co/plantilla-nomina-excel/',{waitUntil:'commit'});
+              await p.locator('main').waitFor();
+              const box=await p.locator('.site-header').boundingBox();
+              const row={version,headerHeight:box.height,menuVisible:await p.locator('#primary-navigation').isVisible(),toggleVisible:await p.locator('.nav-toggle').isVisible()};
+              console.log('AB_SLOW_NAV',JSON.stringify(row));
+              if(version==='after'){assert(box.height<=85);assert(!row.menuVisible);assert(row.toggleVisible);await p.locator('.nav-toggle').click();assert(await p.locator('#primary-navigation').isVisible());}
+              await p.screenshot({path:'qa-perf-compare/'+version+'-held-js.png'});
+            }finally{release();await c.close();}
+          }
+          await fs.writeFile('qa-perf-compare/results.json',JSON.stringify(results,null,2));
+          const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+          for(const route of routes){
+            const stats={};for(const [v] of versions){const r=results.filter(x=>x.version===v&&x.route===route);stats[v]={jsCount:median(r.map(x=>x.jsCount)),jsDecoded:median(r.map(x=>x.jsDecoded)),jsGzip:median(r.map(x=>x.jsGzip)),html:median(r.map(x=>x.html)),medianLcp:median(r.map(x=>x.lcp)),maxCls:Math.max(...r.map(x=>x.cls)),medianNavReady:median(r.map(x=>x.navReady)),medianTbt:median(r.map(x=>x.tbt))};}
+            console.log('AB_SUMMARY',JSON.stringify({route,...stats}));
+            if(route==='/co/plantilla-nomina-excel/')assert(stats.after.jsDecoded<stats.before.jsDecoded*0.85,'CO05 initial code reduction below 15%');
+          }
+          }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node "$RUNNER_TEMP/perf/compare.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v72-controlled-comparison
+          path: qa-perf-compare/
+          retention-days: 7
