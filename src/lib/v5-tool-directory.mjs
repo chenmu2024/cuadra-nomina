@@ -6,6 +6,7 @@ import {selectRule,validDate} from "./v3-rule-registry.mjs";
 // Release navigation mirrors the independent rule manifest and final editorial
 // metadata. Existing release-check/verify-build must also verify real routes.
 // Draft entries must never leak to public directories.
+/** @returns {Array<{id:string,country:string,path:string,name:string,description:string}>} */
 export function toolDirectory({preview=false,country="",registry=manifest,metadata=contentMetadata,date=registry.releaseReferenceDate??new Date().toISOString().slice(0,10)}={}){
  if(!preview&&!validDate(date))return [];
  return registry.tools.flatMap(tool=>{

@@ -16,6 +16,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Inspect runtime dependency advisories (release candidate)
+        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        timeout-minutes: 2
+        continue-on-error: true
+        run: |
+          npm audit --omit=dev --json > "$RUNNER_TEMP/cuadra-runtime-audit.json" || true
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/cuadra-runtime-audit.json","utf8"));console.log(JSON.stringify({metadata:r.metadata,error:r.error,vulnerabilities:Object.entries(r.vulnerabilities??{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,via:v.via,range:v.range,fixAvailable:v.fixAvailable}))},null,2));'
       - run: npm run check
       - run: npm test
       - run: npm run public-release-check
