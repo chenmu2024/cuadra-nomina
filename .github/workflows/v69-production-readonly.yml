@@ -1,0 +1,70 @@
+name: V6.9 production read-only acceptance
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public pages and search metadata (no login or writes)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request as u, urllib.error as ue, xml.etree.ElementTree as ET, concurrent.futures as cf, json, re
+          from html.parser import HTMLParser
+          origin='https://cuadranomina.com'
+          paths=['/mx/calculadora-prima-vacacional/','/mx/calculadora-aguinaldo/','/mx/calculadora-nomina/','/mx/calculadora-horas-extras/','/mx/calculadora-finiquito/','/co/calculadora-horas-extras/','/co/calculadora-liquidacion-laboral/','/co/calculadora-cesantias/','/co/calculadora-prima-de-servicios/','/co/plantilla-nomina-excel/','/co/liquidacion-de-vacaciones/','/co/calculadora-indemnizacion/']
+          def get(url):
+            try:
+              with u.urlopen(u.Request(url,headers={'User-Agent':'CuadraNominaReleaseAudit/1.0','Cache-Control':'no-cache'}),timeout=20) as r:
+                return r.status,r.geturl(),r.headers.get('X-Robots-Tag',''),r.read(3000000).decode('utf-8','replace')
+            except ue.HTTPError as e: return e.code,e.geturl(),'',''
+            except Exception as e: return 0,url,'',str(e)
+          class Page(HTMLParser):
+            def __init__(self):
+              super().__init__();self.canonical=[];self.robots=[];self.title='';self.h1=[];self.in_title=False;self.in_h1=False;self.schemas=0;self.forms=0;self.links=[]
+            def handle_starttag(self,tag,attrs):
+              a=dict(attrs)
+              if tag=='title': self.in_title=True
+              if tag=='h1': self.in_h1=True;self.h1.append('')
+              if tag=='link' and a.get('rel')=='canonical':self.canonical.append(a.get('href',''))
+              if tag=='meta' and a.get('name','').lower() in ('robots','googlebot'):self.robots.append(a.get('content',''))
+              if tag=='script' and a.get('type')=='application/ld+json':self.schemas+=1
+              if tag in ('input','select','textarea','button'):self.forms+=1
+              if tag=='a' and a.get('href'):self.links.append(a['href'])
+            def handle_endtag(self,tag):
+              if tag=='title':self.in_title=False
+              if tag=='h1':self.in_h1=False
+            def handle_data(self,d):
+              if self.in_title:self.title+=d
+              if self.in_h1:self.h1[-1]+=d
+          s,_,_,idx=get(origin+'/sitemap-index.xml')
+          locs=set();sitemap_status=s
+          if s==200:
+            try:
+              for loc in ET.fromstring(idx).iter():
+                if loc.tag.split('}')[-1]=='loc' and loc.text and loc.text.startswith(origin+'/'):
+                  if loc.text.endswith('.xml'):
+                    sc,_,_,xml=get(loc.text)
+                    if sc==200:
+                      locs.update(x.text for x in ET.fromstring(xml).iter() if x.tag.split('}')[-1]=='loc')
+                  else:locs.add(loc.text)
+            except Exception as e:print('SITEMAP_PARSE_ERROR',str(e))
+          print('SITEMAP',sitemap_status,'URL_COUNT',len(locs))
+          r,_,_,robots=get(origin+'/robots.txt');print('ROBOTS',r,repr(robots[:3000]))
+          def check(path):
+            url=origin+path;status,final,xrobots,html=get(url);p=Page()
+            if status==200:p.feed(html)
+            return {'path':path,'status':status,'final':final,'title':p.title.strip(),'h1':[h.strip() for h in p.h1],'canonical':p.canonical,'robots':p.robots,'xrobots':xrobots,'jsonld_count':p.schemas,'in_sitemap':url in locs,'html_bytes':len(html),'error':html[:200] if status==0 else None}
+          with cf.ThreadPoolExecutor(max_workers=6) as pool: rows=list(pool.map(check,paths))
+          for row in rows:print('ROUTE',json.dumps(row,ensure_ascii=False))
+          for path in ['/','/mx/','/co/','/calculadoras/','/cuenta/']:
+            row=check(path);print('BASE',json.dumps(row,ensure_ascii=False))
+          ok=[r for r in rows if r['status']==200 and r['final']==origin+r['path'] and r['canonical']==[origin+r['path']] and r['in_sitemap'] and not any('noindex' in v.lower() for v in r['robots']+[r['xrobots']])]
+          print('SUMMARY',len(ok),'of',len(rows),'pass HTTP, canonical, sitemap and noindex checks')
+          if len(ok)!=len(rows):raise SystemExit(1)
+          PY
