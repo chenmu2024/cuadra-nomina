@@ -65,6 +65,8 @@ export function coTermination2026Draft(i){
   const annualFrom=i.startDate>annualStart?i.startDate:annualStart,semesterFrom=i.startDate>semesterStart?i.startDate:semesterStart;
   const annualDays=integer(i.confirmedAnnualDays,360),semesterDays=integer(i.confirmedSemesterDays,180);
   if(annualDays.gt(elapsed(annualFrom,i.endDate)+1)||semesterDays.gt(elapsed(semesterFrom,i.endDate)+1)||semesterDays.gt(annualDays))return invalid();
+  const vacationDays=integer(i.confirmedVacationServiceDays,360);
+  if(vacationDays.gt(elapsed(i.startDate,i.endDate)+1))return invalid();
   const common={periodEnd:i.endDate,regime:"ordinary-fixed",monthlySalary:i.monthlySalary,confirmedTransport:i.confirmedTransport};
   const prima=coServiceBonus2026Draft({...common,confirmedEligibleDays:semesterDays.toString(),paid:i.primaPaid});
   const ces=coAnnualSeverance2026Draft({...common,confirmedEligibleDays:annualDays.toString(),priorAdvance:"none",principalCredited:i.principalCredited,interestPaid:i.interestPaid});

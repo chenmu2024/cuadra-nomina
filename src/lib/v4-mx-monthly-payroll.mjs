@@ -9,6 +9,8 @@ export function mxMonthlyPayroll2026Draft(input){
   if(!validDate(input.date))return {status:"invalid_input"};
   if(!input.date.startsWith("2026-"))return {status:"rule_unavailable"};
   if(input.scope!=="confirmed-ordinary-month"||!["eligible","not-eligible"].includes(input.subsidyStatus))return {status:"review_required"};
+  // The minimum-wage withholding exception is outside this monthly candidate.
+  if(input.wageStatus==="ordinary-minimum")return {status:"review_required",reason:"minimum_wage_tax_scope"};
   const calculatedImss=input.imssMode==="automatic"?mxEmployeeImss2026Draft(input):null;
   if(calculatedImss&&calculatedImss.status!=="calculated")return calculatedImss;
   const gross=readAmount(input.gross),base=readAmount(input.taxableBase),imss=readAmount(calculatedImss?calculatedImss.result.employeeDeduction:input.confirmedImss),other=readAmount(input.confirmedOtherDeductions);

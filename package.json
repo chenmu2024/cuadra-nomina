@@ -27,7 +27,8 @@
     "preview": "astro preview",
     "cf:dev": "npm run build && npm run db:local:migrate && wrangler dev --port 8799",
     "deploy:dry-run": "npm run commercial-release-check && npm run quality && wrangler deploy --dry-run",
-    "deploy": "npm run commercial-release-check && npm run quality && npm run db:remote:migrate && wrangler deploy && npm run indexnow:submit"
+    "deploy": "npm run commercial-release-check && npm run quality && npm run db:remote:migrate && wrangler deploy && npm run indexnow:submit",
+    "v3-release-check": "node scripts/release-check.mjs --commercial --v3-complete"
   },
   "dependencies": {
     "@astrojs/react": "6.0.5",

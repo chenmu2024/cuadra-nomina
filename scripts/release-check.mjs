@@ -18,6 +18,7 @@ const vacationToolPaths = {
   cl: "/cl/calculadora-vacaciones/",
 };
 const commercial = process.argv.includes("--commercial");
+const v3Complete = process.argv.includes("--v3-complete");
 
 const fail = (message) => failures.push(message);
 const requireText = (value, label, minimum = 3) => {
@@ -80,6 +81,7 @@ if (!(await exists("src/pages/[country]/calculadora-vacaciones.astro"))) fail("F
 const v3 = JSON.parse(await readFile(path.join(root,"src/config/v3-tool-rules.json"),"utf8"));
 for (const error of auditRegistry(v3,new Date().toISOString().slice(0,10))) fail(error);
 for (const tool of v3.tools) {
+  if(v3Complete && !tool.enabled) fail("Expansión V3 pendiente: " + tool.id + " no habilitada.");
   const paths = [`src/pages/${tool.country}/${tool.slug}.astro`,`src/pages/${tool.country}/${tool.slug}/index.astro`,
     `src/pages/[country]/${tool.slug}.astro`,`src/pages/[country]/${tool.slug}/index.astro`];
   const actual = (await Promise.all(paths.map(exists))).some(Boolean);
@@ -91,6 +93,6 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log(commercial
+console.log(v3Complete ? "Las doce rutas V3 superan el control de configuración; se requiere además build y evidencia de aceptación." : commercial
   ? "Configuración comercial aprobada por la revisión interna V1."
   : "Configuración de publicación pública aprobada por la revisión interna V1.");
