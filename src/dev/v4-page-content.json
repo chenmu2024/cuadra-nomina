@@ -31,7 +31,7 @@
     "Finiquito por renuncia y conceptos pendientes",
     "En una renuncia voluntaria ordinaria se revisan salario devengado, vacaciones proporcionales, prima vacacional y aguinaldo. No se confunde finiquito con indemnización.",
     "El ejemplo integra cada prestación y resta únicamente el pago del mismo concepto.",
-    "Finiquito solo renuncia confirmada, menos de 15 años y períodos previos liquidados. Módulo separado para componentes de indemnización y antigüedad previamente confirmados; no es liquidación completa por despido ni calcula impuestos. Módulo fiscal separado de exención y tasa confirmada art.96; no impuesto anual ni retención integral.",
+    "El módulo de finiquito cubre renuncia confirmada, menos de 15 años y períodos previos liquidados. Los módulos separados estiman componentes de indemnización y antigüedad confirmados, exención y tasa confirmada del art. 96. No es liquidación completa por despido, retención integral ni impuesto anual.",
     "https://www.profedet.gob.mx/micrositio/index.php/renuncia-voluntaria"
   ],
   "CO01": [
@@ -64,7 +64,7 @@
   ],
   "CO05": [
     "Formato de nómina en Excel y revisión de pagos",
-    "Descargue la plantilla XLSX, conserve celdas de texto e identificadores internos, importe y revise el saldo por empleado y período. El archivo se procesa localmente.",
+    "Descargue la plantilla XLSX, conserve celdas de texto e identificadores internos, importe el archivo y revise el saldo por empleado y período. El archivo se procesa localmente; no necesita enviar los registros al servidor.",
     "Devengado 1,000 COP, deducciones 90 y pago 900: saldo pendiente 10 COP.",
     "Admite la plantilla compatible y CSV UTF-8, hasta 10 MiB y 20,000 filas; no calcula cotizaciones legales. Se rechazan fórmulas, celdas combinadas, hojas ocultas y estructuras XML incompatibles.",
     null

@@ -6,7 +6,7 @@
     ],
     [
       "¿Se puede usar una prima mayor al 25%?",
-      "Sí, el ejemplo admite prestaciones superiores pactadas. Las entradas inferiores a los mínimos configurados se rechazan. Para compensación por baja utilice el módulo de finiquito dentro de su alcance."
+      "Sí, se admiten prestaciones superiores pactadas. El módulo rechaza porcentajes inferiores al mínimo configurado. Para la baja confirmada, utilice el módulo de prima proporcional de esta página; no sustituya vacaciones durante el empleo activo."
     ],
     [
       "¿Qué parte de la prima vacacional está exenta de ISR?",
@@ -45,6 +45,10 @@
     [
       "¿Cómo calcular aguinaldo con salario variable?",
       "PROFEDET distingue destajo, con promedio de los últimos 30 días efectivamente trabajados, y agentes comerciales, con promedio del último año o período menor. Confirme ingresos y período aplicable."
+    ],
+    [
+      "¿Cómo interpretar una tabla de días de aguinaldo?",
+      "Con cuota diaria de 500 MXN, 15 días anuales y año civil de 365 días, los ejemplos de 90, 180 y 365 días computables dan 1,849.32, 3,698.63 y 7,500.00 MXN brutos, respectivamente. Son ejemplos proporcionales, no una tabla de mínimos por antigüedad. Confirme las ausencias y prestaciones pactadas."
     ]
   ],
   "MX03": [
@@ -67,6 +71,10 @@
     [
       "¿Se puede calcular la nómina semanal o quincenal?",
       "El módulo por períodos de 7, 10 y 15 días usa la tarifa ISR correspondiente y una referencia proporcional de subsidio con base mensual confirmada. Requiere IMSS del período confirmado y no calcula ajustes de fin de mes."
+    ],
+    [
+      "¿Esta calculadora sirve para todos los impuestos de México?",
+      "No. Se limita a estimaciones de nómina ordinaria de 2026 y sus supuestos expresos. No calcula IVA, ingresos empresariales, declaración anual, impuestos estatales ni retenciones de regímenes especiales."
     ]
   ],
   "MX04": [
@@ -90,7 +98,7 @@
     ],
     [
       "¿Es igual finiquito que liquidación por despido?",
-      "No. Este módulo solo cubre renuncia voluntaria confirmada con menos de 15 años y períodos anteriores liquidados; no calcula indemnizaciones o prima de antigüedad."
+      "No. El módulo principal cubre renuncia voluntaria confirmada, menos de 15 años y períodos anteriores liquidados. Los módulos separados estiman componentes de indemnización, antigüedad y exención en supuestos confirmados; no realizan una liquidación integral por despido."
     ],
     [
       "¿Cómo estimar los tres meses de indemnización y prima de antigüedad?",
@@ -158,7 +166,7 @@
     ],
     [
       "¿Se incluye el auxilio de transporte?",
-      "El módulo admite un auxilio previamente confirmado cuando corresponda, pero no decide automáticamente su elegibilidad ni calcula salarios variables."
+      "Se admite el auxilio aplicable previamente confirmado; no se decide su elegibilidad. Para salario variable, el módulo separado utiliza totales salariales y de auxilio del semestre confirmado."
     ],
     [
       "¿Cómo calcular prima con comisiones y salario variable?",
@@ -195,6 +203,10 @@
     [
       "¿Cómo se estima el salario variable durante vacaciones?",
       "El artículo 192 prevé un promedio del año anterior. El módulo usa el total computable y días confirmados, excluyendo auxilio; no calcula compensación por terminación ni derecho a días hábiles."
+    ],
+    [
+      "¿Cuál es la diferencia entre calcular vacaciones y liquidarlas?",
+      "La calculadora de días de vacaciones existente estima duración de descanso. Esta página estima el importe de una compensación fija confirmada o el salario durante disfrute variable confirmado; no convierte automáticamente días hábiles en compensación."
     ]
   ],
   "CO07": [

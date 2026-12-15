@@ -1,0 +1,1195 @@
+{
+  "preparedOn": "2026-12-15",
+  "status": "candidate_not_indexed",
+  "source": "docs/research/v4-priority-keyword-review.json",
+  "summary": {
+    "partial_candidate": 168,
+    "out_of_scope": 1,
+    "deferred_noncore": 4,
+    "preview_only": 3
+  },
+  "pages": [
+    {
+      "id": "MX01",
+      "url": "/mx/calculadora-prima-vacacional/",
+      "h1": "Calculadora de prima vacacional en México",
+      "description": "Estima la prima vacacional de 2026 en México: aniversario, baja proporcional y base variable confirmada. Consulta importes brutos y límites fiscales.",
+      "ownership": "/mx/dias-de-vacaciones-mexico/ conserva duración; prima vacacional es remuneración.",
+      "priorityKeywords": [
+        {
+          "keyword": "calculo prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 6600,
+          "kd": 25
+        },
+        {
+          "keyword": "calculo de prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 4400,
+          "kd": 26
+        },
+        {
+          "keyword": "como calcular la prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 3600,
+          "kd": 25
+        },
+        {
+          "keyword": "como sacar la prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 3600,
+          "kd": 29
+        },
+        {
+          "keyword": "como se saca la prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 3600,
+          "kd": 25
+        },
+        {
+          "keyword": "calculadora de prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 1600,
+          "kd": 26
+        },
+        {
+          "keyword": "prima vacacional exenta",
+          "intent": "tax-exemption",
+          "volume": 1300,
+          "kd": 18
+        },
+        {
+          "keyword": "prima vacacional calculadora",
+          "intent": "gross-vacation-premium",
+          "volume": 1000,
+          "kd": 27
+        },
+        {
+          "keyword": "cual es la prima vacacional",
+          "intent": "gross-vacation-premium",
+          "volume": 590,
+          "kd": 16
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "MX02",
+      "url": "/mx/calculadora-aguinaldo/",
+      "h1": "Calculadora de aguinaldo en México",
+      "description": "Calcula aguinaldo de 2026 en México con salario fijo o promedio variable confirmado. Estima la parte exenta y el ISR en supuestos limitados.",
+      "ownership": "Aguinaldo laboral, no pensiones IMSS; ISR de la prestación limitado.",
+      "priorityKeywords": [
+        {
+          "keyword": "calculadora de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 18100,
+          "kd": 25
+        },
+        {
+          "keyword": "como calcular el aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 18100,
+          "kd": 28
+        },
+        {
+          "keyword": "como se calcula el aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 18100,
+          "kd": 28
+        },
+        {
+          "keyword": "como calcular aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 12100,
+          "kd": 29
+        },
+        {
+          "keyword": "calculo de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 6600,
+          "kd": 22
+        },
+        {
+          "keyword": "cuanto me toca de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 5400,
+          "kd": 25
+        },
+        {
+          "keyword": "aguinaldo 2026",
+          "intent": "gross-annual-bonus",
+          "volume": 2900,
+          "kd": 25
+        },
+        {
+          "keyword": "como sacar el aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 2900,
+          "kd": 26
+        },
+        {
+          "keyword": "como se saca el aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 2900,
+          "kd": 23
+        },
+        {
+          "keyword": "calculadora aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 2400,
+          "kd": 26
+        },
+        {
+          "keyword": "cuanto corresponde de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 2400,
+          "kd": 25
+        },
+        {
+          "keyword": "cuanto me toca de aguinaldo por 1 año",
+          "intent": "gross-annual-bonus",
+          "volume": 1900,
+          "kd": 26
+        },
+        {
+          "keyword": "tabla de días de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 1900,
+          "kd": 29
+        },
+        {
+          "keyword": "aguinaldo proporcional",
+          "intent": "proportional-bonus",
+          "volume": 1600,
+          "kd": 29
+        },
+        {
+          "keyword": "calculadora de aguinaldo proporcional",
+          "intent": "proportional-bonus",
+          "volume": 1600,
+          "kd": 28
+        },
+        {
+          "keyword": "calculo aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 1600,
+          "kd": 21
+        },
+        {
+          "keyword": "aguinaldo exento 2026",
+          "intent": "bonus-tax-or-special-regime",
+          "volume": 1300,
+          "kd": 14
+        },
+        {
+          "keyword": "calcular aguinaldo proporcional",
+          "intent": "proportional-bonus",
+          "volume": 1300,
+          "kd": 25
+        },
+        {
+          "keyword": "como saber cuanto me toca de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 1300,
+          "kd": 28
+        },
+        {
+          "keyword": "como saco el aguinaldo proporcional",
+          "intent": "proportional-bonus",
+          "volume": 1300,
+          "kd": 21
+        },
+        {
+          "keyword": "cuanto me corresponde de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 1300,
+          "kd": 29
+        },
+        {
+          "keyword": "calculo de aguinaldo proporcional",
+          "intent": "proportional-bonus",
+          "volume": 880,
+          "kd": 25
+        },
+        {
+          "keyword": "calcular mi aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 590,
+          "kd": 20
+        },
+        {
+          "keyword": "como se cuanto me toca de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 590,
+          "kd": 27
+        },
+        {
+          "keyword": "cuanto aguinaldo me corresponde",
+          "intent": "gross-annual-bonus",
+          "volume": 590,
+          "kd": 25
+        },
+        {
+          "keyword": "proporcional de aguinaldo",
+          "intent": "proportional-bonus",
+          "volume": 590,
+          "kd": 19
+        },
+        {
+          "keyword": "como se saca el aguinaldo proporcional",
+          "intent": "proportional-bonus",
+          "volume": 480,
+          "kd": 25
+        },
+        {
+          "keyword": "cuanto se debe dar de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 480,
+          "kd": 27
+        },
+        {
+          "keyword": "aguinaldo proporcional calculadora",
+          "intent": "proportional-bonus",
+          "volume": 390,
+          "kd": 20
+        },
+        {
+          "keyword": "calculadora de aguinaldo 2026",
+          "intent": "gross-annual-bonus",
+          "volume": 390,
+          "kd": 19
+        },
+        {
+          "keyword": "cuanto te tienen que dar de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 390,
+          "kd": 27
+        },
+        {
+          "keyword": "calculador de aguinaldo mexico",
+          "intent": "gross-annual-bonus",
+          "volume": 320,
+          "kd": 26
+        },
+        {
+          "keyword": "calcular aguinaldo 2026",
+          "intent": "gross-annual-bonus",
+          "volume": 320,
+          "kd": 21
+        },
+        {
+          "keyword": "calcular isr de aguinaldo",
+          "intent": "bonus-tax-or-special-regime",
+          "volume": 320,
+          "kd": 14
+        },
+        {
+          "keyword": "como calcular tu aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 320,
+          "kd": 19
+        },
+        {
+          "keyword": "como sacar el proporcional de aguinaldo",
+          "intent": "proportional-bonus",
+          "volume": 320,
+          "kd": 24
+        },
+        {
+          "keyword": "formula para calcular el aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 320,
+          "kd": 22
+        },
+        {
+          "keyword": "calcular aguinaldo mexico",
+          "intent": "gross-annual-bonus",
+          "volume": 260,
+          "kd": 22
+        },
+        {
+          "keyword": "calculadora de aguinaldo isr",
+          "intent": "bonus-tax-or-special-regime",
+          "volume": 110,
+          "kd": 18
+        },
+        {
+          "keyword": "simulador de aguinaldo",
+          "intent": "gross-annual-bonus",
+          "volume": 110,
+          "kd": 21
+        },
+        {
+          "keyword": "calculadora de aguinaldo mexico",
+          "intent": "gross-annual-bonus",
+          "volume": 90,
+          "kd": 26
+        },
+        {
+          "keyword": "calculadora de isr de aguinaldo",
+          "intent": "bonus-tax-or-special-regime",
+          "volume": 90,
+          "kd": 17
+        }
+      ],
+      "excludedOrDeferred": [
+        {
+          "keyword": "calculadora de aguinaldo imss",
+          "status": "out_of_scope",
+          "reason": "No orientar la calculadora laboral a pensiones o contrato colectivo IMSS. Consulta pública 15-12-2026: FAQ oficial IMSS distingue pensiones 1973/1997; no se confirma SERP localizada completa. No desarrollar otro régimen."
+        }
+      ],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "MX03",
+      "url": "/mx/calculadora-nomina/",
+      "h1": "Calculadora de nómina en México: sueldo bruto y neto",
+      "description": "Estima sueldo neto en México con ISR 2026, IMSS y subsidio confirmado. Nómina mensual, semanal, de 10 días o quincenal, e inversa con deducciones fijas.",
+      "ownership": "Nómina de salario, no impuestos generales; factor y SBC V1 conservan intención especializada.",
+      "priorityKeywords": [
+        {
+          "keyword": "sueldo bruto a neto",
+          "intent": "monthly-payroll",
+          "volume": 6600,
+          "kd": 28
+        },
+        {
+          "keyword": "calculadora de sueldo neto",
+          "intent": "monthly-payroll",
+          "volume": 3600,
+          "kd": 29
+        },
+        {
+          "keyword": "calculadora sueldo bruto a neto",
+          "intent": "monthly-payroll",
+          "volume": 3600,
+          "kd": 28
+        },
+        {
+          "keyword": "calculo de nomina",
+          "intent": "monthly-payroll",
+          "volume": 2900,
+          "kd": 26
+        },
+        {
+          "keyword": "calculadora de nomina",
+          "intent": "monthly-payroll",
+          "volume": 1600,
+          "kd": 24
+        },
+        {
+          "keyword": "calculadora de nomina 2026",
+          "intent": "monthly-payroll",
+          "volume": 1600,
+          "kd": 19
+        },
+        {
+          "keyword": "calculo de nomina 2026",
+          "intent": "monthly-payroll",
+          "volume": 880,
+          "kd": 19
+        },
+        {
+          "keyword": "sueldo neto a bruto",
+          "intent": "inverse-payroll",
+          "volume": 880,
+          "kd": 23
+        },
+        {
+          "keyword": "salario bruto mensual",
+          "intent": "monthly-payroll",
+          "volume": 480,
+          "kd": 28
+        },
+        {
+          "keyword": "calculo nomina 2026",
+          "intent": "monthly-payroll",
+          "volume": 390,
+          "kd": 19
+        },
+        {
+          "keyword": "de bruto a neto mexico",
+          "intent": "monthly-payroll",
+          "volume": 110,
+          "kd": 28
+        }
+      ],
+      "excludedOrDeferred": [
+        {
+          "keyword": "bruto y neto",
+          "status": "deferred_noncore",
+          "reason": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
+        },
+        {
+          "keyword": "calculadora isr",
+          "status": "deferred_noncore",
+          "reason": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
+        },
+        {
+          "keyword": "tax calculator mexico",
+          "status": "deferred_noncore",
+          "reason": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
+        },
+        {
+          "keyword": "calculadora de impuestos",
+          "status": "deferred_noncore",
+          "reason": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
+        },
+        {
+          "keyword": "salario diario",
+          "status": "preview_only",
+          "reason": "Conversión diaria implementada en banco candidato pero no registrada como operación revisada; no dirigir tráfico a una función ausente del modo revisado."
+        },
+        {
+          "keyword": "calculadora salario diario",
+          "status": "preview_only",
+          "reason": "Conversión diaria implementada en banco candidato pero no registrada como operación revisada; no dirigir tráfico a una función ausente del modo revisado."
+        },
+        {
+          "keyword": "calcular salario diario",
+          "status": "preview_only",
+          "reason": "Conversión diaria implementada en banco candidato pero no registrada como operación revisada; no dirigir tráfico a una función ausente del modo revisado."
+        }
+      ],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "MX04",
+      "url": "/mx/calculadora-horas-extras/",
+      "h1": "Calculadora de horas extras en México",
+      "description": "Estima horas extras semanales en México según los tramos desde mayo de 2026 y el pago por descanso completo trabajado en un módulo separado.",
+      "ownership": "Horas extras y descanso confirmado en México; no mezclar reglas CO.",
+      "priorityKeywords": [
+        {
+          "keyword": "pago de horas extras",
+          "intent": "weekly-overtime",
+          "volume": 880,
+          "kd": 22
+        },
+        {
+          "keyword": "calculadora de horas extras",
+          "intent": "weekly-overtime",
+          "volume": 480,
+          "kd": 27
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "MX05",
+      "url": "/mx/calculadora-finiquito/",
+      "h1": "Calculadora de finiquito y liquidación en México",
+      "description": "Estima finiquito por renuncia en México en 2026 y componentes de indemnización confirmados. Revisa saldos brutos y exención fiscal limitada.",
+      "ownership": "Renuncia y componentes confirmados de indemnización; no liquidación universal.",
+      "priorityKeywords": [
+        {
+          "keyword": "calculadora de liquidación 2026",
+          "intent": "termination-or-dismissal",
+          "volume": 1000,
+          "kd": 28
+        },
+        {
+          "keyword": "simulador de liquidación",
+          "intent": "termination-or-dismissal",
+          "volume": 480,
+          "kd": 18
+        },
+        {
+          "keyword": "simulador liquidacion por despido",
+          "intent": "termination-or-dismissal",
+          "volume": 110,
+          "kd": 21
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO01",
+      "url": "/co/calculadora-horas-extras/",
+      "h1": "Calculadora de horas extras y recargos en Colombia",
+      "description": "Calcula horas extra y recargos diurnos, nocturnos y de descanso en Colombia en 2026, con turno y jornada previamente confirmados.",
+      "ownership": "Horas extras, recargos y valor hora en Colombia; no mezclar MX.",
+      "priorityKeywords": [
+        {
+          "keyword": "hora extra diurna",
+          "intent": "shift-and-premiums",
+          "volume": 6600,
+          "kd": 25
+        },
+        {
+          "keyword": "tabla de horas extras y recargos 2026 colombia",
+          "intent": "rate-table",
+          "volume": 5400,
+          "kd": 18
+        },
+        {
+          "keyword": "calculo hora extra",
+          "intent": "shift-and-premiums",
+          "volume": 4400,
+          "kd": 20
+        },
+        {
+          "keyword": "hora extra",
+          "intent": "shift-and-premiums",
+          "volume": 4400,
+          "kd": 28
+        },
+        {
+          "keyword": "horas extras",
+          "intent": "shift-and-premiums",
+          "volume": 4400,
+          "kd": 24
+        },
+        {
+          "keyword": "recargo nocturno",
+          "intent": "shift-and-premiums",
+          "volume": 4400,
+          "kd": 18
+        },
+        {
+          "keyword": "calculadora de horas extras",
+          "intent": "shift-and-premiums",
+          "volume": 3600,
+          "kd": 11
+        },
+        {
+          "keyword": "hora extra en colombia",
+          "intent": "shift-and-premiums",
+          "volume": 3600,
+          "kd": 18
+        },
+        {
+          "keyword": "hora laboral en colombia 2026",
+          "intent": "hourly-value",
+          "volume": 3600,
+          "kd": 24
+        },
+        {
+          "keyword": "horas extras en colombia",
+          "intent": "shift-and-premiums",
+          "volume": 3600,
+          "kd": 25
+        },
+        {
+          "keyword": "horas extras en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 3600,
+          "kd": 26
+        },
+        {
+          "keyword": "cuanto vale la hora laboral en colombia",
+          "intent": "hourly-value",
+          "volume": 2900,
+          "kd": 19
+        },
+        {
+          "keyword": "cuanto vale una hora laboral en colombia 2026",
+          "intent": "hourly-value",
+          "volume": 2400,
+          "kd": 27
+        },
+        {
+          "keyword": "recargo dominical",
+          "intent": "shift-and-premiums",
+          "volume": 1900,
+          "kd": 19
+        },
+        {
+          "keyword": "recargo nocturno en colombia",
+          "intent": "shift-and-premiums",
+          "volume": 1900,
+          "kd": 28
+        },
+        {
+          "keyword": "calcular horas extras",
+          "intent": "shift-and-premiums",
+          "volume": 1300,
+          "kd": 16
+        },
+        {
+          "keyword": "cuanto es el recargo nocturno",
+          "intent": "shift-and-premiums",
+          "volume": 1300,
+          "kd": 18
+        },
+        {
+          "keyword": "horario nocturno",
+          "intent": "shift-and-premiums",
+          "volume": 1300,
+          "kd": 24
+        },
+        {
+          "keyword": "liquidacion horas extras",
+          "intent": "shift-and-premiums",
+          "volume": 1300,
+          "kd": 23
+        },
+        {
+          "keyword": "que vale una hora extra en colombia",
+          "intent": "shift-and-premiums",
+          "volume": 1300,
+          "kd": 22
+        },
+        {
+          "keyword": "cuanto vale una hora extra",
+          "intent": "shift-and-premiums",
+          "volume": 1000,
+          "kd": 26
+        },
+        {
+          "keyword": "hora nocturna en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 1000,
+          "kd": 28
+        },
+        {
+          "keyword": "horas nocturnas en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 1000,
+          "kd": 25
+        },
+        {
+          "keyword": "cuanto vale una hora extra en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 880,
+          "kd": 20
+        },
+        {
+          "keyword": "hora extra dominical",
+          "intent": "shift-and-premiums",
+          "volume": 880,
+          "kd": 20
+        },
+        {
+          "keyword": "hora extra en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 880,
+          "kd": 24
+        },
+        {
+          "keyword": "valor de la hora extra en colombia",
+          "intent": "shift-and-premiums",
+          "volume": 880,
+          "kd": 24
+        },
+        {
+          "keyword": "calculadora horas extras 2026",
+          "intent": "shift-and-premiums",
+          "volume": 720,
+          "kd": 22
+        },
+        {
+          "keyword": "hora extra diurna valor",
+          "intent": "shift-and-premiums",
+          "volume": 720,
+          "kd": 21
+        },
+        {
+          "keyword": "hora ordinaria 2026",
+          "intent": "hourly-value",
+          "volume": 720,
+          "kd": 27
+        },
+        {
+          "keyword": "valor de la hora nocturna en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 720,
+          "kd": 26
+        },
+        {
+          "keyword": "valor hora ordinaria 2026",
+          "intent": "hourly-value",
+          "volume": 720,
+          "kd": 21
+        },
+        {
+          "keyword": "calculo de hora extra",
+          "intent": "shift-and-premiums",
+          "volume": 590,
+          "kd": 22
+        },
+        {
+          "keyword": "valor hora extra diurna",
+          "intent": "shift-and-premiums",
+          "volume": 590,
+          "kd": 20
+        },
+        {
+          "keyword": "horas extras dominicales",
+          "intent": "shift-and-premiums",
+          "volume": 480,
+          "kd": 26
+        },
+        {
+          "keyword": "liquidador de horas extras",
+          "intent": "shift-and-premiums",
+          "volume": 480,
+          "kd": 23
+        },
+        {
+          "keyword": "valor hora diurna 2026",
+          "intent": "hourly-value",
+          "volume": 480,
+          "kd": 28
+        },
+        {
+          "keyword": "valor horas extras en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 480,
+          "kd": 29
+        },
+        {
+          "keyword": "horas extras y recargos en colombia 2026",
+          "intent": "shift-and-premiums",
+          "volume": 390,
+          "kd": 26
+        },
+        {
+          "keyword": "valor hora extra 2026",
+          "intent": "shift-and-premiums",
+          "volume": 390,
+          "kd": 28
+        },
+        {
+          "keyword": "horas extras y recargos 2026",
+          "intent": "shift-and-premiums",
+          "volume": 260,
+          "kd": 29
+        },
+        {
+          "keyword": "calculadora recargos nocturnos",
+          "intent": "shift-and-premiums",
+          "volume": 140,
+          "kd": 26
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO02",
+      "url": "/co/calculadora-liquidacion-laboral/",
+      "h1": "Calculadora de liquidación laboral en Colombia",
+      "description": "Estima liquidación laboral ordinaria en Colombia en 2026: prima, cesantías, intereses, vacaciones e indemnización confirmada cuando corresponda.",
+      "ownership": "Liquidación ordinaria agregada; páginas específicas de prestaciones mantienen intención individual.",
+      "priorityKeywords": [
+        {
+          "keyword": "liquidacion laboral",
+          "intent": "ordinary-termination",
+          "volume": 22200,
+          "kd": 22
+        },
+        {
+          "keyword": "liquidacion de prestaciones sociales",
+          "intent": "ordinary-termination",
+          "volume": 4400,
+          "kd": 26
+        },
+        {
+          "keyword": "calculadora de liquidacion laboral",
+          "intent": "ordinary-termination",
+          "volume": 2900,
+          "kd": 28
+        },
+        {
+          "keyword": "calculadora liquidacion laboral",
+          "intent": "ordinary-termination",
+          "volume": 1600,
+          "kd": 22
+        },
+        {
+          "keyword": "calculadora liquidación",
+          "intent": "ordinary-termination",
+          "volume": 1300,
+          "kd": 19
+        },
+        {
+          "keyword": "como calcular la liquidacion",
+          "intent": "ordinary-termination",
+          "volume": 1300,
+          "kd": 24
+        },
+        {
+          "keyword": "calculadora laboral 2026",
+          "intent": "ordinary-termination",
+          "volume": 880,
+          "kd": 20
+        },
+        {
+          "keyword": "cuanto es la liquidacion de un año de trabajo",
+          "intent": "ordinary-termination",
+          "volume": 880,
+          "kd": 27
+        },
+        {
+          "keyword": "liquidacion empleado",
+          "intent": "ordinary-termination",
+          "volume": 720,
+          "kd": 28
+        },
+        {
+          "keyword": "liquidación laboral 2026",
+          "intent": "ordinary-termination",
+          "volume": 480,
+          "kd": 18
+        },
+        {
+          "keyword": "calcular liquidación 2026",
+          "intent": "ordinary-termination",
+          "volume": 210,
+          "kd": 28
+        },
+        {
+          "keyword": "calculadora de liquidación 2026 colombia",
+          "intent": "ordinary-termination",
+          "volume": 140,
+          "kd": 17
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO03",
+      "url": "/co/calculadora-cesantias/",
+      "h1": "Calculadora de cesantías e intereses en Colombia",
+      "description": "Estima cesantías e intereses de 2026 en Colombia, con salario fijo o variable confirmado. Consulta la consignación anticipada mensual por separado.",
+      "ownership": "Cesantías e intereses, sin mensualización de intereses; consignación anticipada separada.",
+      "priorityKeywords": [
+        {
+          "keyword": "intereses de cesantias 2026",
+          "intent": "annual-severance",
+          "volume": 5400,
+          "kd": 27
+        },
+        {
+          "keyword": "calcular cesantias",
+          "intent": "annual-severance",
+          "volume": 2900,
+          "kd": 23
+        },
+        {
+          "keyword": "cesantias formula",
+          "intent": "annual-severance",
+          "volume": 2400,
+          "kd": 28
+        },
+        {
+          "keyword": "cuanto son los intereses de las cesantias",
+          "intent": "annual-severance",
+          "volume": 2400,
+          "kd": 29
+        },
+        {
+          "keyword": "formula cesantias",
+          "intent": "annual-severance",
+          "volume": 2400,
+          "kd": 24
+        },
+        {
+          "keyword": "formula intereses de cesantias",
+          "intent": "annual-severance",
+          "volume": 2400,
+          "kd": 27
+        },
+        {
+          "keyword": "calcular intereses de cesantias",
+          "intent": "annual-severance",
+          "volume": 1600,
+          "kd": 22
+        },
+        {
+          "keyword": "como calcular las sesantias",
+          "intent": "annual-severance",
+          "volume": 1300,
+          "kd": 25
+        },
+        {
+          "keyword": "como calcular los intereses de cesantias",
+          "intent": "annual-severance",
+          "volume": 1300,
+          "kd": 27
+        },
+        {
+          "keyword": "como se calculan las cesantias",
+          "intent": "annual-severance",
+          "volume": 1000,
+          "kd": 18
+        },
+        {
+          "keyword": "calculadora de intereses de cesantías",
+          "intent": "annual-severance",
+          "volume": 720,
+          "kd": 28
+        },
+        {
+          "keyword": "calculo de cesantias",
+          "intent": "annual-severance",
+          "volume": 720,
+          "kd": 27
+        },
+        {
+          "keyword": "calculadora intereses cesantias",
+          "intent": "annual-severance",
+          "volume": 590,
+          "kd": 26
+        },
+        {
+          "keyword": "calculo intereses cesantias",
+          "intent": "annual-severance",
+          "volume": 590,
+          "kd": 27
+        },
+        {
+          "keyword": "auxilio de cesantia",
+          "intent": "annual-severance",
+          "volume": 480,
+          "kd": 25
+        },
+        {
+          "keyword": "cuanto es el valor de las cesantías de un año",
+          "intent": "annual-severance",
+          "volume": 480,
+          "kd": 27
+        },
+        {
+          "keyword": "intereses a las cesantias 2026",
+          "intent": "annual-severance",
+          "volume": 320,
+          "kd": 25
+        },
+        {
+          "keyword": "calcular cesantias e intereses",
+          "intent": "annual-severance",
+          "volume": 70,
+          "kd": 27
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO04",
+      "url": "/co/calculadora-prima-de-servicios/",
+      "h1": "Calculadora de prima de servicios en Colombia",
+      "description": "Calcula prima de servicios de 2026 en Colombia con salario fijo o promedio semestral confirmado, días computables y pagos previos.",
+      "ownership": "Prima de servicios, no prima vacacional mexicana.",
+      "priorityKeywords": [
+        {
+          "keyword": "calculadora de prima",
+          "intent": "semester-bonus",
+          "volume": 6600,
+          "kd": 24
+        },
+        {
+          "keyword": "calcular prima",
+          "intent": "semester-bonus",
+          "volume": 5400,
+          "kd": 23
+        },
+        {
+          "keyword": "como se calcula la prima",
+          "intent": "semester-bonus",
+          "volume": 3600,
+          "kd": 25
+        },
+        {
+          "keyword": "primas mitad de año",
+          "intent": "semester-bonus",
+          "volume": 2400,
+          "kd": 23
+        },
+        {
+          "keyword": "prima de diciembre",
+          "intent": "semester-bonus",
+          "volume": 1900,
+          "kd": 27
+        },
+        {
+          "keyword": "primas de diciembre",
+          "intent": "semester-bonus",
+          "volume": 1900,
+          "kd": 28
+        },
+        {
+          "keyword": "calcular prima de servicios",
+          "intent": "semester-bonus",
+          "volume": 1000,
+          "kd": 16
+        },
+        {
+          "keyword": "prima de servicio formula",
+          "intent": "semester-bonus",
+          "volume": 1000,
+          "kd": 25
+        },
+        {
+          "keyword": "calcular prima de diciembre",
+          "intent": "semester-bonus",
+          "volume": 590,
+          "kd": 25
+        },
+        {
+          "keyword": "calculo de prima colombia",
+          "intent": "semester-bonus",
+          "volume": 590,
+          "kd": 25
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO05",
+      "url": "/co/plantilla-nomina-excel/",
+      "h1": "Plantilla de nómina en Excel para Colombia",
+      "description": "Descarga una plantilla de nómina Excel para Colombia y concilia importes suministrados en XLSX o CSV localmente. No calcula cotizaciones legales.",
+      "ownership": "Plantilla de un archivo; /validar-nomina-excel/ compara dos archivos.",
+      "priorityKeywords": [
+        {
+          "keyword": "nomina en excel",
+          "intent": "local-workbook-reconciliation",
+          "volume": 1300,
+          "kd": 19
+        },
+        {
+          "keyword": "plantilla de nomina",
+          "intent": "local-workbook-reconciliation",
+          "volume": 390,
+          "kd": 16
+        },
+        {
+          "keyword": "formato de nomina en excel",
+          "intent": "local-workbook-reconciliation",
+          "volume": 260,
+          "kd": 23
+        },
+        {
+          "keyword": "plantilla de nomina en excel",
+          "intent": "local-workbook-reconciliation",
+          "volume": 210,
+          "kd": 25
+        },
+        {
+          "keyword": "formato de nomina sencillo",
+          "intent": "local-workbook-reconciliation",
+          "volume": 170,
+          "kd": 23
+        },
+        {
+          "keyword": "liquidacion de nomina en excel",
+          "intent": "local-workbook-reconciliation",
+          "volume": 170,
+          "kd": 15
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO06",
+      "url": "/co/liquidacion-de-vacaciones/",
+      "h1": "Calculadora de liquidación de vacaciones en Colombia",
+      "description": "Estima compensación fija de vacaciones en Colombia en 2026 y, por separado, salario variable durante el disfrute con promedio confirmado.",
+      "ownership": "Importe de compensación o salario de disfrute; /co/calculadora-vacaciones/ conserva días de descanso.",
+      "priorityKeywords": [
+        {
+          "keyword": "calculo de vacaciones",
+          "intent": "vacation-compensation",
+          "volume": 1600,
+          "kd": 25
+        },
+        {
+          "keyword": "formula para liquidar vacaciones",
+          "intent": "vacation-compensation",
+          "volume": 1300,
+          "kd": 24
+        },
+        {
+          "keyword": "liquidacion de vacaciones",
+          "intent": "vacation-compensation",
+          "volume": 1300,
+          "kd": 22
+        },
+        {
+          "keyword": "como se liquidan las vacaciones",
+          "intent": "vacation-compensation",
+          "volume": 1000,
+          "kd": 19
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    },
+    {
+      "id": "CO07",
+      "url": "/co/calculadora-indemnizacion/",
+      "h1": "Calculadora de indemnización por despido en Colombia",
+      "description": "Estima indemnización en Colombia en 2026 por contrato indefinido, fijo u obra, con derecho, base y período previamente confirmados.",
+      "ownership": "Componentes de indemnización art. 64, no liquidación integral.",
+      "priorityKeywords": [
+        {
+          "keyword": "indemnización por despido sin justa causa",
+          "intent": "art64-indemnity",
+          "volume": 2400,
+          "kd": 19
+        },
+        {
+          "keyword": "indemnizacion sin justa causa",
+          "intent": "art64-indemnity",
+          "volume": 1900,
+          "kd": 25
+        },
+        {
+          "keyword": "calculo de indemnizacion",
+          "intent": "art64-indemnity",
+          "volume": 720,
+          "kd": 29
+        },
+        {
+          "keyword": "indemnizacion despido sin justa causa",
+          "intent": "art64-indemnity",
+          "volume": 590,
+          "kd": 15
+        },
+        {
+          "keyword": "calculo indemnizacion",
+          "intent": "art64-indemnity",
+          "volume": 480,
+          "kd": 28
+        },
+        {
+          "keyword": "calcular indemnización sin justa causa",
+          "intent": "art64-indemnity",
+          "volume": 390,
+          "kd": 19
+        },
+        {
+          "keyword": "calcular indemnización por despido sin justa causa colombia",
+          "intent": "art64-indemnity",
+          "volume": 260,
+          "kd": 23
+        },
+        {
+          "keyword": "calculo de indemnizacion sin justa causa",
+          "intent": "art64-indemnity",
+          "volume": 210,
+          "kd": 15
+        },
+        {
+          "keyword": "calculo indemnizacion despido sin justa causa",
+          "intent": "art64-indemnity",
+          "volume": 210,
+          "kd": 15
+        }
+      ],
+      "excludedOrDeferred": [],
+      "releaseStatus": "not_approved_not_published"
+    }
+  ]
+}

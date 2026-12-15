@@ -1,9 +1,10 @@
 {
   "sourceRows": 176,
   "summary": {
-    "partial_candidate": 171,
+    "partial_candidate": 168,
     "out_of_scope": 1,
-    "intent_review": 4
+    "deferred_noncore": 4,
+    "preview_only": 3
   },
   "rows": [
     {
@@ -1148,7 +1149,7 @@
       "cpc": "0.73",
       "intent": "local-workbook-reconciliation",
       "status": "partial_candidate",
-      "remaining": "no calcula aportes; compatibilidad limitada y revisión de seguridad"
+      "remaining": "Solo conciliación de importes ya determinados, no cálculo integral de cotizaciones ni impuestos; no prometer liquidación completa."
     },
     {
       "index": 164,
@@ -1161,7 +1162,7 @@
       "cpc": "0.0",
       "intent": "vacation-compensation",
       "status": "partial_candidate",
-      "remaining": "compensación confirmada, disfrute separado, revisión"
+      "remaining": "Intención ambigua duración frente a importe. Mantener página existente para días, candidata para liquidación monetaria; no tratar el volumen como exclusivo."
     },
     {
       "index": 165,
@@ -1603,7 +1604,7 @@
       "cpc": "0.04",
       "intent": "gross-annual-bonus",
       "status": "partial_candidate",
-      "remaining": "reglas especiales, revisión"
+      "remaining": "FAQ con ejemplos proporcionales de 90/180/365 días; no tabla legal universal. Pendiente revisión y publicación."
     },
     {
       "index": 201,
@@ -2006,8 +2007,8 @@
       "kd": 28,
       "cpc": "0.03",
       "intent": "generic-tax-or-nonpayroll",
-      "status": "intent_review",
-      "remaining": "no objetivo principal sin SERP e intención salarial"
+      "status": "deferred_noncore",
+      "remaining": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
     },
     {
       "index": 283,
@@ -2019,8 +2020,8 @@
       "kd": 14,
       "cpc": "0.01",
       "intent": "generic-tax-or-nonpayroll",
-      "status": "intent_review",
-      "remaining": "no objetivo principal sin SERP e intención salarial"
+      "status": "deferred_noncore",
+      "remaining": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
     },
     {
       "index": 284,
@@ -2032,8 +2033,8 @@
       "kd": 27,
       "cpc": "0.0",
       "intent": "generic-tax-or-nonpayroll",
-      "status": "intent_review",
-      "remaining": "no objetivo principal sin SERP e intención salarial"
+      "status": "deferred_noncore",
+      "remaining": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
     },
     {
       "index": 285,
@@ -2058,8 +2059,8 @@
       "kd": 26,
       "cpc": "0.01",
       "intent": "generic-tax-or-nonpayroll",
-      "status": "intent_review",
-      "remaining": "no objetivo principal sin SERP e intención salarial"
+      "status": "deferred_noncore",
+      "remaining": "Fuera del objetivo principal de nómina; consulta genérica o en inglés. No se afirma intención exclusiva ni SERP localizada verificada. No crear página fiscal general."
     },
     {
       "index": 287,
@@ -2110,8 +2111,8 @@
       "kd": 26,
       "cpc": "2.06",
       "intent": "daily-conversion",
-      "status": "partial_candidate",
-      "remaining": "períodos no mensuales, deducciones variables, revisión"
+      "status": "preview_only",
+      "remaining": "Conversión diaria implementada en banco candidato pero no registrada como operación revisada; no dirigir tráfico a una función ausente del modo revisado."
     },
     {
       "index": 291,
@@ -2175,8 +2176,8 @@
       "kd": 27,
       "cpc": "0.0",
       "intent": "daily-conversion",
-      "status": "partial_candidate",
-      "remaining": "períodos no mensuales, deducciones variables, revisión"
+      "status": "preview_only",
+      "remaining": "Conversión diaria implementada en banco candidato pero no registrada como operación revisada; no dirigir tráfico a una función ausente del modo revisado."
     },
     {
       "index": 296,
@@ -2188,8 +2189,8 @@
       "kd": 27,
       "cpc": "0.0",
       "intent": "daily-conversion",
-      "status": "partial_candidate",
-      "remaining": "períodos no mensuales, deducciones variables, revisión"
+      "status": "preview_only",
+      "remaining": "Conversión diaria implementada en banco candidato pero no registrada como operación revisada; no dirigir tráfico a una función ausente del modo revisado."
     },
     {
       "index": 297,
