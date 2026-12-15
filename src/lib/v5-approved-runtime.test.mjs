@@ -22,5 +22,5 @@ describe("reviewed operation execution boundary",()=>{
  it("blocks operation not approved",()=>{const f=fixture(request.operation);f.tools.find(t=>t.id==="MX03").rules[0].parameters.approvedOperations=[];expect(authorizeReviewedOperation(request,f).status).toBe("rule_unavailable")});
  it("blocks a week crossing approval boundary",()=>{const operation="MX04-week",f=fixture(operation);f.tools.find(t=>t.id==="MX04").rules.forEach(r=>r.effectiveFrom="2026-12-10");expect(authorizeReviewedOperation({operation,toolId:"MX04",country:"mx",date:"2026-12-13",confirmed:true,input:{weekStart:"2026-12-07",weekEnd:"2026-12-13"}},f).status).toBe("rule_unavailable")});
  it("blocks a shift crossing approval boundary",()=>{const operation="CO01-shift",f=fixture(operation);f.tools.find(t=>t.id==="CO01").rules.forEach(r=>r.effectiveTo="2026-12-15");expect(authorizeReviewedOperation({operation,toolId:"CO01",country:"co",date,confirmed:true,input:{start:"2026-12-15T23:00",end:"2026-12-16T01:00"}},f).status).toBe("rule_unavailable")});
- it("keeps missing approved-scope branches visible",()=>expect(auditOperationCoverage(fixture("MX01-fixed"),date)).toContain("MX01: rama sin ejecución variable"));
+ it("keeps missing approved-scope branches visible",()=>expect(auditOperationCoverage(fixture("MX01-fixed"),date)).toContain("MX01: revisión de ejecución incompleta variable"));
 });

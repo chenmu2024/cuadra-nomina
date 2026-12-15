@@ -1,3 +1,4 @@
+import {mxProportionalVacation2026Draft,mxVariableVacationPremium2026Draft,mxVariableBonus2026Draft,mxRestDay2026Draft,mxSeparationTax2026Draft} from "./v5-mx-remaining.mjs";
 import {authorizeReviewedOperation} from "./v5-operation-gate.mjs";
 import {mxVacationFixed2026Draft,mxAnnualBonusFixed2026Draft} from "./v3-mx-fixed-benefits.mjs";
 import {mxBenefitTax2026Draft,mxDismissalComponents2026Draft} from "./v4-mx-benefit-tax-dismissal.mjs";
@@ -13,6 +14,7 @@ import {coMonthlyDeposit2026Draft} from "./v5-co-deposit.mjs";
 import {coVariableBenefit2026Draft} from "./v5-co-variable-benefit.mjs";
 import {reconcilePayrollDraft,createPayrollTemplateDraft,createPayrollReportDraft} from "./v3-payroll-template.mjs";
 const engines={
+ "MX01-proportional":mxProportionalVacation2026Draft,"MX01-variable":mxVariableVacationPremium2026Draft,"MX02-variable":mxVariableBonus2026Draft,"MX04-rest":mxRestDay2026Draft,"MX05-tax":mxSeparationTax2026Draft,
  "MX01-fixed":mxVacationFixed2026Draft,"MX01-tax":i=>mxBenefitTax2026Draft({...i,benefit:"vacation-premium"}),
  "MX02-fixed":mxAnnualBonusFixed2026Draft,"MX02-tax":i=>mxBenefitTax2026Draft({...i,benefit:"annual-bonus"}),
  "MX03-monthly":i=>mxMonthlyPayroll2026Draft({...i,imssMode:"automatic"}),"MX03-short":mxShortPayroll2026Draft,"MX03-inverse":mxInverseMonthly2026Draft,"MX03-sbc":mxFixedSbcEstimateDraft,

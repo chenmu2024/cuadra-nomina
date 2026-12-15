@@ -158,6 +158,12 @@ try{
     const extra=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:names[tool.id],exact:true})});await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes(amounts[tool.id]));
     if(tool.id==="MX02"){await extra.locator('select[data-field="method"]').selectOption("optional-174");await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes("713.32"));assert((await extra.innerText()).includes("RLISR 174"));}
    }
+   if(["MX01","MX02","MX04","MX05"].includes(tool.id)){
+    const checks={MX01:[["Prima proporcional al terminar el empleo","756.16"],["Prima vacacional con salario variable","1500.00"]],MX02:[["Aguinaldo con salario variable","7500.00"]],MX04:[["Pago por día de descanso trabajado","1125.00"]],MX05:[["Exención e ISR estimado de pagos por separación","47210.50"]]};
+    for(const [heading,amount] of checks[tool.id]){
+     const panel=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:heading,exact:true})});await panel.getByRole("checkbox").check();await panel.getByRole("button",{name:"Calcular",exact:true}).click();await panel.locator("dl").first().waitFor();assert((await panel.innerText()).includes(amount));
+    }
+   }
    if(tool.id==="CO02"){
     const form=page.locator(".v3-grid").first();
     await form.getByRole("combobox").filter({has:page.locator('option[value="confirmed-art64"]')}).selectOption("confirmed-art64");

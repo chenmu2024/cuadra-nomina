@@ -11,6 +11,14 @@
     [
       "¿Qué parte de la prima vacacional está exenta de ISR?",
       "Para prestaciones generales confirmadas, el SAT indica hasta 15 UMA de exención anual. El cálculo distingue el importe exento disponible y el gravado tras descontar la exención ya utilizada."
+    ],
+    [
+      "¿Cómo calcular prima vacacional proporcional al terminar el empleo?",
+      "En la separación confirmada, se prorratean días del período vigente según el tiempo de servicio. La prima se aplica a la remuneración proporcional. No sustituye vacaciones de una relación activa."
+    ],
+    [
+      "¿Cómo calcular la prima con salario variable?",
+      "Introduzca la remuneración ordinaria de vacaciones previamente determinada. El módulo aplica el porcentaje confirmado, no inventa un promedio salarial universal."
     ]
   ],
   "MX02": [
@@ -33,6 +41,10 @@
     [
       "¿El aguinaldo de pensionados del IMSS se calcula igual?",
       "No. El IMSS distingue el régimen de pensión y la prestación laboral. Este formulario calcula aguinaldo laboral, no pensiones ni prestaciones específicas del contrato colectivo del IMSS. Consulte al IMSS para su régimen."
+    ],
+    [
+      "¿Cómo calcular aguinaldo con salario variable?",
+      "PROFEDET distingue destajo, con promedio de los últimos 30 días efectivamente trabajados, y agentes comerciales, con promedio del último año o período menor. Confirme ingresos y período aplicable."
     ]
   ],
   "MX03": [
@@ -65,6 +77,10 @@
     [
       "¿Se calculan las horas extras de cualquier jornada?",
       "No. Es necesario clasificar previamente las horas y confirmar la semana. El módulo no determina legalidad, descansos o límites diarios; bloquea semanas fuera de la transición modelada."
+    ],
+    [
+      "¿Cuánto se paga por trabajar en día de descanso?",
+      "En día de descanso semanal u obligatorio confirmado, se distingue salario del descanso y pago doble adicional. Si se trabaja en domingo, se añade la prima dominical aplicable. No combina horas extra concurrentes."
     ]
   ],
   "MX05": [
@@ -79,6 +95,10 @@
     [
       "¿Cómo estimar los tres meses de indemnización y prima de antigüedad?",
       "Si ambos derechos están previamente confirmados, se calculan 90 días de salario integrado y 12 días por año con la base diaria de antigüedad y tope aplicable. La herramienta no determina el derecho ni incluye automáticamente otras indemnizaciones."
+    ],
+    [
+      "¿Cómo estimar la parte exenta de indemnización?",
+      "El módulo aplica el límite de 90 UMA por año fiscal computable confirmado, descontando exención ya utilizada. No mezcla indemnización con nómina ordinaria. La estimación de ISR requiere tasa confirmada y no sustituye impuesto anual."
     ]
   ],
   "CO01": [

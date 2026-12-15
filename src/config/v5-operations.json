@@ -129,5 +129,26 @@
   "CO07-work": [
     "CO07",
     "work-contract"
+  ],
+  "MX01-proportional": [
+    "MX01",
+    "proportional"
+  ],
+  "MX01-variable": [
+    "MX01",
+    "variable"
+  ],
+  "MX02-variable": [
+    "MX02",
+    "variable",
+    "proportional"
+  ],
+  "MX04-rest": [
+    "MX04",
+    "rest-day"
+  ],
+  "MX05-tax": [
+    "MX05",
+    "tax"
   ]
 }
