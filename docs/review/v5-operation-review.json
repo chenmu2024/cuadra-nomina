@@ -14,7 +14,7 @@
     "tools": 12,
     "branches": 40,
     "operations": 32,
-    "approvedOperations": 21
+    "approvedOperations": 32
   },
   "entries": [
     {
@@ -55,15 +55,23 @@
       ],
       "supportedCandidateScope": "Exención anual y dos estimaciones de ISR sin subsidio ni ajustes",
       "reviewRequired": "Cotejo de UMA, acumulación anual, tarifa y redondeo de ambas retenciones.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "SAT orientación: 15 UMA, enero 1697.10, febrero-diciembre 1759.65. Descontar exención anterior confirmada. Art.96 diferencia mensual y art.174 equivalente 365/30.4, tasa diferencial sobre parte gravada. Convención centavos declarada; estimación sin subsidio/ajustes, no retención definitiva; no certificado SAT. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://wwwmat.sat.gob.mx/articulo/15199/articulo-93",
+        "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+        "https://wwwmat.sat.gob.mx/articulo/46306/articulo-174",
+        "https://wwwmat.sat.gob.mx/consulta/02330/conoce-los-beneficios-del-regimen-de-salarios",
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+        "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+        "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025"
+      ]
     },
     {
       "operation": "MX02-fixed",
@@ -103,15 +111,23 @@
       ],
       "supportedCandidateScope": "Exención y estimaciones restringidas de retención",
       "reviewRequired": "Cotejar exención anual, método opcional, cuota fija y ajuste.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "SAT orientación: 30 UMA, enero 3394.20, febrero-diciembre 3519.30. Aguinaldo 7500, parte gravada 3980.70, ordinario 15000, ISR diferencia 763.11; método 174 estimado 713.32. Convención de redondeo a centavos; exclusión de ajustes y subsidio. No retención definitiva. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://wwwmat.sat.gob.mx/articulo/15199/articulo-93",
+        "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+        "https://wwwmat.sat.gob.mx/articulo/46306/articulo-174",
+        "https://wwwmat.sat.gob.mx/consulta/02330/conoce-los-beneficios-del-regimen-de-salarios",
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+        "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+        "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025"
+      ]
     },
     {
       "operation": "MX03-monthly",
@@ -129,15 +145,23 @@
       ],
       "supportedCandidateScope": "Mes completo, SBC fijo confirmado, sin incidencias ni excepción de salario mínimo",
       "reviewRequired": "Contraste SAT/SUA con deducciones, cambio de UMA, cuotas y redondeo.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Se cotejaron 11 filas mensuales Anexo 8 B V; subsidio 15.59% enero, 15.02% desde febrero, base límite 11492.66; UMA 3439.46/3566.22. IMSS cuotas del trabajador conforme LSS y cuadro A.3, SBC confirmado, mes íntegro; exclusión mínimo y ajustes. Caso 15000, SBC 525, diciembre 31 días, ISR 1402.82 e IMSS 407.99, neto 13189.19. Estimación con redondeo por ramo, no se ejecutó SUA ni se afirma coincidencia de liquidación oficial. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+        "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+        "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+        "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+        "https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf",
+        "https://www.imss.gob.mx/sites/all/statics/pdf/informes/20252026/15-anexos.pdf#page=6"
+      ]
     },
     {
       "operation": "MX03-short",
@@ -154,15 +178,21 @@
       ],
       "supportedCandidateScope": "7, 10, 15 días dentro de un mes; cuota IMSS y asignación previa confirmadas",
       "reviewRequired": "Cotejo de tarifa, prorrateo, tope mensual y casos de ajuste excluidos.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Anexo 8 B II–IV: cotejo de las 33 filas de 7/10/15 días. Decreto subsidio: límite mensual, prorrateo 30.4 y tope restante, mes único confirmado. Caso 7500 quincena, ISR 709.86, IMSS confirmado 200, neto 6590.14. No ajustes ni excepción mínimo. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+        "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+        "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+        "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96"
+      ]
     },
     {
       "operation": "MX03-inverse",
@@ -180,15 +210,21 @@
       ],
       "supportedCandidateScope": "Deducciones fijas; bruto totalmente gravable",
       "reviewRequired": "Verificar discontinuidades y múltiples soluciones; no recalcula IMSS.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Inversión numérica del mismo modelo mensual, todo bruto gravable y deducciones fijas; intervalos separados por 11 tramos y corte 11492.66, conserva múltiples soluciones centavo y máximo 100M; no recálculo IMSS ni determinación legal. Ver v4-mx-inverse-sbc y pruebas de frontera. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219",
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649",
+        "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+        "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+        "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025"
+      ]
     },
     {
       "operation": "MX03-sbc",
@@ -203,15 +239,19 @@
       ],
       "supportedCandidateScope": "Prestaciones fijas y factor V1",
       "reviewRequired": "Contrastar integración exacta, precisión, fecha aplicable y casos mixtos excluidos.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LSS art.27/30 y prestaciones fijas: factor (365+15+12×25%)/365=1.049315..., mostrado 1.0493, SBC estimado 500×1.0493=524.65. Reutiliza convención V1 de cuatro decimales, no SBC completo ni otras prestaciones integrables; contrastar registrado. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf",
+        "https://www.imss.gob.mx/node/96496",
+        "https://www.gob.mx/profedet/articulos/conoce-tus-derechos-laborales-23554"
+      ]
     },
     {
       "operation": "MX04-week",
@@ -226,15 +266,17 @@
       ],
       "supportedCandidateScope": "Semana ordinaria confirmada, tabla 2026–2030 candidata",
       "reviewRequired": "Confirmar vigencia de reforma, límites diarios y semanales, excepciones y frontera.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-05-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "DOF 1 mayo 2026 arts.66/68 transitorios II/IV: jornada 48/46/44/42/40; extra primer tramo 9/9/10/11/12; cuatro horas adicionales al triple. 100/h con 8 previas y 3 nuevas: 200+600=800. Solo semana íntegra desde 1 mayo, no legalidad diaria; horas excedentes se señalan, no se truncan. Aprobación interna únicamente intervalo 2026. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://dof.gob.mx/nota_detalle_popup.php?codigo=5786537"
+      ]
     },
     {
       "operation": "MX05-resignation",
@@ -274,15 +316,19 @@
       ],
       "supportedCandidateScope": "Tres meses y antigüedad confirmados; sin otros derechos controvertidos",
       "reviewRequired": "Contrastar salario integrado, tope doble mínimo, años proporcionales, 20 días/año excluidos.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LFT 48/89/162/485/486: derechos y bases confirmados, 90 días integrado, 12 días/año, tope doble mínimo confirmado. Ejemplo 800×90+630.08×12×5.5+1000=114585.28. No 20 días/año, salarios vencidos, intereses, impuesto ni determinación de causa. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://www.gob.mx/profedet/articulos/conoce-tus-derechos-en-caso-de-renuncia-o-despido?idiom=es",
+        "https://www.gob.mx/empleo/es/articulos/al-finalizar-la-vida-laboral",
+        "https://www.gob.mx/profedet/articulos/conoce-tus-derechos-laborales-23554"
+      ]
     },
     {
       "operation": "CO01-shift",
@@ -299,15 +345,19 @@
       ],
       "supportedCandidateScope": "Turno 2026, clasificación ordinaria/extra y descanso confirmados",
       "reviewRequired": "Contrastar fuente CO directa, divisor 220/210, fecha 15 julio, noche 19–06, descanso y compensatorio.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 160/161/168/179 y Ley 2466: 19–06 en 2026, 35/25/75 excluyentes; descanso 80% hasta junio, 90% julio, 100% anticipado confirmado. Divisor 220 hasta 14 julio y 210 desde 15 julio. 1h nocturna base 10000 adicional 3500 si base pagada. Clasificación descanso/horas confirmada; no descanso remunerado independiente, compensatorios ni legalidad. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281",
+        "https://bogotajuridica.gov.co/sisjur/normas/Norma1.jsp?i=190844"
+      ]
     },
     {
       "operation": "CO01-table",
@@ -323,15 +373,19 @@
       ],
       "supportedCandidateScope": "Tabla 2026; jornada máxima confirmada",
       "reviewRequired": "Verificar factores, transición julio y distinción recargo frente a remuneración total.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Circular 101/2025: 44h/220 y 42h/210 desde 15 julio 2026. Tabla ordinaria, nocturna, extra diurna/nocturna con categorías no acumuladas y recargo descanso sobre base separada. Ejemplo 2100000/210=10000; extra nocturna 17500; descanso 90% añade 9000. No jornadas especiales ni descanso independiente. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281",
+        "https://bogotajuridica.gov.co/sisjur/normas/Norma1.jsp?i=190844"
+      ]
     },
     {
       "operation": "CO02-settlement",
@@ -810,15 +864,21 @@
       ],
       "supportedCandidateScope": "Exención de separación y tasa confirmada si parte gravada >= último sueldo",
       "reviewRequired": "Cotejar años fiscales, UMA, clasificación, acumulación, rama inferior y ajustes excluidos.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LISR 93 XIII, SAT FAQ 90 UMA/año fiscal confirmado, descontar exención usada. 5 años febrero-diciembre 52789.50, de 100000 gravado 47210.50. Art.96 tasa impuesto del último sueldo dividido por sueldo; solo rama gravado >= último sueldo y datos confirmados, no anual art.95 ni rama inferior. Estimación, no retención final. Cotejo de fuente y código de alcance limitado; pruebas de integración CI 49495002367 y política CI 49497329848. No dictamen ni validación externa.",
+      "officialSourcesReviewed": [
+        "https://wwwmat.sat.gob.mx/articulo/15199/articulo-93",
+        "https://wwwmat.sat.gob.mx/articulo/36534/articulo-96",
+        "https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf",
+        "https://www.dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025",
+        "https://sat.gob.mx/minisitio/DeclaracionAnual/Personas/documentos/PreguntasFrecuentes_AnualPF2025.pdf"
+      ]
     }
   ],
   "candidateTree": "ab5de1126e05631bce3569de2d961a0e9a9824db",
