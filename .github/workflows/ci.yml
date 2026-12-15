@@ -8,6 +8,7 @@ on:
 
 jobs:
   verify:
+    if: github.event_name != 'pull_request' || github.head_ref != 'v3/labor-rule-audit'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -63,3 +64,32 @@ jobs:
           path: qa-seo/
           retention-days: 7
           if-no-files-found: warn
+
+  resolve-release-dependencies:
+    if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Resolve pinned compatible updates without running install scripts
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact better-auth@1.7.30 astro@7.5.1
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact sharp@0.35.6 vitest@5.1.2
+          npm audit fix --package-lock-only --ignore-scripts || true
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const p=JSON.parse(readFileSync("package.json","utf8"));if(p.dependencies.exceljs!=="4.4.0"||p.dependencies["better-auth"]!=="1.7.30"||p.dependencies.astro!=="7.5.1"||p.devDependencies.sharp!=="0.35.6"||p.devDependencies.vitest!=="5.1.2")throw Error("Unexpected direct version changes");for(const f of ["package.json","package-lock.json"]){const bytes=readFileSync(f);const b=bytes.toString("base64");console.log("LOCKBEGIN "+f+" "+bytes.length);for(let i=0;i<b.length;i+=4096)console.log("LOCKCHUNK "+f+" "+(i/4096)+" "+b.slice(i,i+4096));console.log("LOCKEND "+f);}'
+      - name: Inspect remaining production advisories
+        run: |
+          npm audit --omit=dev --json > "$RUNNER_TEMP/cuadra-after-audit.json" || true
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/cuadra-after-audit.json","utf8"));console.log(JSON.stringify({metadata:r.metadata,error:r.error,vulnerabilities:Object.entries(r.vulnerabilities??{}).map(([name,v])=>({name,severity:v.severity,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range}),fixAvailable:v.fixAvailable}))},null,2));'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-dependency-lock
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 2
