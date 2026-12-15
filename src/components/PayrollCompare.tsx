@@ -28,6 +28,7 @@ import {
 } from "../lib/payroll-compare";
 import type { PlanCode } from "../lib/plans";
 import { trackEvent } from "../lib/analytics";
+import { preflightXlsx, XLSX_IMPORT_LIMITS } from "../lib/xlsx-preflight";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_ROWS = 20_000;
@@ -106,13 +107,19 @@ export async function readWorkbook(file: File, csvEncoding: CsvEncoding = "auto"
     const delimiter = csvDelimiter === "auto" ? detectCsvDelimiter(decoded.text) : csvDelimiter;
     return { fileName: file.name, kind: "csv", delimiter, detectedEncoding: decoded.detectedEncoding, formulaCellCount: 0, sheets: [{ name: "CSV", rows: parseCsv(decoded.text, delimiter, true).map((row) => Object.assign(row.map((value) => ({ displayText: value, rawValue: value })), { sourceRowNumber: row.sourceRowNumber })) }] };
   }
+  const buffer = await file.arrayBuffer();
+  await preflightXlsx(buffer, XLSX_IMPORT_LIMITS.compare);
   const excelModule = await import("exceljs");
   const workbook = new excelModule.Workbook();
-  await workbook.xlsx.load(await file.arrayBuffer());
+  await workbook.xlsx.load(buffer);
   let formulaCellCount = 0;
+  let expandedCells = 0;
   const sheets = workbook.worksheets.map<RawSheet>((worksheet) => {
+    if (worksheet.rowCount > 100_000) throw new Error("La hoja supera el límite de filas físicas. Elimina filas vacías sobrantes o utiliza CSV.");
     const rows: PayrollInputRow[] = [];
     worksheet.eachRow({ includeEmpty: true }, (row) => {
+      expandedCells += row.cellCount;
+      if (expandedCells > 2_000_000) throw new Error("El libro supera el límite de celdas para la revisión local. Divide el libro o utiliza CSV.");
       const values: PayrollCell[] = [];
       for (let column = 1; column <= row.cellCount; column += 1) {
         const parsed = makeCell(row.getCell(column).value, row.getCell(column).numFmt);

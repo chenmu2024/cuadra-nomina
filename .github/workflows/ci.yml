@@ -17,7 +17,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Inspect runtime dependency advisories (release candidate)
-        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         timeout-minutes: 2
         continue-on-error: true
         run: |
@@ -29,23 +29,35 @@ jobs:
       - run: npm run commercial-release-check
       - run: npm run build
       - name: Validate Cloudflare Worker bundle without deployment
-        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: npx --no-install wrangler deploy --dry-run --outdir "$RUNNER_TEMP/cuadra-worker-bundle"
       - name: V3 native Node ExcelJS compatibility
-        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: node scripts/verify-v3-native-excel.mjs
       - name: Install isolated browser QA dependency
-        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: |
           npm install --prefix "$RUNNER_TEMP/v3-browser-qa" --no-audit --no-fund playwright-core@1.65.2
           "$RUNNER_TEMP/v3-browser-qa/node_modules/.bin/playwright-core" install chromium --only-shell
       - name: V3 browser smoke and privacy checks
-        if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         timeout-minutes: 10
         run: |
           V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/v3-browser-qa/node_modules/playwright-core" node scripts/verify-v3-browser.mjs
+      - name: Legacy XLSX safety and browser compatibility
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        timeout-minutes: 5
+        run: V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/v3-browser-qa/node_modules/playwright-core" node scripts/verify-legacy-xlsx.mjs
+      - name: Retain legacy XLSX evidence
+        if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-xlsx-evidence
+          path: qa-legacy-xlsx/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Retain V3 browser evidence
-        if: always() && github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
+        if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: v3-browser-evidence

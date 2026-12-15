@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { trackEvent } from "../lib/analytics";
+import { preflightXlsx, XLSX_IMPORT_LIMITS } from "../lib/xlsx-preflight";
 import { evaluateBatchRow, findUnexpectedHeaders, rowsToRecords, TEMPLATE_HEADERS, type BatchResult } from "../lib/batch";
 import { parseCsv, toCsv } from "../lib/csv";
 import { toLocalIsoDate } from "../lib/dates";
@@ -23,13 +24,18 @@ function cellToText(value: unknown): string {
 
 async function readRows(file: File): Promise<string[][]> {
   if (file.name.toLowerCase().endsWith(".csv")) return parseCsv(await file.text());
+  const buffer = await file.arrayBuffer();
+  await preflightXlsx(buffer, XLSX_IMPORT_LIMITS.validator);
   const excelModule = await import("exceljs");
   const workbook = new excelModule.Workbook();
-  await workbook.xlsx.load(await file.arrayBuffer());
+  await workbook.xlsx.load(buffer);
   const worksheet = workbook.worksheets[0];
   if (!worksheet) throw new Error("El libro no contiene hojas.");
   const rows: string[][] = [];
+  let expandedCells = 0;
   worksheet.eachRow({ includeEmpty: false }, (row) => {
+    expandedCells += row.cellCount;
+    if (expandedCells > 250_000) throw new Error("El libro supera el límite de celdas para la revisión local. Divide el libro o utiliza CSV.");
     const values: string[] = [];
     for (let column = 1; column <= row.cellCount; column += 1) {
       values.push(cellToText(row.getCell(column).value));
