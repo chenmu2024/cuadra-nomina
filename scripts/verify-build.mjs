@@ -276,6 +276,7 @@ async function checkInitialExcelDependencies(htmlPath) {
     if (visited.has(file)) continue;
     visited.add(file);
     if (/exceljs/i.test(path.basename(file))) throw new Error(`${htmlPath} carga ExcelJS de forma inicial.`);
+    if (htmlPath.includes("plantilla-nomina-excel") && /V3Preview[.\-]/i.test(path.basename(file))) throw new Error(`${htmlPath} carga el banco de cálculo innecesariamente.`);
     const source = await readFile(file, "utf8");
     for (const match of source.matchAll(/\b(?:import|export)(?:[^;"']*?\bfrom\s*)?["'](\.[^"']+)["']/g)) {
       queue.push(path.resolve(path.dirname(file), match[1]));
