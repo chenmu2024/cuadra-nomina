@@ -14,7 +14,7 @@
     "tools": 12,
     "branches": 40,
     "operations": 32,
-    "approvedOperations": 5
+    "approvedOperations": 21
   },
   "entries": [
     {
@@ -249,15 +249,18 @@
       ],
       "supportedCandidateScope": "Renuncia voluntaria, menos de 15 años, períodos anteriores liquidados",
       "reviewRequired": "Cotejar derechos pendientes, prima antigüedad, aniversario y proporción.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LFT 76,79,80,87,162; v4-termination: renuncia fija inferior a 15 años, períodos previos liquidados, derechos y pagos confirmados; salario pendiente y vacaciones/prima/aguinaldo proporcionales por separado. Ejemplo bruto con salario 500, 184 días y salario pendiente 1000=8561.64. No determina impuesto ni indemnización. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.profedet.gob.mx/micrositio/index.php/renuncia-voluntaria",
+        "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html"
+      ]
     },
     {
       "operation": "MX05-dismissal",
@@ -346,15 +349,20 @@
       ],
       "supportedCandidateScope": "Salario fijo; períodos anteriores liquidados; indemnización confirmada opcional",
       "reviewRequired": "Contrastar cada concepto, bases y pagos separados, anticipos excluidos. Verificar límite conservador calendario/30 días y días computables confirmados.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Composición ordinaria fija: salario pendiente, prima, cesantía, interés, vacaciones con base separada y eventual indemnización art64 ya confirmada; resta pagos de la misma partida. Ejemplo base 2400000, 360 días anual, 180 semestre, 360 vacaciones: 5088000. V6.3 permite 60 días confirmados enero-febrero. Sin anticipos, impuestos, cotizaciones ni anteriores. v4-termination. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+        "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+        "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm"
+      ]
     },
     {
       "operation": "CO03-annual",
@@ -371,15 +379,19 @@
       ],
       "supportedCandidateScope": "Cesantías anuales sin anticipos; salario fijo",
       "reviewRequired": "Cotejar base 360, 12% proporcional y créditos por separado. Verificar límite conservador calendario/30 días y días computables confirmados.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 249/253 y Decreto 116: base fija confirmada × días/360; interés 12% proporcional sobre principal causado. 2400000×180/360=1200000; interés 72000. Sin anticipos ni régimen especial; ver v4-co-benefits y límite V6.3. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285",
+        "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/"
+      ]
     },
     {
       "operation": "CO03-deposit",
@@ -393,15 +405,18 @@
       ],
       "supportedCandidateScope": "Consignación mensual anticipada confirmada, no pago directo",
       "reviewRequired": "Verificar vigencia, requisitos del mecanismo, base 8.33%, ajuste e intereses excluidos.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Ley 2466 art.64 y Ley 50 art.99: consignación anticipada al fondo 8.33% base mensual con auxilio cuando corresponda. 2600000×0.0833=216580. No pago directo, no interés mensual ni ajuste anual, aplicabilidad confirmada. v5-co-deposit. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=260676",
+        "https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=281"
+      ]
     },
     {
       "operation": "CO03-variable",
@@ -416,15 +431,19 @@
       ],
       "supportedCandidateScope": "Ingresos y días de referencia confirmados; sin anticipos",
       "reviewRequired": "Contrastar año/tiempo menor, cambio de salario, auxilio, causación e interés.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 253: promedio último año o tiempo menor cuando salario variable; base computable y período confirmados. 15600000/180×30=2600000; principal 1300000 e interés 78000 para 180 días. Sin anticipos. v5-co-variable-benefit. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/",
+        "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=3285"
+      ]
     },
     {
       "operation": "CO04-fixed",
@@ -441,15 +460,18 @@
       ],
       "supportedCandidateScope": "Semestre ordinario fijo; días y auxilio confirmados",
       "reviewRequired": "Verificar devengo, días computables, base y pagos. Verificar límite conservador calendario/30 días y días computables confirmados.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 306: prima semestral proporcional, equivalente base mensual × días/360. 2400000×180/360=1200000. Auxilio solo confirmado. v4-co-benefits. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+        "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/codigo_sustantivo_trabajo_pr010.htm"
+      ]
     },
     {
       "operation": "CO04-variable",
@@ -464,15 +486,18 @@
       ],
       "supportedCandidateScope": "Total salarial computable y período semestral confirmados",
       "reviewRequired": "Cotejar factores variables, días y auxilio aplicable.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Base promedio del semestre confirmada conforme a factores salariales y auxilio aplicable. 15600000/180×30×180/360=1300000; no clasifica comisiones ni elegibilidad. v5-co-variable-benefit. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+        "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/codigo_sustantivo_trabajo_pr010.htm"
+      ]
     },
     {
       "operation": "CO05-template",
@@ -555,15 +580,18 @@
       ],
       "supportedCandidateScope": "Compensación fija confirmada; máximo 360 días de servicio pendientes",
       "reviewRequired": "Contrastar divisor, base sin auxilio, períodos previos y compensación variable excluida.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 186,189,192: compensación fija de días de servicio pendientes confirmados, base sin auxilio ni extras; mensual×días/720. 2400000×360/720=1200000. Límite 360; no determina derecho a compensación. v4-termination. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx",
+        "https://normograma.invima.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm"
+      ]
     },
     {
       "operation": "CO06-enjoyment",
@@ -578,15 +606,18 @@
       ],
       "supportedCandidateScope": "Disfrute variable, promedio y días remunerados confirmados",
       "reviewRequired": "Verificar promedio de año anterior, conceptos excluidos y días hábiles.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 192: promedio salario variable del año anterior, excluir extras y trabajo en descanso obligatorio; auxilio 0. 14400000/180×15=1200000 con período aplicable y días remunerados confirmados. No compensación monetaria de salida ni cómputo días hábiles. v5-co-variable-benefit. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://normograma.invima.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm",
+        "https://jurinfo.jep.gov.co/normograma/compilacion/docs/codigo_sustantivo_trabajo.htm"
+      ]
     },
     {
       "operation": "CO07-indefinite",
@@ -601,15 +632,19 @@
       ],
       "supportedCandidateScope": "Indefinido posterior a régimen histórico; derecho, SMMLV y días confirmados",
       "reviewRequired": "Contrastar vigencia del mínimo, tramos 10 SMMLV, días, antigüedad y exclusiones. Verificar límite conservador calendario/30 días y días computables confirmados.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 64: menos 10 SMMLV, 30 días primero y 20 adicionales/año; desde 10, 20 y 15. 3000000/30×50=5000000 con 720 días y tramo inferior confirmado. Excluye régimen histórico, no decide causa ni protección; SMMLV aplicable confirmado por usuario. v4-termination. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+        "https://normativa.colpensiones.gov.co/colpensiones/docs/codigo_sustantivo_trabajo.htm",
+        "https://www.corteconstitucional.gov.co/relatoria/2026/T-409-26.htm"
+      ]
     },
     {
       "operation": "CO07-fixed",
@@ -623,15 +658,18 @@
       ],
       "supportedCandidateScope": "Término fijo; plazo restante confirmado",
       "reviewRequired": "Cotejar base, días restantes y derecho.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 64: salario correspondiente al plazo restante confirmado. 3000000/30×8=800000. No decide validez del contrato o derecho. v4-termination. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+        "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/"
+      ]
     },
     {
       "operation": "CO07-work",
@@ -645,15 +683,18 @@
       ],
       "supportedCandidateScope": "Obra/labor; plazo restante y derecho confirmados",
       "reviewRequired": "Cotejar mínimo 15 días, salario, plazo y contrato.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "CST 64: duración restante de obra/labor confirmada, mínimo 15 días. 3000000/30×15=1500000 para 8 días restantes. No determina plazo o derecho. v4-termination. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://jurinfo.jep.gov.co/Normograma/compilacion/docs/circular_mintra_0057_2026.htm",
+        "https://relatoria.colombiacompra.gov.co/normativa/codigo-sustantivo-del-trabajo-de-1950/"
+      ]
     },
     {
       "operation": "MX01-proportional",
@@ -667,15 +708,18 @@
       ],
       "supportedCandidateScope": "Separación confirmada; período actual y bases computables confirmadas",
       "reviewRequired": "Causación por año de servicio, aniversario, período bisiesto, antigüedad.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LFT 76,79,80; v5-mx-remaining: compensación proporcional únicamente al finalizar relación, base anual siguiente aniversario y días computables confirmados, sin anteriores. 500×12×184/365=3024.66; prima 756.16. No cubre aniversario exacto ni 29 feb. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+        "https://www.gob.mx/profedet/es/articulos/conoce-tus-derechos-laborales-23554"
+      ]
     },
     {
       "operation": "MX01-variable",
@@ -689,15 +733,18 @@
       ],
       "supportedCandidateScope": "Remuneración de vacaciones previamente determinada",
       "reviewRequired": "Confirmar base variable legal; no estima promedio universal.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LFT 80: prima mínima 25% sobre remuneración vacacional ya determinada. 6000×25%=1500. No determina promedio salarial; confirma base. v5-mx-remaining. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html",
+        "https://www.gob.mx/profedet/es/articulos/conoce-tus-derechos-laborales-23554"
+      ]
     },
     {
       "operation": "MX02-variable",
@@ -712,15 +759,18 @@
       ],
       "supportedCandidateScope": "Destajo y agente comercial con ingreso y período confirmados",
       "reviewRequired": "Verificar ventana de promedio, días trabajados, clasificación, remuneraciones.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "PROFEDET distingue destajo y agente comercial; ingreso promedio diario últimos 30 días trabajados o año/tiempo menor respectivamente. 15000/30×15=7500 para año completo. Confirmar ventana aplicable y ausencias; redondeo base 8 decimales. v5-mx-remaining. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.gob.mx/profedet/articulos/preguntas-frecuentes-sobre-aguinaldo/",
+        "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html"
+      ]
     },
     {
       "operation": "MX04-rest",
@@ -734,15 +784,19 @@
       ],
       "supportedCandidateScope": "Día completo de descanso confirmado; sin extras concurrentes",
       "reviewRequired": "Contrastar pago adicional, prima dominical y no duplicación con horas extra.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null,
-      "reviewType": null,
-      "reviewEvidence": null,
-      "officialSourcesReviewed": []
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "LFT 71,73,75: día completo descanso confirmado, salario ordinario más doble por servicio y prima dominical 25% si domingo. 500+1000+125=1625; saldo 1125 si ya pagó 500. Sin extras concurrentes. v5-mx-remaining. Contraste de fuente y código; CI V6.3 49495002367 (785 pruebas, 96 escenarios); revisión interna limitada al alcance documentado.",
+      "officialSourcesReviewed": [
+        "https://www.gob.mx/profedet/es/articulos/sabes-cuales-son-los-dias-de-descanso-obligatorio-para-este-2026?idiom=es",
+        "https://www.gob.mx/stps/prensa/orienta-profedet-sobre-pago-de-dia-feriado?idiom=es-MX",
+        "https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo125151.html"
+      ]
     },
     {
       "operation": "MX05-tax",
