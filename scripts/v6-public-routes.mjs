@@ -2,6 +2,7 @@ import {auditRegistry,validDate} from "../src/lib/v3-rule-registry.mjs";
 import {auditOperationCoverage,ENGINE_REVISION} from "../src/lib/v5-operation-gate.mjs";
 import operations from "../src/config/v5-operations.json" with {type:"json"};
 // Production route generation is an all-or-none release, not a preview switch.
+// Internal AI-assisted review is sufficient; external professional certification is optional.
 // The evidence packet is checked for completeness, not certified by software.
 export function planPublicRoutes({registry,metadata,packet,date}){
  const enabled=registry.tools.filter(t=>t.enabled);
@@ -12,11 +13,11 @@ export function planPublicRoutes({registry,metadata,packet,date}){
  for(const [operation,[toolId,...branches]] of Object.entries(operations)){
   const rows=packet?.entries?.filter(x=>x.operation===operation&&x.toolId===toolId)??[];
   const e=rows[0];
-  if(rows.length!==1||e.reviewStatus!=="approved"||typeof e.reviewer!=="string"||!e.reviewer.trim()||!validDate(e.reviewDate)||e.reviewDate>date||typeof e.independentEvidence!=="string"||!e.independentEvidence.trim()||!validDate(e.approvedEffectiveFrom)||!validDate(e.approvedEffectiveTo)||e.approvedEffectiveFrom>date||e.approvedEffectiveTo<date){errors.push("Falta expediente independiente vigente: "+operation);continue;}
+  if(rows.length!==1||e.reviewStatus!=="approved"||typeof e.reviewer!=="string"||!e.reviewer.trim()||!validDate(e.reviewDate)||e.reviewDate>date||!["internal-ai-assisted","external-professional"].includes(e.reviewType)||typeof e.reviewEvidence!=="string"||!e.reviewEvidence.trim()||!validDate(e.approvedEffectiveFrom)||!validDate(e.approvedEffectiveTo)||e.approvedEffectiveFrom>date||e.approvedEffectiveTo<date){errors.push("Falta expediente de revisión vigente: "+operation);continue;}
   const tool=enabled.find(t=>t.id===toolId);
   for(const rule of tool?.rules??[]){
    if(rule.status!=="approved"||!branches.includes(rule.branch)||!rule.parameters?.approvedOperations?.includes(operation))continue;
-   if(rule.effectiveFrom<e.approvedEffectiveFrom||rule.effectiveTo>e.approvedEffectiveTo)errors.push("Vigencia de regla excede expediente independiente: "+operation+" / "+rule.branch);
+   if(rule.effectiveFrom<e.approvedEffectiveFrom||rule.effectiveTo>e.approvedEffectiveTo)errors.push("Vigencia de regla excede expediente de revisión: "+operation+" / "+rule.branch);
   }
  }
  for(const t of enabled){

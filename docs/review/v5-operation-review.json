@@ -4,17 +4,17 @@
   "candidateCommit": "2362d4dc0e5acb3ce38d1e128a253840ab32507f",
   "engineRevision": "V6.3-candidate-ab5de1126e05631bce3569de2d961a0e9a9824db",
   "priorAcceptance": {
-    "ciRun": 49493961342,
+    "ciRun": 49495002367,
     "browserScenarios": 96,
-    "artifact": 16857685883,
+    "artifact": 16857772202,
     "status": "passed",
-    "meaning": "Previous V6.2 candidate; V6.3 change pending CI and independent review"
+    "meaning": "V6.3 candidate tests; internal review records refer to the actual candidate engine."
   },
   "summary": {
     "tools": 12,
     "branches": 40,
     "operations": 32,
-    "approvedOperations": 0
+    "approvedOperations": 5
   },
   "entries": [
     {
@@ -29,12 +29,18 @@
       ],
       "supportedCandidateScope": "Aniversario 2026; cuota fija, días y prima pactados",
       "reviewRequired": "Escala antigüedad, aniversario, vacaciones pendientes, salario y redondeo.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Escala 12,14,16,18,20 y +2 por quinquenio cotejada con orientación PROFEDET; prima mínima 25%. Revisados rules.ts y v3-mx-fixed-benefits.mjs. Caso 500 ×12×25%=1500; se excluyen aniversarios no exactos, año futuro y cálculo fiscal. CI 49495002367; v3-mx-fixed-benefits.test.mjs.",
+      "officialSourcesReviewed": [
+        "https://www.profedet.gob.mx/micrositio/index.php/vacaciones",
+        "https://profedet.gob.mx/micrositio/index.php/prima-vacacional"
+      ]
     },
     {
       "operation": "MX01-tax",
@@ -54,7 +60,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX02-fixed",
@@ -69,12 +78,17 @@
       ],
       "supportedCandidateScope": "Cuota fija, período 2026 y días excluidos confirmados",
       "reviewRequired": "Contrastar días inclusivos, ausencias computables, mínimo y proporcionalidad.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "PROFEDET confirma mínimo 15 días y proporcionalidad. Revisado v3-mx-fixed-benefits.mjs: año civil 2026 de 365 días, días computables confirmados, fecha final inclusiva, pagos separados. Casos 500×15=7500, 73/365=1500. Proyección a 31 diciembre no cambia fecha legal de pago antes del 20 diciembre. CI 49495002367; v3-mx-fixed-benefits.test.mjs.",
+      "officialSourcesReviewed": [
+        "https://www.profedet.gob.mx/micrositio/index.php/aguinaldo"
+      ]
     },
     {
       "operation": "MX02-tax",
@@ -94,7 +108,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX03-monthly",
@@ -117,7 +134,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX03-short",
@@ -139,7 +159,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX03-inverse",
@@ -162,7 +185,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX03-sbc",
@@ -182,7 +208,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX04-week",
@@ -202,7 +231,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX05-resignation",
@@ -222,7 +254,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX05-dismissal",
@@ -241,7 +276,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO01-shift",
@@ -263,7 +301,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO01-table",
@@ -284,7 +325,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO02-settlement",
@@ -307,7 +351,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO03-annual",
@@ -329,7 +376,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO03-deposit",
@@ -348,7 +398,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO03-variable",
@@ -368,7 +421,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO04-fixed",
@@ -390,7 +446,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO04-variable",
@@ -410,7 +469,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO05-template",
@@ -425,12 +487,15 @@
       ],
       "supportedCandidateScope": "XLSX propio, nueve columnas, datos ya determinados",
       "reviewRequired": "Revisión técnica de privacidad, seguridad y compatibilidad; no certifica cotizaciones.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Revisión técnica, no cálculo legal. v3-payroll-template.mjs genera nueve encabezados, valores de texto, instrucciones e identificadores internos. Prueba positiva real XLSX en v6-reviewed-positive.test.mjs. CI 49495002367; no certificación de seguridad externa.",
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO05-reconciliation",
@@ -445,12 +510,15 @@
       ],
       "supportedCandidateScope": "XLSX/CSV locales, límite 20.000 registros",
       "reviewRequired": "Revisión independiente de seguridad, duplicados, errores y ausencia de datos enviados.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Revisión técnica de v3-payroll-import.mjs, v5-payroll-xml.mjs, worker local y reconciliación: límites 10 MiB, 32 MiB expandido, 20.000 filas, rechazo estructuras activas y solapamiento; cálculo devengado menos deducciones suministradas, esperado 910 y saldo 10. CI 49495002367; pruebas de archivo y privacidad Chromium, capacidad V5.4 CI 49475984102. Solo estructura compatible, no cálculo tributario ni auditoría de seguridad externa.",
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO05-report",
@@ -465,12 +533,15 @@
       ],
       "supportedCandidateScope": "Reporte XLSX de registros conciliados",
       "reviewRequired": "Verificar exportación literal, totales y protección de datos.",
-      "reviewStatus": "pending",
-      "reviewer": null,
-      "reviewDate": null,
+      "reviewStatus": "approved",
+      "reviewer": "Revisión interna asistida por ChatGPT (IA; sin certificación profesional externa)",
+      "reviewDate": "2026-12-15",
       "independentEvidence": null,
-      "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveFrom": "2026-01-01",
+      "approvedEffectiveTo": "2026-12-31",
+      "reviewType": "internal-ai-assisted",
+      "reviewEvidence": "Revisión técnica de createPayrollReportDraft: vuelve a validar registros y exporta texto literal, totales separados, sin fórmulas. Caso real XLSX con ID 0001 y saldo 10, prueba positiva en v6-reviewed-positive.test.mjs. CI 49495002367; no certificación externa.",
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO06-compensation",
@@ -489,7 +560,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO06-enjoyment",
@@ -509,7 +583,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO07-indefinite",
@@ -529,7 +606,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO07-fixed",
@@ -548,7 +628,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "CO07-work",
@@ -567,7 +650,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX01-proportional",
@@ -586,7 +672,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX01-variable",
@@ -605,7 +694,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX02-variable",
@@ -625,7 +717,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX04-rest",
@@ -644,7 +739,10 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     },
     {
       "operation": "MX05-tax",
@@ -663,8 +761,17 @@
       "reviewDate": null,
       "independentEvidence": null,
       "approvedEffectiveFrom": null,
-      "approvedEffectiveTo": null
+      "approvedEffectiveTo": null,
+      "reviewType": null,
+      "reviewEvidence": null,
+      "officialSourcesReviewed": []
     }
   ],
-  "candidateTree": "ab5de1126e05631bce3569de2d961a0e9a9824db"
+  "candidateTree": "ab5de1126e05631bce3569de2d961a0e9a9824db",
+  "reviewPolicy": {
+    "method": "internal-ai-assisted",
+    "externalProfessionalReviewRequired": false,
+    "decisionDate": "2026-12-15",
+    "note": "Autorización del titular de unificar el criterio con V1. Revisión de fuentes, cálculo, pruebas, ámbito y vigencia. No certificación externa ni dictamen profesional. El registro de reglas y la habilitación no se alteran en este cambio."
+  }
 }
