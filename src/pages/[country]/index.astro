@@ -42,6 +42,7 @@ const mexicoLinks = [
   <section class="section compact">
     <div class="container">
       <div class="notice info"><p><strong>Alcance local.</strong> {country.focus}</p></div>
+      <ToolDirectory items={extraTools} heading={"Calculadoras de "+country.name}/>
       <div class="grid-3">
         {country.checks.map((check, index) => <article class="card"><span class="card-number">{index + 1}</span><h2 class="card-heading">Control {index + 1}</h2><p>{check}</p></article>)}
       </div>
@@ -80,7 +81,7 @@ const mexicoLinks = [
         <p>Estas herramientas se basan en conceptos de México —incluido IMSS y SBC— y no deben aplicarse a España, Colombia, Argentina, Perú, Chile ni a otro país.</p>
       </>}
 
-      <ToolDirectory items={extraTools} heading={"Más calculadoras de "+country.name}/>
+
       <h2>Fuentes oficiales para continuar</h2>
       <p>Las normas y sistemas cambian. Antes de declarar, transmitir o corregir información, verifica el periodo en los canales oficiales y consulta a un profesional del país.</p>
       <ul class="source-list">

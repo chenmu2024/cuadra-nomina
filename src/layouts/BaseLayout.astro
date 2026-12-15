@@ -2,6 +2,8 @@
 import "../styles/global.css";
 import contentMetadata from "../config/content-metadata.json";
 import releaseConfig from "../config/release.json";
+import { COUNTRIES } from "../data/countries";
+import { toolDirectory } from "../lib/v5-tool-directory.mjs";
 
 interface Props {
   title: string;
@@ -22,6 +24,12 @@ const modifiedTime = modifiedTimeOverride ?? (contentMetadata as Record<string, 
 const canonical = new URL(normalizedCanonicalPath, Astro.site);
 const socialImage = new URL("/og-default.png", Astro.site);
 const isHome = canonical.pathname === "/";
+const currentPath = normalizedCanonicalPath;
+const navTools = toolDirectory();
+const currentCountry = COUNTRIES.find(country => currentPath.startsWith("/" + country.code + "/"));
+const currentTool = navTools.some(tool => tool.path === currentPath) || COUNTRIES.some(country => country.vacationToolPath === currentPath) || currentPath === "/mx/factor-de-integracion-imss/";
+const active = (path: string) => currentPath === path ? "page" : undefined;
+const orderedCountries = [...COUNTRIES].sort((a,b) => Number(b.code === "mx") - Number(a.code === "mx") || Number(b.code === "co") - Number(a.code === "co"));
 const baseSchema = [
   ...(isHome ? [{
     "@context": "https://schema.org",
@@ -129,7 +137,7 @@ if (schemaType === "webapp") {
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="container nav">
-        <a class="brand" href="/" aria-label="CuadraNómina, inicio">
+        <a class="brand" href="/" aria-label="CuadraNómina, inicio" aria-current={active("/")}>
           <span class="brand-mark" aria-hidden="true">CN</span>
           <span>CuadraNómina</span>
         </a>
@@ -138,11 +146,30 @@ if (schemaType === "webapp") {
           <span aria-hidden="true">☰</span>
         </button>
         <nav id="primary-navigation" class="nav-links" aria-label="Navegación principal">
-          <a href="/validar-nomina-excel/">Comparar nóminas</a>
-          <a href="/#paises">Países</a>
-          <a href="/calculadoras/">Calculadoras</a>
-          <a href="/precios/">Precios</a>
-          <a class="button small" href="/cuenta/">Cuenta</a>
+          <a href="/validar-nomina-excel/" aria-current={active("/validar-nomina-excel/")}>Comparar nóminas</a>
+          <details class="nav-group nav-countries" data-active={currentCountry ? "true" : undefined}>
+            <summary>Países <span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-panel">
+              {orderedCountries.map(country => <a href={"/"+country.code+"/"} aria-current={active("/"+country.code+"/")}><span>{country.name}</span><span class="nav-country-code" aria-hidden="true">{country.code.toUpperCase()}</span></a>)}
+              <a href="/#paises">Todos los países →</a>
+            </div>
+          </details>
+          <details class="nav-group nav-calculators" data-active={currentTool || currentPath === "/calculadoras/" ? "true" : undefined}>
+            <summary>Calculadoras <span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-panel nav-tool-panel">
+              <a class="nav-all-tools" href="/calculadoras/" aria-current={active("/calculadoras/")}>Ver todas las calculadoras →</a>
+              <div class="nav-tool-grid">
+                {orderedCountries.map(country => <section class:list={["nav-tool-country", {"nav-tool-major": country.code === "mx" || country.code === "co"}]} aria-label={"Calculadoras de "+country.name}>
+                  <strong>{country.name}</strong>
+                  <a href={country.vacationToolPath} aria-current={active(country.vacationToolPath)}>Vacaciones</a>
+                  {country.code === "mx" && <a href="/mx/factor-de-integracion-imss/" aria-current={active("/mx/factor-de-integracion-imss/")}>Factor de Integración IMSS</a>}
+                  {navTools.filter(tool=>tool.country===country.code).map(tool=><a href={tool.path} aria-current={active(tool.path)}>{tool.name.replace(/^Calculadora de /i,"").replace(/ en (México|Colombia)$/i,"").replace(/ para Colombia$/i,"")}</a>)}
+                </section>)}
+              </div>
+            </div>
+          </details>
+          <a href="/precios/" aria-current={active("/precios/")}>Precios</a>
+          <a class="button small" href="/cuenta/" aria-current={active("/cuenta/")}>Mi cuenta</a>
         </nav>
       </div>
     </header>
@@ -190,32 +217,44 @@ if (schemaType === "webapp") {
       const navigation = document.querySelector<HTMLElement>("#primary-navigation");
       const header = document.querySelector<HTMLElement>(".site-header");
       const toggleLabel = toggle?.querySelector<HTMLElement>(".sr-only");
+      const groups = Array.from(navigation?.querySelectorAll<HTMLDetailsElement>(".nav-group") ?? []);
+      const mobile = window.matchMedia("(max-width: 850px)");
 
-      function setNavigation(open: boolean) {
+      function setNavigation(open: boolean, restoreFocus = false) {
         if (!toggle || !navigation) return;
         toggle.setAttribute("aria-expanded", String(open));
         navigation.dataset.open = String(open);
         if (toggleLabel) toggleLabel.textContent = open ? "Cerrar menú" : "Abrir menú";
-      }
-
-      function closeNavigation() {
-        setNavigation(false);
+        if (!open) groups.forEach(group => { group.open = false; });
+        if (restoreFocus && mobile.matches) toggle.focus();
       }
 
       if (toggle && navigation && header) {
-        toggle.addEventListener("click", () => {
-          const isOpen = toggle.getAttribute("aria-expanded") === "true";
-          setNavigation(!isOpen);
+        setNavigation(false);
+        header.dataset.enhanced = "true";
+        toggle.addEventListener("click", () => setNavigation(toggle.getAttribute("aria-expanded") !== "true"));
+        groups.forEach(group => group.addEventListener("toggle", () => {
+          if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
+        }));
+        navigation.addEventListener("click", event => {
+          if (event.target instanceof Element && event.target.closest("a[href]")) setNavigation(false);
         });
-        navigation.addEventListener("click", (event) => {
-          if (event.target instanceof HTMLAnchorElement) closeNavigation();
+        document.addEventListener("keydown", event => {
+          if (event.key !== "Escape") return;
+          const group = groups.find(item => item.open);
+          if (group) {
+            group.open = false;
+            group.querySelector("summary")?.focus();
+            event.preventDefault();
+          } else if (mobile.matches && toggle.getAttribute("aria-expanded") === "true") {
+            setNavigation(false, true);
+            event.preventDefault();
+          }
         });
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") closeNavigation();
+        document.addEventListener("click", event => {
+          if (event.target instanceof Node && !header.contains(event.target)) setNavigation(false);
         });
-        document.addEventListener("click", (event) => {
-          if (event.target instanceof Node && !header.contains(event.target)) closeNavigation();
-        });
+        mobile.addEventListener("change", () => setNavigation(false));
       }
     </script>
   </body>

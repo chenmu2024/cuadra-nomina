@@ -37,10 +37,12 @@ const schema = [
           <article class="card country-card">
             <span class="country-code">{country.code.toLocaleUpperCase("es")}</span>
             <h2 class="card-heading">{country.name}</h2>
-            <p>{country.code === "mx" ? "Vacaciones y Factor de Integración IMSS." : "Vacaciones por antigüedad."}</p>
+            <p>{country.code === "mx" ? "Vacaciones, Factor de Integración IMSS y prestaciones laborales." : country.code === "co" ? "Vacaciones, prestaciones, liquidación y revisión de nómina." : "Vacaciones por antigüedad."}</p>
+            <div class="tool-link-list">
             <a class="card-link" href={country.vacationToolPath}>Calcular vacaciones →</a>
             {country.code === "mx" && <a class="card-link" href="/mx/factor-de-integracion-imss/">Calcular Factor de Integración IMSS →</a>}
             {extraTools.filter(t=>t.country===country.code).map(t=><a class="card-link" href={t.path}>{t.name} →</a>)}
+            </div>
           </article>
         ))}
       </div>
