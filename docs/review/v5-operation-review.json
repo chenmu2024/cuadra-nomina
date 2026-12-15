@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "preparedOn": "2026-12-15",
-  "candidateCommit": "31648cb3057442f484718641c890a8f0ca25a689",
-  "engineRevision": "V5.6-candidate-477700a1ece6f495550d2e5dc78d08f7b9c1998b",
+  "candidateCommit": "2362d4dc0e5acb3ce38d1e128a253840ab32507f",
+  "engineRevision": "V6.3-candidate-ab5de1126e05631bce3569de2d961a0e9a9824db",
   "priorAcceptance": {
-    "ciRun": 49477884121,
-    "browserScenarios": 72,
-    "artifact": 16849878958,
+    "ciRun": 49493961342,
+    "browserScenarios": 96,
+    "artifact": 16857685883,
     "status": "passed",
-    "meaning": "Candidate tests and negative authorization checks, not professional review"
+    "meaning": "Previous V6.2 candidate; V6.3 change pending CI and independent review"
   },
   "summary": {
     "tools": 12,
@@ -297,10 +297,11 @@
       "reference": "CST 64, 186, 189, 192, 249, 253, 306; Ley 52/1975",
       "priorDocumentation": [
         "docs/V4_TERMINATION.md",
-        "docs/V5_CO_INTEGRATION.md"
+        "docs/V5_CO_INTEGRATION.md",
+        "docs/V6_CO_DAY_BOUND.md"
       ],
       "supportedCandidateScope": "Salario fijo; períodos anteriores liquidados; indemnización confirmada opcional",
-      "reviewRequired": "Contrastar cada concepto, bases y pagos separados, anticipos excluidos.",
+      "reviewRequired": "Contrastar cada concepto, bases y pagos separados, anticipos excluidos. Verificar límite conservador calendario/30 días y días computables confirmados.",
       "reviewStatus": "pending",
       "reviewer": null,
       "reviewDate": null,
@@ -318,10 +319,11 @@
       "reference": "CST 249, 253; Ley 52/1975",
       "priorDocumentation": [
         "docs/V4_TERMINATION.md",
-        "docs/V4_RELEASE_SCOPE.md"
+        "docs/V4_RELEASE_SCOPE.md",
+        "docs/V6_CO_DAY_BOUND.md"
       ],
       "supportedCandidateScope": "Cesantías anuales sin anticipos; salario fijo",
-      "reviewRequired": "Cotejar base 360, 12% proporcional y créditos por separado.",
+      "reviewRequired": "Cotejar base 360, 12% proporcional y créditos por separado. Verificar límite conservador calendario/30 días y días computables confirmados.",
       "reviewStatus": "pending",
       "reviewer": null,
       "reviewDate": null,
@@ -378,10 +380,11 @@
       "reference": "CST 306",
       "priorDocumentation": [
         "docs/V4_TERMINATION.md",
-        "docs/V4_RELEASE_SCOPE.md"
+        "docs/V4_RELEASE_SCOPE.md",
+        "docs/V6_CO_DAY_BOUND.md"
       ],
       "supportedCandidateScope": "Semestre ordinario fijo; días y auxilio confirmados",
-      "reviewRequired": "Verificar devengo, días computables, base y pagos.",
+      "reviewRequired": "Verificar devengo, días computables, base y pagos. Verificar límite conservador calendario/30 días y días computables confirmados.",
       "reviewStatus": "pending",
       "reviewer": null,
       "reviewDate": null,
@@ -516,10 +519,11 @@
       ],
       "reference": "CST 64",
       "priorDocumentation": [
-        "docs/V4_TERMINATION.md"
+        "docs/V4_TERMINATION.md",
+        "docs/V6_CO_DAY_BOUND.md"
       ],
       "supportedCandidateScope": "Indefinido posterior a régimen histórico; derecho, SMMLV y días confirmados",
-      "reviewRequired": "Contrastar vigencia del mínimo, tramos 10 SMMLV, días, antigüedad y exclusiones.",
+      "reviewRequired": "Contrastar vigencia del mínimo, tramos 10 SMMLV, días, antigüedad y exclusiones. Verificar límite conservador calendario/30 días y días computables confirmados.",
       "reviewStatus": "pending",
       "reviewer": null,
       "reviewDate": null,
@@ -661,5 +665,6 @@
       "approvedEffectiveFrom": null,
       "approvedEffectiveTo": null
     }
-  ]
+  ],
+  "candidateTree": "ab5de1126e05631bce3569de2d961a0e9a9824db"
 }

@@ -1,3 +1,4 @@
+import {coConfirmedDaysCeiling} from "./v6-co-confirmed-days.mjs";
 import {validDate} from "./v3-rule-registry.mjs";
 import {readAmount} from "./v3-money.mjs";
 import {serviceBonusDraft,severanceSavingsDraft} from "./v3-benefits.mjs";
@@ -10,9 +11,9 @@ function common(input,max){
  if(input.regime!=="ordinary-fixed")return {status:"review_required"};
  const salary=readAmount(input.monthlySalary),transport=readAmount(input.confirmedTransport),days=readAmount(input.confirmedEligibleDays);
  if(!salary.gt(0)||salary.decimalPlaces()>2||transport.decimalPlaces()>2||!days.isInteger()||days.gt(max))return {status:"invalid_input"};
- // Reject impossible confirmed day counts before applying a 360-day convention.
+ // Bound confirmed days without rejecting the 30-day monthly convention.
  const from=max===180&&input.periodEnd.slice(5,7)>"06"?"2026-07-01":"2026-01-01";
- const elapsed=1+(Date.parse(input.periodEnd)-Date.parse(from))/86400000;
+ const elapsed=coConfirmedDaysCeiling(from,input.periodEnd);
  if(days.gt(elapsed))return {status:"invalid_input"};
  const base=salary.plus(transport);
  return {base,days};

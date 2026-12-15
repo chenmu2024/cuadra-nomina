@@ -1,3 +1,4 @@
+import {coConfirmedDaysCeiling} from "./v6-co-confirmed-days.mjs";
 import {readAmount} from "./v3-money.mjs";
 import {validDate} from "./v3-rule-registry.mjs";
 import {settlementDraft} from "./v3-settlement.mjs";
@@ -40,7 +41,7 @@ export function coIndemnity2026Draft(i){
    if(!validDate(i.startDate)||i.startDate>i.endDate)return invalid();
    if(i.startDate<"2003-01-01")return review();
    const minimumWage=positive(i.confirmedMinimumWage),service=integer(i.confirmedServiceDays,36000);
-   if(service.isZero()||service.gt(elapsed(i.startDate,i.endDate)+1))return invalid();
+   if(service.isZero()||service.gt(coConfirmedDaysCeiling(i.startDate,i.endDate)))return invalid();
    // 360-day service convention must be independently established.
    const lower=salary.lt(minimumWage.mul(10));band=lower?"lower":"upper";
    const extra=service.gt(360)?service.minus(360):readAmount("0");
@@ -64,9 +65,9 @@ export function coTermination2026Draft(i){
   if(!validDate(i.startDate)||i.startDate>i.endDate)return invalid();
   const annualFrom=i.startDate>annualStart?i.startDate:annualStart,semesterFrom=i.startDate>semesterStart?i.startDate:semesterStart;
   const annualDays=integer(i.confirmedAnnualDays,360),semesterDays=integer(i.confirmedSemesterDays,180);
-  if(annualDays.gt(elapsed(annualFrom,i.endDate)+1)||semesterDays.gt(elapsed(semesterFrom,i.endDate)+1)||semesterDays.gt(annualDays))return invalid();
+  if(annualDays.gt(coConfirmedDaysCeiling(annualFrom,i.endDate))||semesterDays.gt(coConfirmedDaysCeiling(semesterFrom,i.endDate))||semesterDays.gt(annualDays))return invalid();
   const vacationDays=integer(i.confirmedVacationServiceDays,360);
-  if(vacationDays.gt(elapsed(i.startDate,i.endDate)+1))return invalid();
+  if(vacationDays.gt(coConfirmedDaysCeiling(i.startDate,i.endDate)))return invalid();
   const common={periodEnd:i.endDate,regime:"ordinary-fixed",monthlySalary:i.monthlySalary,confirmedTransport:i.confirmedTransport};
   const prima=coServiceBonus2026Draft({...common,confirmedEligibleDays:semesterDays.toString(),paid:i.primaPaid});
   const ces=coAnnualSeverance2026Draft({...common,confirmedEligibleDays:annualDays.toString(),priorAdvance:"none",principalCredited:i.principalCredited,interestPaid:i.interestPaid});
