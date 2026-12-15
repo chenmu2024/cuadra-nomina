@@ -1,0 +1,35 @@
+name: V7 navigation regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/layouts/**'
+      - 'src/styles/**'
+      - 'src/pages/**'
+      - 'src/dev/V6ToolBody.astro'
+      - 'scripts/verify-navigation.mjs'
+      - '.github/workflows/navigation.yml'
+permissions:
+  contents: read
+jobs:
+  nav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/nav-qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/nav-qa/node_modules/.bin/playwright-core" install chromium --only-shell
+      - run: NAV_PLAYWRIGHT_MODULE="$RUNNER_TEMP/nav-qa/node_modules/playwright-core" node scripts/verify-navigation.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigation-evidence
+          path: qa-navigation/
+          retention-days: 7
+          if-no-files-found: warn

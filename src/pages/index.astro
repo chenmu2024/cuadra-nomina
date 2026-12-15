@@ -2,6 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { COUNTRIES } from "../data/countries";
 import { PLAN_LIMITS } from "../lib/plans";
+import { toolDirectory } from "../lib/v5-tool-directory.mjs";
+const extraTools = toolDirectory();
 
 const title = "CuadraNómina | Compara nóminas en Excel y revisa por país";
 const description = "Compara archivos de nómina localmente y consulta recursos de México, España, Colombia, Argentina, Perú y Chile sin mezclar sus reglas.";
@@ -15,7 +17,7 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
         <p class="lede">Compara dos archivos Excel o CSV directamente en tu navegador y consulta recursos laborales organizados por país. Tus documentos no se suben; las reglas locales nunca se presentan como universales.</p>
         <div class="button-row">
           <a class="button" href="/validar-nomina-excel/">Comparar dos nóminas →</a>
-          <a class="button secondary" href="#paises">Elegir país</a>
+          <a class="button secondary" href="/calculadoras/">Ver calculadoras</a>
         </div>
       </div>
       <aside class="hero-card" aria-label="Qué hace CuadraNómina">
@@ -74,13 +76,16 @@ const description = "Compara archivos de nómina localmente y consulta recursos 
           <article class="card country-card">
             <span class="country-code">{country.code.toLocaleUpperCase("es")}</span>
             <h3>{country.name}</h3>
-            <p>{country.code === "mx" ? "Días de vacaciones por año y Factor de Integración IMSS." : "Vacaciones por antigüedad."}</p>
+            <p>{country.code === "mx" ? "Vacaciones, IMSS y prestaciones laborales." : country.code === "co" ? "Vacaciones, prestaciones, liquidación y revisión de nómina." : "Vacaciones por antigüedad."}</p>
+            <div class="tool-link-list">
             <a class="card-link" href={country.vacationToolPath}>
               {country.code === "mx"
                 ? "Días de vacaciones por año en México →"
                 : `Calcular vacaciones en ${country.name} →`}
             </a>
             {country.code === "mx" && <a class="card-link" href="/mx/factor-de-integracion-imss/">Factor de Integración IMSS →</a>}
+            {extraTools.filter(tool=>tool.country===country.code).map(tool=><a class="card-link" href={tool.path}>{tool.name} →</a>)}
+            </div>
           </article>
         ))}
       </div>
