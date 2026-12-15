@@ -31,6 +31,10 @@
     [
       "¿Cómo se obtiene el SBC?",
       "El estimador reutiliza el factor de integración de salario fijo. El SBC estimado debe contrastarse con el registrado y las prestaciones integrables antes de calcular la cuota."
+    ],
+    [
+      "¿Cómo calcular el salario diario?",
+      "La conversión de cuota fija usa 7, 15 o 30 días según período semanal, quincenal o mensual. Es una referencia aritmética; no determina salario integrado ni días efectivos de cotización."
     ]
   ],
   "MX04": [
@@ -65,6 +69,14 @@
     [
       "¿Qué pasa si un turno cruza las 19:00?",
       "El módulo divide el intervalo a las 06:00, 19:00 y medianoche. Si cambia la clasificación de descanso entre fechas, divida el cálculo."
+    ],
+    [
+      "¿Cuánto vale la hora laboral en Colombia en 2026?",
+      "Para jornada máxima ordinaria, la Circular 101 de 2025 establece 220 horas mensuales hasta el 14 de julio de 2026 y 210 desde el 15 de julio. Divida el salario mensual ordinario por las horas de referencia. El formulario no aplica esta conversión a jornadas especiales o reducidas."
+    ],
+    [
+      "¿Dónde consultar la tabla de horas extras y recargos 2026?",
+      "La tabla interactiva de esta página muestra el valor total por hora de cada categoría, tanto en día ordinario como en descanso confirmado, con el salario y la fecha introducidos. Distingue el total del recargo adicional."
     ]
   ],
   "CO02": [

@@ -98,7 +98,11 @@ try{
    }else{
     const bytes=await download(page,page.getByRole("button",{name:"Descargar plantilla XLSX"}));const wb=new Workbook();await wb.xlsx.load(bytes);assert(wb.getWorksheet("Nómina"));
    }
+   if(tool.id==="CO01"){
+    const table=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Tabla de horas extras y recargos 2026"})});await table.getByRole("checkbox").check();await table.getByRole("button",{name:"Calcular",exact:true}).click();await table.locator("dl").first().waitFor();assert((await table.innerText()).includes("26500.00"));
+   }
    if(tool.id==="MX03"){
+    const daily=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Conversión de salario diario"})});await daily.getByRole("checkbox").check();await daily.getByRole("button",{name:"Calcular",exact:true}).click();await daily.locator("dl").first().waitFor();assert((await daily.innerText()).includes("500.00"));
     const extras=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Sueldo neto a bruto (deducciones fijas)"})});
     await extras.getByRole("checkbox").check();await extras.getByRole("button",{name:"Calcular",exact:true}).click();await extras.locator("dl").first().waitFor();
     assert((await extras.innerText()).includes("15000.00"));

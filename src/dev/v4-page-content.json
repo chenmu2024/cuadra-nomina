@@ -36,9 +36,9 @@
   ],
   "CO01": [
     "Horas extra diurnas, nocturnas y recargos",
-    "En 2026 el tramo nocturno va de 19:00 a 06:00. Las categorías 35%, 25% y 75% son excluyentes; el recargo por descanso confirmado se añade por separado.",
+    "En 2026 el tramo nocturno va de 19:00 a 06:00. Las categorías 35%, 25% y 75% son excluyentes; el recargo por descanso confirmado se añade por separado. Para jornada máxima ordinaria, la base horaria se obtiene del salario mensual dividido por 220 hasta el 14 de julio de 2026 o por 210 desde el 15 de julio.",
     "Una hora ordinaria nocturna con base de 10,000 COP y base ya pagada genera 3,500 COP adicionales.",
-    "Confirme horas extra y descanso; no determina festivos, compensatorios ni jornada pactada.",
+    "Confirme horas extra, descanso y jornada máxima ordinaria para la conversión mensual; no determina festivos, compensatorios ni jornada pactada. Puede introducir una base horaria confirmada directamente.",
     "https://cancilleria.gov.co/normograma/compilacion/docs/ley_2466_2025.htm"
   ],
   "CO02": [

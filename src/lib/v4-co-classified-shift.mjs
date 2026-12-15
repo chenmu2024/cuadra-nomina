@@ -1,3 +1,4 @@
+import {coHourlyBaseDecimal} from "./v4-hourly-base.mjs";
 import {splitShiftDraft} from "./v3-overtime.mjs";
 import {validDate} from "./v3-rule-registry.mjs";
 import {readAmount} from "./v3-money.mjs";
@@ -6,8 +7,10 @@ import {readAmount} from "./v3-money.mjs";
 export function coClassifiedShift2026Draft(input){
  try{
   if(!["ordinary","extra"].includes(input.workType)||input.regime!=="ordinary-fixed"||!["gradual","early-full"].includes(input.restPolicy))return {status:"review_required"};
-  const hourly=readAmount(input.hourlyBase),paid=readAmount(input.paid);
-  if(!hourly.gt(0)||paid.decimalPlaces()>2)return {status:"invalid_input"};
+  const mode=input.baseMode??"hourly";
+  if(!["hourly","monthly"].includes(mode)||mode==="monthly"&&input.hourlyScope!=="confirmed-maximum-week")return {status:"review_required"};
+  const hourly=mode==="hourly"?readAmount(input.hourlyBase):null,paid=readAmount(input.paid);
+  if(hourly&&!hourly.gt(0)||paid.decimalPlaces()>2)return {status:"invalid_input"};
   const rows=splitShiftDraft(input.start,input.end,()=>[360,1140]);
   if(rows.some(r=>!validDate(r.date)||!r.date.startsWith("2026-")))return {status:"rule_unavailable"};
   if(rows.reduce((n,r)=>n+r.minutes,0)>1440)return {status:"review_required"};
@@ -20,9 +23,11 @@ export function coClassifiedShift2026Draft(input){
    const category=extra?(night?"extra-night":"extra-day"):(night?"night":"ordinary");
    const rate=extra?(night?"75":"25"):(night?"35":"0");
    const restRate=input.restByDate[r.date]?(input.restPolicy==="early-full"?"100":r.date<"2026-07-01"?"80":"90"):"0";
-   const b=hourly.mul(r.minutes).div(60),c=b.mul(rate).div(100),d=b.mul(restRate).div(100);
+   const baseInfo=mode==="monthly"?coHourlyBaseDecimal(r.date,input.monthlySalary,input.hourlyScope):null;
+   const segmentHourly=baseInfo?.hourly??hourly;
+   const b=segmentHourly.mul(r.minutes).div(60),c=b.mul(rate).div(100),d=b.mul(restRate).div(100);
    base=base.plus(b);categoryAddition=categoryAddition.plus(c);restAddition=restAddition.plus(d);
-   segments.push({...r,category,categoryPercent:rate,restPercent:restRate,base:b.toFixed(2),categoryAddition:c.toFixed(2),restAddition:d.toFixed(2)});
+   segments.push({...r,...(baseInfo?{monthlyHours:baseInfo.divisor,hourlyBase:segmentHourly.toFixed(2)}:{}),category,categoryPercent:rate,restPercent:restRate,base:b.toFixed(2),categoryAddition:c.toFixed(2),restAddition:d.toFixed(2)});
   }
   const accrued=readAmount(base.plus(categoryAddition).plus(restAddition).toFixed(2)),diff=accrued.minus(paid);
   return {status:"calculated",result:{currency:"COP",base:base.toFixed(2),categoryAddition:categoryAddition.toFixed(2),restAddition:restAddition.toFixed(2),accrued:accrued.toFixed(2),paid:paid.toFixed(2),balance:diff.gt(0)?diff.toFixed(2):"0.00",excess:diff.lt(0)?diff.abs().toFixed(2):"0.00",segments,sourceArticle:"CST 168; Ley 2466 arts. 10 y 14",reviewStatus:"Candidato 2026. No incluye descanso remunerado independiente ni determina compensatorios, límites o jornada pactada."}};
