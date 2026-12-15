@@ -28,7 +28,7 @@ jobs:
         if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
         run: |
           npm install --prefix "$RUNNER_TEMP/v3-browser-qa" --no-audit --no-fund playwright-core@1.65.2
-          "$RUNNER_TEMP/v3-browser-qa/node_modules/.bin/playwright-core" install chromium --with-deps
+          "$RUNNER_TEMP/v3-browser-qa/node_modules/.bin/playwright-core" install chromium --only-shell
       - name: V3 browser smoke and privacy checks
         if: github.event_name == 'pull_request' && github.head_ref == 'v3/labor-rule-audit'
         timeout-minutes: 10

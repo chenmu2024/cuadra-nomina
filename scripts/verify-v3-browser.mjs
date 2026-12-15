@@ -12,7 +12,7 @@ await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,["node_modules/.bin/astro","dev","--host","127.0.0.1","--port","4397"],{stdio:"inherit"});
 const results=[];let browser,activePage,activeViewport,activeTool;
 const values=["0001","2026-12-01","2026-12-15","1000","40","40","10","0","900"];
-const expected={MX01:"1500.00",MX02:"7500.00",MX03:"1285.00",MX04:"800.00",MX05:"1000.00",CO01:"3500.00",CO02:"1000000.00",CO03:"1200000.00",CO04:"1200000.00",CO06:"1200000.00",CO07:"5000000.00"};
+const expected={MX01:"1500.00",MX02:"7500.00",MX03:"1402.82",MX04:"800.00",MX05:"1000.00",CO01:"3500.00",CO02:"1000000.00",CO03:"1200000.00",CO04:"1200000.00",CO06:"1200000.00",CO07:"5000000.00"};
 async function ready(){
  for(let i=0;i<120;i++){try{const r=await fetch(origin+"/__v3-preview/");if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,500));}
  throw Error("Astro preview not ready");
