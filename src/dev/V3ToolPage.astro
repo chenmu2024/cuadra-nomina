@@ -1,30 +1,35 @@
 ---
-import "../styles/global.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ToolDirectory from "../components/V5ToolDirectory.astro";
 import "./v3-preview.css";
 import V3Preview from "./V3Preview.jsx";
 import manifest from "../config/v3-tool-rules.json";
 import drafts from "../../docs/research/v3-seo-page-drafts.json";
 import content from "./v4-page-content.json";
 import questions from "./v4-page-faq.json";
+import {toolDirectory} from "../lib/v5-tool-directory.mjs";
+import {makeBreadcrumbSchema} from "../lib/seo";
 export function getStaticPaths(){
  return manifest.tools.map(tool=>({params:{country:tool.country,slug:tool.slug},props:{tool}}));
 }
 const {tool}=Astro.props;
 const draft=drafts.pages.find(p=>p.id===tool.id);
+if(!draft)throw Error("Falta ficha editorial");
 const [heading,explanation,example,limitation,source]=content[tool.id as keyof typeof content];
 const faq=questions[tool.id as keyof typeof questions];
-const related=manifest.tools.filter(t=>t.country===tool.country&&t.id!==tool.id);
+const related=toolDirectory({preview:true,country:tool.country}).filter(t=>t.id!==tool.id);
 const country=tool.country==="mx"?"México":"Colombia";
-const route=(t:{country:string;slug:string})=>`/__v3-preview/${t.country}/${t.slug}/`;
+const locale=tool.country==="mx"?"es-MX":"es-CO";
+const path="/__v3-preview"+draft.url;
+const schema=makeBreadcrumbSchema([{name:"Inicio",path:"/"},{name:"Calculadoras",path:"/calculadoras/"},{name:country,path:"/"+tool.country+"/"},{name:draft.h1,path}]);
 ---
-<!doctype html><html lang={tool.country==="mx"?"es-MX":"es-CO"}>
-<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex, nofollow"/><title>{draft?.title}</title><meta name="description" content={draft?.description}/></head>
-<body><header class="site-header"><div class="container nav"><a class="brand" href="/__v3-preview/">CuadraNómina · Desarrollo</a></div></header>
-<main id="contenido" class="container v3-preview">
-<nav aria-label="Ruta de navegación"><a href="/__v3-preview/">Banco de pruebas</a> / {country}</nav>
-<div class="v4-hero"><span class="v4-kicker">{country} · Borrador interno</span><h1>{draft?.h1}</h1><p>{draft?.description}</p></div>
+<BaseLayout title={draft.title} description={draft.description} canonicalPath={path} htmlLang={locale} ogLocale={locale.replace("-","_")} noindex={true} disableAnalytics={true} schemaType="webapp" {schema} modifiedTime="2026-12-15">
+<div class="container v3-preview">
+<nav class="breadcrumbs" aria-label="Migas de pan"><a href="/__v3-preview/">Banco de pruebas</a><span>/</span><a href="/__v3-preview/catalogo/">Catálogo de desarrollo</a><span>/</span><span>{country}</span></nav>
+<div class="v4-hero"><span class="v4-kicker">{country} · Borrador interno</span><h1>{draft.h1}</h1><p>{draft.description}</p><p class="updated">Contenido candidato · 15 de diciembre de 2026 · No publicado</p></div>
 <V3Preview fixedId={tool.id} client:load/>
-<section class="v3-panel v4-editorial"><h2>{heading}</h2><p>{explanation}</p><h3>Ejemplo de cálculo</h3><p>{example}</p><h3>Alcance y limitaciones</h3><p>{limitation}</p>{source&&<p>Fuente de revisión: <a href={source} rel="noopener noreferrer">documento oficial</a>. Candidato sin aprobación de publicación.</p>}</section>
+<section class="v3-panel v4-editorial"><h2>{heading}</h2><p>{explanation}</p><h3>Ejemplo de cálculo</h3><p>{example}</p><h3>Alcance y limitaciones</h3><p>{limitation}</p>{source&&<p>Fuente de revisión: <a href={source} rel="external noreferrer">documento oficial</a>. Candidato sin aprobación de publicación.</p>}</section>
 <section class="v3-panel v4-editorial v4-faq"><h2>Preguntas frecuentes</h2>{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</section>
-<section class="v3-panel v4-editorial"><h2>Herramientas relacionadas de {country}</h2><ul>{related.map(t=><li><a href={route(t)}>{drafts.pages.find(p=>p.id===t.id)?.h1}</a></li>)}</ul><p><a href="/validar-nomina-excel/">Comparar dos archivos de nómina</a> · {tool.country==="mx"?<a href="/mx/factor-de-integracion-imss/">Factor de integración IMSS</a>:<a href="/co/calculadora-vacaciones/">Días de vacaciones en Colombia</a>}</p></section>
-</main></body></html>
+<section class="v4-editorial"><ToolDirectory items={related} heading={"Herramientas relacionadas de "+country}/><p><a href="/validar-nomina-excel/">Comparar dos archivos de nómina</a> · {tool.country==="mx"?<a href="/mx/factor-de-integracion-imss/">Factor de integración IMSS</a>:<a href="/co/calculadora-vacaciones/">Días de vacaciones en Colombia</a>}</p></section>
+</div>
+</BaseLayout>

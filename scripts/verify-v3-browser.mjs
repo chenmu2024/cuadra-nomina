@@ -80,6 +80,16 @@ try{
   await page.getByRole("button",{name:"Limpiar / cancelar"}).click();
   assert(await page.getByRole("button",{name:"Importar y revisar"}).isDisabled());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.goto(origin+"/__v3-preview/catalogo/");
+  assert.equal(await page.locator("main h1").count(),1);
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
+  const hubLinks=await page.locator('main .v5-directory article h3 a').evaluateAll(links=>links.map(a=>a.getAttribute("href")));
+  assert.deepEqual(hubLinks.sort(),manifest.tools.map(t=>"/__v3-preview/"+t.country+"/"+t.slug+"/").sort());
+  if(name==="mobile"){
+   const toggle=page.locator(".nav-toggle");await toggle.click();assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+   await page.keyboard.press("Escape");assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+  }
+  await page.screenshot({path:out+"/"+name+"-catalog.png",fullPage:true});
   for(const tool of manifest.tools){
    activeTool="page-"+tool.id;console.log("Testing individual page",name,tool.id);
    const url=origin+"/__v3-preview/"+tool.country+"/"+tool.slug+"/";
@@ -89,6 +99,10 @@ try{
    assert.equal(await page.locator("main h1").count(),1,"Main must have one H1");
    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
    assert.equal(await page.locator("#v3-tool-select").count(),0);
+   assert.equal(await page.locator("#primary-navigation").count(),1);
+   assert.equal(await page.locator("body").getAttribute("data-disable-analytics"),"true");
+   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://cuadranomina.com/__v3-preview/"+tool.country+"/"+tool.slug+"/");
+   assert((await page.locator('script[type="application/ld+json"]').first().innerText()).includes('"@type":"WebApplication"'));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" individual page overflow");
    assert((await page.locator(".v4-editorial a").count())>=2);
    assert((await page.locator(".v4-faq details").count())>=2);
@@ -103,7 +117,7 @@ try{
     const names={MX01:"Prima vacacional exenta y gravada",MX02:"Aguinaldo exento e ISR estimado",MX05:"Indemnización y prima de antigüedad confirmadas"};
     const amounts={MX01:"1759.65",MX02:"3519.30",MX05:"114585.28"};
     const extra=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:names[tool.id],exact:true})});await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes(amounts[tool.id]));
-    if(tool.id==="MX02"){await extra.getByLabel("Método de prueba",{exact:true}).selectOption("optional-174");await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes("713.32"));assert((await extra.innerText()).includes("RLISR 174"));}
+    if(tool.id==="MX02"){await extra.locator('select[data-field="method"]').selectOption("optional-174");await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes("713.32"));assert((await extra.innerText()).includes("RLISR 174"));}
    }
    if(tool.id==="CO01"){
     const table=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Tabla de horas extras y recargos 2026"})});await table.getByRole("checkbox").check();await table.getByRole("button",{name:"Calcular",exact:true}).click();await table.locator("dl").first().waitFor();assert((await table.innerText()).includes("26500.00"));

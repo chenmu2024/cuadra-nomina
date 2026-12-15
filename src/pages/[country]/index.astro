@@ -2,6 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { COUNTRIES, type CountryGuide } from "../../data/countries";
 import { formatSpanishDate, getContentMetadata } from "../../lib/content-metadata";
+import ToolDirectory from "../../components/V5ToolDirectory.astro";
+import {toolDirectory} from "../../lib/v5-tool-directory.mjs";
 import { makeBreadcrumbSchema } from "../../lib/seo";
 
 export function getStaticPaths() {
@@ -19,6 +21,7 @@ const schema = makeBreadcrumbSchema([
   { name: "Inicio", path: "/" },
   { name: country.name, path },
 ]);
+const extraTools=toolDirectory({country:country.code});
 const mexicoLinks = [
   { href: "/mx/factor-de-integracion-imss/", title: "Calculadora de Factor de Integración IMSS", text: "Calcula un caso y revisa un lote con reglas mexicanas claramente delimitadas." },
   { href: "/mx/dias-de-vacaciones-mexico/", title: "Días de vacaciones en México", text: "Consulta la tabla por antigüedad y su alcance." },
@@ -77,6 +80,7 @@ const mexicoLinks = [
         <p>Estas herramientas se basan en conceptos de México —incluido IMSS y SBC— y no deben aplicarse a España, Colombia, Argentina, Perú, Chile ni a otro país.</p>
       </>}
 
+      <ToolDirectory items={extraTools} heading={"Más calculadoras de "+country.name}/>
       <h2>Fuentes oficiales para continuar</h2>
       <p>Las normas y sistemas cambian. Antes de declarar, transmitir o corregir información, verifica el periodo en los canales oficiales y consulta a un profesional del país.</p>
       <ul class="source-list">

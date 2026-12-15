@@ -295,6 +295,12 @@ for (const tool of v3ReleaseManifest.tools) {
   }
   const inSitemap = locs.some(loc => new URL(loc).pathname === route);
   if (!tool.enabled && (present.length || inSitemap)) throw new Error(`Ruta V3 sin aprobación en build: ${route}`);
+  if (!tool.enabled) {
+    for (const relative of ["calculadoras/index.html",tool.country+"/index.html"]) {
+      const html=await readFile(path.join(root,"dist",relative),"utf8");
+      if(html.includes('href="'+route+'"')||html.includes('href="/__v3-preview'))throw new Error("Navegación a ruta V3 no publicada: "+route);
+    }
+  }
   if (tool.enabled) {
     if (present.length !== 1 || !inSitemap || !editorialMetadata[route]) throw new Error(`Ruta V3 habilitada sin página, sitemap o metadata: ${route}`);
     const html = await readFile(present[0],"utf8");

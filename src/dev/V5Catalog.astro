@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ToolDirectory from "../components/V5ToolDirectory.astro";
+import {toolDirectory} from "../lib/v5-tool-directory.mjs";
+import {makeBreadcrumbSchema,makeItemListSchema} from "../lib/seo";
+const path="/__v3-preview/catalogo/";
+const items=toolDirectory({preview:true});
+const schema=[makeBreadcrumbSchema([{name:"Inicio",path:"/"},{name:"Catálogo de desarrollo",path}]),makeItemListSchema(items,"Herramientas de desarrollo")];
+---
+<BaseLayout title="Catálogo de herramientas en desarrollo | CuadraNómina" description="Vista interna de las doce herramientas de México y Colombia." canonicalPath={path} noindex={true} disableAnalytics={true} {schema}>
+<header class="page-head"><div class="container"><p class="eyebrow">Vista interna</p><h1>Catálogo de herramientas laborales</h1><p class="lede">Doce herramientas candidatas, separadas por país. No se publican hasta completar revisión y pruebas.</p><p><a href="/__v3-preview/">Banco de pruebas</a> · <a href="/calculadoras/">Calculadoras publicadas</a></p></div></header>
+<div class="container"><ToolDirectory items={items.filter(t=>t.country==="mx")} heading="México"/><ToolDirectory items={items.filter(t=>t.country==="co")} heading="Colombia"/></div>
+</BaseLayout>
