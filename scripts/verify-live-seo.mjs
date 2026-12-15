@@ -2,6 +2,8 @@
 // These are ordinary HTTP probes, not verification of actual crawler IP access.
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { inspectSeoContent, duplicateMetadata } from "./seo-content-audit.mjs";
+const contentAudit = [];
 const origin = "https://cuadranomina.com";
 const observations = [];
 const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*["']([^"']*)["']/g)].map(([,key,value]) => [key.toLowerCase(), value]));
@@ -40,6 +42,7 @@ for (const url of pageUrls) {
   if (!url.startsWith(origin + "/")) { failures.push(`Foreign page: ${url}`); continue; }
   const response = await get(url);
   const html = await response.text();
+  contentAudit.push(inspectSeoContent(html, url));
   const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => attributes(tag));
   const meta = [...html.matchAll(/<meta\b[^>]*>/gi)].map(([tag]) => attributes(tag));
   const canonical = links.filter(tag => (tag.rel || "").toLowerCase().split(/\s+/).includes("canonical")).map(tag => tag.href || "");
@@ -60,6 +63,10 @@ const www = await get("https://www.cuadranomina.com/");
 assert([301, 308].includes(www.status) && www.headers.get("location") === origin + "/", "www canonical redirect failed");
 const notFound = await get(origin + "/seo-validation-nonexistent-20261201/");
 assert(notFound.status === 404, "Missing-page HTTP status is not 404.");
+const contentErrors = [...contentAudit.flatMap(row=>row.errors.map(error=>row.route+": "+error)), ...duplicateMetadata(contentAudit)];
+mkdirSync("qa-seo",{recursive:true});
+writeFileSync("qa-seo/seo-content-audit.json",JSON.stringify({status:contentErrors.length?"REVIEW":"PASS",errors:contentErrors,pages:contentAudit},null,2)+"\n");
+console.log("SEO_CONTENT_AUDIT",JSON.stringify({pages:contentAudit.length,errors:contentErrors,warnings:contentAudit.flatMap(row=>row.warnings.map(w=>row.route+": "+w))}));
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;
