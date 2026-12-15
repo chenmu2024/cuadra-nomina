@@ -3,14 +3,14 @@
     "Prima vacacional y salario de vacaciones",
     "El salario de vacaciones y la prima son conceptos separados. Para un aniversario de 2026, la referencia parte de 12 días en el primer año y una prima mínima del 25%.",
     "500 MXN × 12 días × 25% = 1,500 MXN de prima bruta.",
-    "No calcula vacaciones pendientes de varios períodos ni salario variable. Módulo fiscal separado: exención y diferencia mensual restringida, no retención definitiva.",
+    "No calcula vacaciones pendientes de varios períodos ni salario variable. Módulo fiscal separado: exención y dos métodos restringidos de estimación ISR, no retención definitiva.",
     "https://profedet.gob.mx/micrositio/index.php/prima-vacacional"
   ],
   "MX02": [
     "Cómo calcular el aguinaldo proporcional",
     "En el ejemplo de salario fijo de 2026 se usa el mínimo anual de 15 días y la proporción de días computables del año civil. Confirme qué ausencias no computan.",
     "500 MXN × 15 × 365/365 = 7,500 MXN brutos.",
-    "No calcula salario variable ni otros años. Módulo fiscal separado con exención anual y diferencia mensual restringida sin subsidio ni ajustes.",
+    "No calcula salario variable, otros años ni pensiones. Módulo fiscal separado: exención y métodos restringidos de diferencia mensual y opción 174, sin subsidio ni ajustes.",
     "https://www.gob.mx/profedet/documentos/preguntas-frecuentes-aguinaldo-2026"
   ],
   "MX03": [

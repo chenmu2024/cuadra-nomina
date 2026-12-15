@@ -20,12 +20,25 @@ export function mxBenefitTax2026Draft(i){
   const remaining=nonnegative(annualLimit.minus(prior)),exempt=lower(gross,remaining),taxable=gross.minus(exempt);
   const result={currency:"MXN",grossBenefit:gross.toFixed(2),dailyUma:uma.toFixed(2),annualExemptionLimit:annualLimit.toFixed(2),priorExempt:prior.toFixed(2),remainingExemption:remaining.toFixed(2),exemptBenefit:exempt.toFixed(2),taxableBenefit:taxable.toFixed(2),sourceArticle:"LISR 93 XIV; orientación SAT",reviewStatus:"Candidato de exención 2026; confirme régimen y acumulación anual."};
   if(i.method==="exemption-only")return {status:"calculated",result};
-  if(i.method!=="monthly-difference"||i.taxScope!=="confirmed-no-subsidy-adjustment")return review();
+  if(!["monthly-difference","optional-174"].includes(i.method)||i.taxScope!=="confirmed-no-subsidy-adjustment")return review();
   // Candidate Art.96 monthly difference before other adjustments. The
   // ordinary taxable income and nonapplicability of subsidy are supplied.
   const ordinary=money(i.ordinaryTaxable);
   if(!ordinary.gt("11492.66"))return review();
   const tax=x=>{const r=mxIsr2026Draft({date:i.date,period:"monthly",taxableBase:x.toFixed(2)});if(r.status!=="calculated")throw Error("Tarifa no disponible.");return readAmount(r.result.taxBeforeSubsidy);};
+  if(i.method==="optional-174"){
+   // RLISR 174: monthly equivalent of confirmed taxable remuneration.
+   // Candidate rounding convention: monthly equivalent and each tariff
+   // output rounded to cents; retain effective rate precision until output.
+   const equivalent=readAmount(taxable.div(365).mul("30.4").toFixed(2));
+   const before=tax(ordinary);
+   if(taxable.isZero())return {status:"calculated",result:{...result,ordinaryTaxable:ordinary.toFixed(2),monthlyEquivalent:"0.00",ordinaryIsr:before.toFixed(2),combinedIsr:before.toFixed(2),effectiveRate:"0.00000000",estimatedBenefitIsr:"0.00",benefitAfterEstimatedIsr:gross.toFixed(2),sourceArticle:"LISR 93 XIV, 96; RLISR 174",reviewStatus:"Candidato opcional 174, sin subsidio ni ajustes; convención de redondeo pendiente de contraste."}};
+   if(equivalent.isZero())return review();
+   const combined=tax(ordinary.plus(equivalent)),difference=combined.minus(before);
+   const rate=difference.div(equivalent),withheld=taxable.mul(rate);
+   if(rate.lt(0)||rate.gt(1)||withheld.gt(taxable))return review();
+   return {status:"calculated",result:{...result,ordinaryTaxable:ordinary.toFixed(2),monthlyEquivalent:equivalent.toFixed(2),ordinaryIsr:before.toFixed(2),combinedIsr:combined.toFixed(2),effectiveRate:rate.mul(100).toFixed(8),estimatedBenefitIsr:withheld.toFixed(2),benefitAfterEstimatedIsr:gross.minus(withheld).toFixed(2),sourceArticle:"LISR 93 XIV, 96; RLISR 174; Anexo 8 RMF 2026",reviewStatus:"Candidato opcional 174, sin subsidio ni ajustes; convención de redondeo pendiente de contraste."}};
+  }
   const before=tax(ordinary),combined=tax(ordinary.plus(taxable)),delta=combined.minus(before);
   if(delta.lt(0)||delta.gt(taxable))return review();
   return {status:"calculated",result:{...result,ordinaryTaxable:ordinary.toFixed(2),ordinaryIsr:before.toFixed(2),combinedIsr:combined.toFixed(2),estimatedBenefitIsr:delta.toFixed(2),benefitAfterEstimatedIsr:gross.minus(delta).toFixed(2),sourceArticle:"LISR 93 XIV y 96; Anexo 8 RMF 2026",reviewStatus:"Candidato por diferencia mensual, sin subsidio ni ajustes. No es retención definitiva; no aplica método opcional del Reglamento 174."}};

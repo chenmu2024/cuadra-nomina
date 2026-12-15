@@ -28,7 +28,11 @@
     ],
     [
       "¿Cómo estimar el ISR de aguinaldo?",
-      "En el supuesto restringido sin subsidio ni ajustes, la herramienta estima la diferencia entre ISR mensual ordinario y el ISR sobre la base ordinaria más la parte gravada. No implementa el método opcional del artículo 174 ni retención definitiva."
+      "Con base ordinaria confirmada sin subsidio ni ajustes, el módulo ofrece diferencia mensual y opción del artículo 174 del Reglamento. La opción convierte la prestación gravada en equivalente mensual, calcula la tasa diferencial y la aplica a la prestación gravada. Ambas son estimaciones limitadas; el redondeo y retención definitiva requieren revisión."
+    ],
+    [
+      "¿El aguinaldo de pensionados del IMSS se calcula igual?",
+      "No. El IMSS distingue el régimen de pensión y la prestación laboral. Este formulario calcula aguinaldo laboral, no pensiones ni prestaciones específicas del contrato colectivo del IMSS. Consulte al IMSS para su régimen."
     ]
   ],
   "MX03": [

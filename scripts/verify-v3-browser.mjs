@@ -103,6 +103,7 @@ try{
     const names={MX01:"Prima vacacional exenta y gravada",MX02:"Aguinaldo exento e ISR estimado",MX05:"Indemnización y prima de antigüedad confirmadas"};
     const amounts={MX01:"1759.65",MX02:"3519.30",MX05:"114585.28"};
     const extra=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:names[tool.id],exact:true})});await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes(amounts[tool.id]));
+    if(tool.id==="MX02"){await extra.getByLabel("Método de prueba",{exact:true}).selectOption("optional-174");await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes("713.32"));assert((await extra.innerText()).includes("RLISR 174"));}
    }
    if(tool.id==="CO01"){
     const table=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Tabla de horas extras y recargos 2026"})});await table.getByRole("checkbox").check();await table.getByRole("button",{name:"Calcular",exact:true}).click();await table.locator("dl").first().waitFor();assert((await table.innerText()).includes("26500.00"));

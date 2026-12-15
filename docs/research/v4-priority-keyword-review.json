@@ -2,7 +2,7 @@
   "sourceRows": 176,
   "summary": {
     "partial_candidate": 171,
-    "missing_function": 1,
+    "out_of_scope": 1,
     "intent_review": 4
   },
   "rows": [
@@ -1408,7 +1408,7 @@
       "cpc": "0.0",
       "intent": "tax-exemption",
       "status": "partial_candidate",
-      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
+      "remaining": "exención anual, diferencia mensual y opción 174 restringidas; falta contraste de retención, ajustes y revisión"
     },
     {
       "index": 184,
@@ -1655,7 +1655,7 @@
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
       "status": "partial_candidate",
-      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
+      "remaining": "exención anual, diferencia mensual y opción 174 restringidas; falta contraste de retención, ajustes y revisión"
     },
     {
       "index": 205,
@@ -1876,7 +1876,7 @@
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
       "status": "partial_candidate",
-      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
+      "remaining": "exención anual, diferencia mensual y opción 174 restringidas; falta contraste de retención, ajustes y revisión"
     },
     {
       "index": 222,
@@ -1939,9 +1939,10 @@
       "volume": 140,
       "kd": 22,
       "cpc": "0.0",
-      "intent": "bonus-tax-or-special-regime",
-      "status": "missing_function",
-      "remaining": "fiscalidad/régimen IMSS no implementado; verificar intención IMSS"
+      "intent": "ambiguous-imss-pension-or-institutional-benefit",
+      "status": "out_of_scope",
+      "remaining": "No orientar la calculadora laboral a pensiones o contrato colectivo IMSS. Consulta pública 15-12-2026: FAQ oficial IMSS distingue pensiones 1973/1997; no se confirma SERP localizada completa. No desarrollar otro régimen.",
+      "evidence": "https://www.imss.gob.mx/pensiones/preguntas-frecuentes/derecho-aguinaldo/"
     },
     {
       "index": 227,
@@ -1954,7 +1955,7 @@
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
       "status": "partial_candidate",
-      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
+      "remaining": "exención anual, diferencia mensual y opción 174 restringidas; falta contraste de retención, ajustes y revisión"
     },
     {
       "index": 228,
@@ -1993,7 +1994,7 @@
       "cpc": "0.0",
       "intent": "bonus-tax-or-special-regime",
       "status": "partial_candidate",
-      "remaining": "exención anual y diferencia mensual restringida; falta retención integral, método opcional y revisión"
+      "remaining": "exención anual, diferencia mensual y opción 174 restringidas; falta contraste de retención, ajustes y revisión"
     },
     {
       "index": 282,
