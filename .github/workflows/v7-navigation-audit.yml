@@ -1,0 +1,104 @@
+name: V7 navigation and whole-site production audit
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v7-navigation-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install isolated browser QA
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nav-qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/nav-qa/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Inspect all public routes and navigation interactions
+        env:
+          QA_ROOT: ${{ runner.temp }}/nav-qa
+        run: |
+          mkdir -p qa-navigation
+          cat > "$QA_ROOT/audit.cjs" <<'JS'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs');
+          const origin='https://cuadranomina.com', out='qa-navigation';
+          const read=async url=>{try{const r=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'follow'});return {status:r.status,url:r.url,text:await r.text()}}catch(e){return {status:0,url,error:String(e),text:''}}};
+          const xmlLocs=s=>Array.from(s.matchAll(/<loc>([^<]+)<\/loc>/g),x=>x[1]);
+          const countries=['mx','co','es','ar','pe','cl'];
+          const added=['/mx/calculadora-prima-vacacional/','/mx/calculadora-aguinaldo/','/mx/calculadora-nomina/','/mx/calculadora-horas-extras/','/mx/calculadora-finiquito/','/co/calculadora-horas-extras/','/co/calculadora-liquidacion-laboral/','/co/calculadora-cesantias/','/co/calculadora-prima-de-servicios/','/co/plantilla-nomina-excel/','/co/liquidacion-de-vacaciones/','/co/calculadora-indemnizacion/'];
+          (async()=>{
+          const index=await read(origin+'/sitemap-index.xml');const urls=[];
+          for(const u of xmlLocs(index.text)){if(u.startsWith(origin+'/'))urls.push(...xmlLocs((await read(u)).text));}
+          const targets=[...new Set([...urls,origin+'/cuenta/',origin+'/privacidad/',origin+'/terminos/'])];
+          console.log('SITE_TARGETS',targets.length,'SITEMAP',urls.length);
+          const browser=await chromium.launch({headless:true});
+          const report={pages:[],nav:[],links:[],anchors:[],entry:[],issues:[]};
+          try{
+          for(const [name,width,height] of [['mobile320',320,640],['mobile390',390,844],['desktop',1440,900]]){
+            const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+            const page=await context.newPage();let errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            for(const url of targets){
+              errors=[];
+              try{
+                const res=await page.goto(url,{waitUntil:'domcontentloaded',timeout:20000});await page.locator('.site-header').waitFor({timeout:5000});await page.waitForTimeout(120);
+                const data=await page.evaluate(()=>{
+                  const nav=document.querySelector('#primary-navigation'),header=document.querySelector('.site-header');
+                  const rect=header.getBoundingClientRect();
+                  return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,headerHeight:Math.round(rect.height),h1:document.querySelectorAll('h1').length,mainNavLinks:nav?.querySelectorAll('a[href]').length,current:nav?.querySelectorAll('[aria-current]').length,title:document.title,visibleNav:getComputedStyle(nav).display!=='none',firstInput:(()=>{let e=document.querySelector('main input:not([type=hidden]),main select,main textarea');return e?Math.round(e.getBoundingClientRect().bottom):null})(),mainLinks:Array.from(document.querySelectorAll('main a[href]'),a=>a.href),allLinks:Array.from(document.querySelectorAll('a[href]'),a=>a.href),ids:Array.from(document.querySelectorAll('[id]'),x=>x.id)};
+                });
+                const row={viewport:name,path:new URL(url).pathname,status:res?.status(),...data,errors:[...errors]};report.pages.push(row);
+                if(row.status!==200||row.scrollWidth>width+1||row.h1!==1||row.errors.length)console.log('PAGE_ISSUE',JSON.stringify({path:row.path,viewport:name,status:row.status,overflow:row.scrollWidth-width,h1:row.h1,errors:row.errors}));
+                if(['/','/calculadoras/','/mx/','/co/','/mx/calculadora-nomina/','/co/plantilla-nomina-excel/','/cuenta/'].includes(row.path))await page.screenshot({path:out+'/'+name+'-'+(row.path.replaceAll('/','-')||'home')+'.png',fullPage:false});
+              }catch(e){console.log('PAGE_ERROR',name,url,String(e));report.issues.push({name,url,error:String(e)});}
+            }
+            await context.close();
+          }
+          const desktop=report.pages.filter(x=>x.viewport==='desktop');
+          const paths=new Map(desktop.map(r=>[r.path,r]));
+          const direct=(r)=>new Set((r?.mainLinks??[]).map(u=>{try{return new URL(u).pathname}catch{return ''}}));
+          for(const path of ['/','/calculadoras/','/mx/','/co/']){const links=direct(paths.get(path)),hits=added.filter(x=>links.has(x));const row={path,newToolLinks:hits.length,missing:added.filter(x=>!links.has(x))};report.entry.push(row);console.log('DIRECT_ENTRIES',JSON.stringify(row));}
+          const seen=new Set();
+          for(const row of desktop)for(const href of row.allLinks){
+            let u;try{u=new URL(href)}catch{continue}if(u.origin!==origin)continue;
+            if(u.hash){const target=paths.get(u.pathname);let id;try{id=decodeURIComponent(u.hash.slice(1))}catch{id=u.hash.slice(1)}if(target&&!target.ids.includes(id)){const a={source:row.path,target:u.pathname+u.hash};if(!report.anchors.some(x=>x.source===a.source&&x.target===a.target))report.anchors.push(a);}}
+            u.hash='';u.search='';seen.add(u.href);
+          }
+          const extras=[...seen].filter(u=>!paths.has(new URL(u).pathname));
+          for(let i=0;i<extras.length;i+=5){await Promise.all(extras.slice(i,i+5).map(async u=>{const r=await read(u);report.links.push({url:u,status:r.status,final:r.url});}));}
+          console.log('INTERNAL_LINKS',JSON.stringify({unique:seen.size,extraChecked:extras.length,failed:report.links.filter(x=>x.status!==200),brokenAnchors:report.anchors}));
+          for(const [w,h] of [[320,480],[390,844],[568,320],[850,600],[851,600],[1024,768]]){
+            const context=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});
+            const page=await context.newPage();await page.goto(origin+'/mx/calculadora-nomina/',{waitUntil:'load'});
+            const toggle=page.locator('.nav-toggle'),nav=page.locator('#primary-navigation'),mobile=await toggle.isVisible();
+            const row={width:w,height:h,mobile,navItems:await nav.locator('a').allTextContents(),currentCount:await nav.locator('[aria-current]').count()};
+            if(mobile){
+              await toggle.click();await nav.waitFor({state:'visible'});
+              row.open=await toggle.getAttribute('aria-expanded');row.menu=await nav.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,top:r.top,viewportHeight:innerHeight,viewportWidth:innerWidth,overflowY:getComputedStyle(el).overflowY,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}});
+              await page.screenshot({path:out+'/menu-'+w+'x'+h+'.png',fullPage:false});
+              await nav.locator('a').first().focus();await page.keyboard.press('Escape');row.escapeClosed=!(await nav.isVisible());row.focusReturned=await toggle.evaluate(e=>document.activeElement===e);
+              await toggle.click();await page.locator('main').click({position:{x:10,y:100},force:true});row.outsideClosed=!(await nav.isVisible());
+              if(await nav.isVisible())await toggle.click();
+              await toggle.click();await page.setViewportSize({width:1100,height:800});await page.setViewportSize({width:w,height:h});row.reopenedAfterResize=await nav.isVisible();
+              if(!(await nav.isVisible()))await toggle.click();await nav.getByRole('link',{name:'Países',exact:true}).click();await page.waitForURL(origin+'/#paises');await page.waitForTimeout(200);row.countryJump=await page.evaluate(()=>({target:Math.round(document.querySelector('#paises').getBoundingClientRect().top),header:Math.round(document.querySelector('.site-header').getBoundingClientRect().bottom),menuOpen:document.querySelector('.nav-toggle').getAttribute('aria-expanded')}));
+            }else row.headerOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
+            report.nav.push(row);console.log('NAV',JSON.stringify(row));await context.close();
+          }
+          const nojs=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});const p=await nojs.newPage();await p.goto(origin+'/');const nojsrow={toggleVisible:await p.locator('.nav-toggle').isVisible(),menuVisible:await p.locator('#primary-navigation').isVisible()};console.log('NO_JS_MENU',JSON.stringify(nojsrow));report.nojs=nojsrow;await nojs.close();
+          console.log('AUDIT_SUMMARY',JSON.stringify({pageChecks:report.pages.length,issues:report.issues.length,overflow:report.pages.filter(x=>x.scrollWidth>x.viewport+1).map(x=>[x.viewport,x.path,x.scrollWidth-x.viewport]),runtimeErrors:report.pages.filter(x=>x.errors.length).map(x=>[x.viewport,x.path,x.errors]),invalidStatus:report.pages.filter(x=>x.status!==200).map(x=>[x.viewport,x.path,x.status])}));
+          }finally{fs.writeFileSync(out+'/report.json',JSON.stringify(report,null,2));await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node "$QA_ROOT/audit.cjs"
+      - name: Preserve navigation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v7-navigation-audit
+          path: qa-navigation/
+          retention-days: 7
+          if-no-files-found: warn
