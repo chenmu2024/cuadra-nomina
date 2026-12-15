@@ -90,6 +90,24 @@ try{
   results.push({w,h,mobile,anchor:position});console.log("NAV_PASS",w,h);
   await ctx.close();
  }
+ // Simulate a slow module/network: inline navigation must already work before
+ // any externally loaded JS completes; no full-height fallback header may flash.
+ const slow=await browser.newContext({viewport:{width:390,height:844}});
+ const sp=await slow.newPage();
+ let releaseScripts;const hold=new Promise(resolve=>{releaseScripts=resolve;});
+ await slow.route("**/_astro/*.js",async route=>{await hold;await route.continue();});
+ try {
+  await sp.goto(origin,{waitUntil:"commit"});
+  await sp.locator(".site-header[data-enhanced=true]").waitFor();
+  const initial=await sp.locator(".site-header").boundingBox();
+  assert(initial&&initial.height<=85,"mobile header expanded before modules loaded");
+  assert(!(await sp.locator("#primary-navigation").isVisible()));
+  await sp.locator(".nav-toggle").click();
+  assert(await sp.locator("#primary-navigation").isVisible());
+  await sp.keyboard.press("Escape");
+  assert(!(await sp.locator("#primary-navigation").isVisible()));
+  console.log("NAV_EARLY_PASS",initial.height);
+ } finally {releaseScripts();await slow.close();}
  const nojs=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
  const p=await nojs.newPage();await p.goto(origin);
  assert(await p.locator("#primary-navigation").isVisible());

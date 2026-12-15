@@ -107,6 +107,7 @@ if (schemaType === "webapp") {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.dataset.navJs = "true";</script>
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#173b2e" />
     <meta name="color-scheme" content="light" />
@@ -173,6 +174,51 @@ if (schemaType === "webapp") {
         </nav>
       </div>
     </header>
+    <script is:inline>
+      (() => {
+        const toggle = document.querySelector(".nav-toggle");
+        const navigation = document.querySelector("#primary-navigation");
+        const header = document.querySelector(".site-header");
+        const toggleLabel = toggle?.querySelector(".sr-only");
+        const groups = Array.from(navigation?.querySelectorAll(".nav-group") ?? []);
+        const mobile = window.matchMedia("(max-width: 850px)");
+  
+        function setNavigation(open, restoreFocus = false) {
+          if (!toggle || !navigation) return;
+          toggle.setAttribute("aria-expanded", String(open));
+          navigation.dataset.open = String(open);
+          if (toggleLabel) toggleLabel.textContent = open ? "Cerrar menú" : "Abrir menú";
+          if (!open) groups.forEach(group => { group.open = false; });
+          if (restoreFocus && mobile.matches) toggle.focus();
+        }
+  
+        if (toggle && navigation && header) {
+          setNavigation(false);
+          header.dataset.enhanced = "true";
+          toggle.addEventListener("click", () => setNavigation(toggle.getAttribute("aria-expanded") !== "true"));
+  
+          navigation.addEventListener("click", event => {
+            if (event.target instanceof Element && event.target.closest("a[href]")) setNavigation(false);
+          });
+          document.addEventListener("keydown", event => {
+            if (event.key !== "Escape") return;
+            const group = groups.find(item => item.open);
+            if (group) {
+              group.open = false;
+              group.querySelector("summary")?.focus();
+              event.preventDefault();
+            } else if (mobile.matches && toggle.getAttribute("aria-expanded") === "true") {
+              setNavigation(false, true);
+              event.preventDefault();
+            }
+          });
+          document.addEventListener("click", event => {
+            if (event.target instanceof Node && !header.contains(event.target)) setNavigation(false);
+          });
+          mobile.addEventListener("change", () => setNavigation(false));
+        }
+        })();
+    </script>
     <main id="contenido"><slot /></main>
     <footer class="site-footer">
       <div class="container">
@@ -212,48 +258,6 @@ if (schemaType === "webapp") {
     <script>
       import { initAnalytics } from "../lib/analytics";
       if (document.body.dataset.disableAnalytics !== "true") initAnalytics();
-
-      const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
-      const navigation = document.querySelector<HTMLElement>("#primary-navigation");
-      const header = document.querySelector<HTMLElement>(".site-header");
-      const toggleLabel = toggle?.querySelector<HTMLElement>(".sr-only");
-      const groups = Array.from(navigation?.querySelectorAll<HTMLDetailsElement>(".nav-group") ?? []);
-      const mobile = window.matchMedia("(max-width: 850px)");
-
-      function setNavigation(open: boolean, restoreFocus = false) {
-        if (!toggle || !navigation) return;
-        toggle.setAttribute("aria-expanded", String(open));
-        navigation.dataset.open = String(open);
-        if (toggleLabel) toggleLabel.textContent = open ? "Cerrar menú" : "Abrir menú";
-        if (!open) groups.forEach(group => { group.open = false; });
-        if (restoreFocus && mobile.matches) toggle.focus();
-      }
-
-      if (toggle && navigation && header) {
-        setNavigation(false);
-        header.dataset.enhanced = "true";
-        toggle.addEventListener("click", () => setNavigation(toggle.getAttribute("aria-expanded") !== "true"));
-
-        navigation.addEventListener("click", event => {
-          if (event.target instanceof Element && event.target.closest("a[href]")) setNavigation(false);
-        });
-        document.addEventListener("keydown", event => {
-          if (event.key !== "Escape") return;
-          const group = groups.find(item => item.open);
-          if (group) {
-            group.open = false;
-            group.querySelector("summary")?.focus();
-            event.preventDefault();
-          } else if (mobile.matches && toggle.getAttribute("aria-expanded") === "true") {
-            setNavigation(false, true);
-            event.preventDefault();
-          }
-        });
-        document.addEventListener("click", event => {
-          if (event.target instanceof Node && !header.contains(event.target)) setNavigation(false);
-        });
-        mobile.addEventListener("change", () => setNavigation(false));
-      }
     </script>
   </body>
 </html>

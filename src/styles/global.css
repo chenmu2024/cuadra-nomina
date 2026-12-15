@@ -325,11 +325,11 @@ html { scroll-padding-top: 88px; }
 .country-card .tool-link-list a:hover { text-decoration:underline; }
 .country-card .tool-directory-link { margin-top:1rem; font-size:.9rem; }
 @media (max-width:850px) {
-  .site-header:not([data-enhanced]) { position:static; }
-  .site-header:not([data-enhanced]) .nav { flex-wrap:wrap; padding-block:.55rem; }
-  .site-header:not([data-enhanced]) .nav-toggle { display:none; }
-  .site-header:not([data-enhanced]) .nav-links { display:flex; position:static; width:100%; box-shadow:none; max-height:none; }
-  .site-header[data-enhanced] .nav-links { top:100%; right:0; width:min(25rem,100%); max-height:calc(100vh - 85px); max-height:calc(100dvh - 85px); overflow:auto; overscroll-behavior:contain; }
+  html:not([data-nav-js]) .site-header:not([data-enhanced]) { position:static; }
+  html:not([data-nav-js]) .site-header:not([data-enhanced]) .nav { flex-wrap:wrap; padding-block:.55rem; }
+  html:not([data-nav-js]) .site-header:not([data-enhanced]) .nav-toggle { display:none; }
+  html:not([data-nav-js]) .site-header:not([data-enhanced]) .nav-links { display:flex; position:static; width:100%; box-shadow:none; max-height:none; }
+  html[data-nav-js] .site-header .nav-links, .site-header[data-enhanced] .nav-links { top:100%; right:0; width:min(25rem,100%); max-height:calc(100vh - 85px); max-height:calc(100dvh - 85px); overflow:auto; overscroll-behavior:contain; }
   .nav-links > a:not(.button), .nav-group > summary { display:flex; align-items:center; min-height:44px; }
   .nav-group > summary { justify-content:space-between; }
   .nav-panel, .nav-tool-panel { position:static; width:100%; max-height:none; overflow:visible; box-shadow:none; border-radius:9px; margin:.2rem 0 .5rem; padding:.45rem; }
