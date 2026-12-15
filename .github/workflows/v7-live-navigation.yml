@@ -1,0 +1,57 @@
+name: V7 production navigation verification
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/v7-live-navigation.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 7d76d4c5d2897fa626250f532b8657a883cfa7ff
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Confirm new markup is live
+        run: |
+          node --input-type=module <<'JS'
+          const origin='https://cuadranomina.com';
+          for(let i=0;i<24;i++){
+            const r=await fetch(origin+'/?nav-verification=v7',{headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(10000)});
+            const html=await r.text();
+            if(r.ok&&html.includes('name="primary-navigation-group"')&&html.includes('Ver calculadoras')){console.log('V7_LIVE_MARKER_CONFIRMED');process.exit(0)}
+            await new Promise(r=>setTimeout(r,5000));
+          }
+          throw Error('New navigation not yet visible on production');
+          JS
+      - name: Install isolated QA browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nav-qa" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/nav-qa/node_modules/.bin/playwright-core" install chromium --only-shell
+      - name: Repeat accepted navigation tests on production, no writes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('scripts/verify-navigation.mjs').read_text()
+          s=s.replace('http://127.0.0.1:4398','https://cuadranomina.com')
+          start=s.index('const server=spawn(')
+          end=s.index('\n',start)
+          s=s[:start]+'const server={kill(){}};'+s[end:]
+          Path('scripts/.verify-live-navigation.mjs').write_text(s)
+          PY
+          NAV_PLAYWRIGHT_MODULE="$RUNNER_TEMP/nav-qa/node_modules/playwright-core" node scripts/.verify-live-navigation.mjs
+      - name: Repeat full production SEO smoke check
+        run: node scripts/verify-live-seo.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-live-navigation-evidence
+          path: |
+            qa-navigation/
+            qa-seo/
+          retention-days: 7
+          if-no-files-found: warn
