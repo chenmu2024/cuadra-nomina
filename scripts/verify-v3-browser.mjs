@@ -81,6 +81,7 @@ try{
   assert(await page.getByRole("button",{name:"Importar y revisar"}).isDisabled());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   for(const tool of manifest.tools){
+   activeTool="page-"+tool.id;console.log("Testing individual page",name,tool.id);
    const url=origin+"/__v3-preview/"+tool.country+"/"+tool.slug+"/";
    await page.goto(url);
    await page.locator('.v3-workbench[data-preview-ready="true"]').waitFor({state:"visible",timeout:60000});
@@ -89,14 +90,24 @@ try{
    assert.equal(await page.locator("#v3-tool-select").count(),0);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" individual page overflow");
    assert((await page.locator(".v4-editorial a").count())>=2);
-   await page.screenshot({path:out+"/"+name+"-page-"+tool.id+".png",fullPage:true});
+   assert((await page.locator(".v4-faq details").count())>=2);
+   await page.locator(".v4-faq summary").first().click();assert(await page.locator(".v4-faq details").first().getAttribute("open")!==null);
+   if(tool.id!=="CO05"){
+    const form=page.locator(".v3-grid").first();await form.getByRole("checkbox").check();await form.getByRole("button",{name:"Calcular prueba"}).click();
+    await form.locator(".v4-primary-result").waitFor();assert((await form.locator(".v3-panel").last().innerText()).includes(expected[tool.id]));
+   }else{
+    const bytes=await download(page,page.getByRole("button",{name:"Descargar plantilla XLSX"}));const wb=new Workbook();await wb.xlsx.load(bytes);assert(wb.getWorksheet("Nómina"));
+   }
    if(tool.id==="MX03"){
     const extras=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Sueldo neto a bruto (deducciones fijas)"})});
     await extras.getByRole("checkbox").check();await extras.getByRole("button",{name:"Calcular",exact:true}).click();await extras.locator("dl").first().waitFor();
+    assert((await extras.innerText()).includes("15000.00"));
     const sbc=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Estimación de SBC con factor de integración"})});
     await sbc.getByRole("checkbox").check();await sbc.getByRole("button",{name:"Calcular",exact:true}).click();await sbc.locator("dl").first().waitFor();assert((await sbc.innerText()).includes("524.65"));
    }
-   results.push({viewport:name,tool:tool.id,individualPage:"passed",indexing:"blocked",overflow:"none"});
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" calculated page overflow");
+   await page.screenshot({path:out+"/"+name+"-page-"+tool.id+".png",fullPage:true});
+   results.push({viewport:name,tool:tool.id,individualPage:"passed",interaction:"passed",indexing:"blocked",overflow:"none"});
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({viewport:name,tool:"CO05",xlsx:"passed",csv:"passed",invalidFile:"passed",download:"passed",unexpectedNetworkRequests:network.length,pageErrors:errors.length});
