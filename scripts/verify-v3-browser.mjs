@@ -119,6 +119,15 @@ try{
     const extra=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:names[tool.id],exact:true})});await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes(amounts[tool.id]));
     if(tool.id==="MX02"){await extra.locator('select[data-field="method"]').selectOption("optional-174");await extra.getByRole("checkbox").check();await extra.getByRole("button",{name:"Calcular",exact:true}).click();await extra.locator("dl").first().waitFor();assert((await extra.innerText()).includes("713.32"));assert((await extra.innerText()).includes("RLISR 174"));}
    }
+   if(tool.id==="CO02"){
+    const form=page.locator(".v3-grid").first();
+    await form.getByRole("combobox").filter({has:page.locator('option[value="confirmed-art64"]')}).selectOption("confirmed-art64");
+    await form.getByRole("checkbox").check();await form.getByRole("button",{name:"Calcular prueba"}).click();
+    await form.locator(".v4-primary-result").waitFor();assert((await form.locator(".v4-primary-result").innerText()).includes("8088000.00"));
+   }
+   if(tool.id==="CO03"){
+    const deposit=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Consignación anticipada mensual de cesantías",exact:true})});await deposit.getByRole("checkbox").check();await deposit.getByRole("button",{name:"Calcular",exact:true}).click();await deposit.locator("dl").first().waitFor();assert((await deposit.innerText()).includes("216580.00"));
+   }
    if(tool.id==="CO01"){
     const table=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Tabla de horas extras y recargos 2026"})});await table.getByRole("checkbox").check();await table.getByRole("button",{name:"Calcular",exact:true}).click();await table.locator("dl").first().waitFor();assert((await table.innerText()).includes("26500.00"));
    }

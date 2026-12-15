@@ -59,7 +59,7 @@ export function coTermination2026Draft(i){
  try{
   if(!validDate(i.endDate))return invalid();
   if(!known(i.endDate))return unavailable();
-  if(i.scope!=="confirmed-ordinary-termination"||i.priorAdvance!=="none"||i.indemnityStatus!=="not-applicable")return review();
+  if(i.scope!=="confirmed-ordinary-termination"||i.priorAdvance!=="none"||!["not-applicable","confirmed-art64"].includes(i.indemnityStatus))return review();
   const annualStart="2026-01-01",semesterStart=i.endDate.slice(5,7)<="06"?annualStart:"2026-07-01";
   if(!validDate(i.startDate)||i.startDate>i.endDate)return invalid();
   const annualFrom=i.startDate>annualStart?i.startDate:annualStart,semesterFrom=i.startDate>semesterStart?i.startDate:semesterStart;
@@ -72,7 +72,12 @@ export function coTermination2026Draft(i){
   for(const r of [prima,ces,vac])if(r.status!=="calculated")return {status:r.status};
   const row=(id,category,from,s)=>({id,category,from,to:i.endDate,accrued:s.accrued,paid:s.paid});
   const rows=[row("1","salary",i.endDate,settle(money(i.salaryDue),i.salaryPaid)),row("2","service-bonus",semesterFrom,prima.result.bonus),row("3","severance-principal",annualFrom,ces.result.principal),row("4","severance-interest",annualFrom,ces.result.interest),row("5","vacation",i.startDate,vac.result.compensation)];
-  return result(settlementDraft("co",rows),"CST 186, 189, 192, 249, 253, 306; MinJusticia LegalApp");
+  if(i.indemnityStatus==="confirmed-art64"){
+   const indemnity=coIndemnity2026Draft({...i,scope:"confirmed-art64"});
+   if(indemnity.status!=="calculated")return {status:indemnity.status};
+   rows.push(row("6","indemnity",i.endDate,settle(money(indemnity.result.gross),i.indemnityPaid)));
+  }
+  return result(settlementDraft("co",rows),"CST 64, 186, 189, 192, 249, 253, 306; MinJusticia LegalApp");
  }catch{return invalid();}
 }
 // MX voluntary resignation under 15 completed years, current service-year

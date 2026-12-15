@@ -106,7 +106,7 @@
     ],
     [
       "¿Se incluyen indemnizaciones y anticipos?",
-      "No en este escenario. Deben revisarse por separado. El módulo no considera indemnizaciones, anticipos, períodos anteriores pendientes ni impuestos."
+      "Puede incluir indemnización artículo 64 si el derecho y la base están previamente confirmados, con pagos separados. Los anticipos, períodos anteriores pendientes y los impuestos requieren revisión aparte."
     ]
   ],
   "CO03": [
@@ -117,6 +117,10 @@
     [
       "¿Qué ocurre si ya se consignaron cesantías?",
       "Los importes acreditados y los intereses pagados se descuentan en partidas separadas. El formulario anual no admite anticipos ni mensualización de intereses."
+    ],
+    [
+      "¿Cómo calcular una consignación anticipada mensual de cesantías?",
+      "El artículo 64 de la Ley 2466 de 2025 contempla 8,33% de la base mensual con auxilio de transporte cuando corresponda, destinado al fondo. El módulo separado compara esa referencia con el importe consignado. No determina aplicabilidad, intereses ni ajuste anual."
     ]
   ],
   "CO04": [

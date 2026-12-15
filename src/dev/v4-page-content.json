@@ -45,14 +45,14 @@
     "Liquidación de prestaciones sociales",
     "El ejemplo combina salarios, prima, cesantías, intereses y vacaciones. La base de vacaciones no incluye auxilio de transporte.",
     "Con base mensual de 2,400,000 COP y los períodos confirmados del ejemplo: saldo 5,088,000 COP.",
-    "No incluye indemnización, anticipos, otros años ni cotizaciones pendientes.",
+    "No incluye anticipos, otros años ni cotizaciones pendientes. Puede añadir indemnización artículo 64 con derecho, contrato y bases previamente confirmados.",
     "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
   ],
   "CO03": [
     "Fórmula de cesantías e intereses",
     "La base mensual confirmada se multiplica por días computables y se divide por 360. En el régimen anual ordinario, el interés se calcula al 12% proporcional.",
     "2,400,000 × 180/360 = 1,200,000 COP; interés 72,000 COP.",
-    "No aplica automáticamente anticipos mensuales ni intereses mensualizados; distingue pagos y consignaciones.",
+    "La liquidación anual bloquea anticipos y mensualización. El módulo separado estima consignación anticipada mensual al fondo; no determina aplicación, interés ni ajuste final.",
     "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
   ],
   "CO04": [
