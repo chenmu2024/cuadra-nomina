@@ -17,7 +17,7 @@
     "Sueldo bruto y neto: ISR, IMSS y subsidio",
     "La retención de ISR se calcula por tramos. Se resta el subsidio aplicable hasta el impuesto y la cuota obrera IMSS según el SBC confirmado.",
     "15,000 MXN brutos, ISR 1,402.82 e IMSS 407.99: neto 13,189.19 MXN en el supuesto de prueba.",
-    "Mes completo ordinario de 2026; la inversión usa deducciones fijas y base totalmente gravable. No calcula ajustes o declaraciones.",
+    "Mes completo ordinario y módulo separado de 7, 10 y 15 días dentro del mismo mes, con IMSS confirmado en períodos cortos. No calcula ajustes ni declaraciones; inversión con deducciones fijas.",
     "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219"
   ],
   "MX04": [
@@ -52,14 +52,14 @@
     "Fórmula de cesantías e intereses",
     "La base mensual confirmada se multiplica por días computables y se divide por 360. En el régimen anual ordinario, el interés se calcula al 12% proporcional.",
     "2,400,000 × 180/360 = 1,200,000 COP; interés 72,000 COP.",
-    "La liquidación anual bloquea anticipos y mensualización. El módulo separado estima consignación anticipada mensual al fondo; no determina aplicación, interés ni ajuste final.",
+    "La liquidación anual bloquea anticipos y mensualización. El módulo separado estima consignación anticipada mensual al fondo; no determina aplicación, interés ni ajuste final. Módulo de salario variable con base y días previamente confirmados.",
     "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
   ],
   "CO04": [
     "Cómo calcular la prima de servicios",
     "Para el semestre ordinario, multiplique la base mensual confirmada por días computables y divida por 360. Incluya auxilio de transporte solo si corresponde.",
     "2,400,000 × 180/360 = 1,200,000 COP.",
-    "No determina derecho al auxilio ni salario variable.",
+    "No determina derecho al auxilio; el módulo de salario variable exige totales salariales y días computables confirmados.",
     "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
   ],
   "CO05": [
@@ -73,7 +73,7 @@
     "Fórmula para liquidar vacaciones",
     "La compensación monetaria usa la base ordinaria de vacaciones y días de servicio pendientes; no equivale a los días hábiles de disfrute.",
     "2,400,000 × 360/720 = 1,200,000 COP.",
-    "No determina derecho a compensar, salario variable ni períodos superiores a 360 días.",
+    "La compensación fija sigue limitada a 360 días. Módulo separado de disfrute con salario variable y promedio confirmado, no compensación variable.",
     "https://www.minjusticia.gov.co/programas-co/LegalApp/Paginas/Como-liquidar-un-contrato-de-trabajo.aspx"
   ],
   "CO07": [

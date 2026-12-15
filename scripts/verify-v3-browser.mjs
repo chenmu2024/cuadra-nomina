@@ -131,7 +131,13 @@ try{
    if(tool.id==="CO01"){
     const table=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Tabla de horas extras y recargos 2026"})});await table.getByRole("checkbox").check();await table.getByRole("button",{name:"Calcular",exact:true}).click();await table.locator("dl").first().waitFor();assert((await table.innerText()).includes("26500.00"));
    }
+   if(["CO03","CO04","CO06"].includes(tool.id)){
+    const names={CO03:"Cesantías con salario variable",CO04:"Prima con salario variable",CO06:"Salario variable durante vacaciones"};
+    const amounts={CO03:"1300000.00",CO04:"1300000.00",CO06:"1200000.00"};
+    const variable=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:names[tool.id],exact:true})});await variable.getByRole("checkbox").check();await variable.getByRole("button",{name:"Calcular",exact:true}).click();await variable.locator("dl").first().waitFor();assert((await variable.innerText()).includes(amounts[tool.id]));
+   }
    if(tool.id==="MX03"){
+    const short=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Nómina por períodos de 7, 10 o 15 días",exact:true})});await short.getByRole("checkbox").check();await short.getByRole("button",{name:"Calcular",exact:true}).click();await short.locator("dl").first().waitFor();assert((await short.innerText()).includes("6590.14"));
     const daily=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Conversión de salario diario"})});await daily.getByRole("checkbox").check();await daily.getByRole("button",{name:"Calcular",exact:true}).click();await daily.locator("dl").first().waitFor();assert((await daily.innerText()).includes("500.00"));
     const extras=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Sueldo neto a bruto (deducciones fijas)"})});
     await extras.getByRole("checkbox").check();await extras.getByRole("button",{name:"Calcular",exact:true}).click();await extras.locator("dl").first().waitFor();

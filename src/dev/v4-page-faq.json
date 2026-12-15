@@ -51,6 +51,10 @@
     [
       "¿Cómo calcular el salario diario?",
       "La conversión de cuota fija usa 7, 15 o 30 días según período semanal, quincenal o mensual. Es una referencia aritmética; no determina salario integrado ni días efectivos de cotización."
+    ],
+    [
+      "¿Se puede calcular la nómina semanal o quincenal?",
+      "El módulo por períodos de 7, 10 y 15 días usa la tarifa ISR correspondiente y una referencia proporcional de subsidio con base mensual confirmada. Requiere IMSS del período confirmado y no calcula ajustes de fin de mes."
     ]
   ],
   "MX04": [
@@ -121,6 +125,10 @@
     [
       "¿Cómo calcular una consignación anticipada mensual de cesantías?",
       "El artículo 64 de la Ley 2466 de 2025 contempla 8,33% de la base mensual con auxilio de transporte cuando corresponda, destinado al fondo. El módulo separado compara esa referencia con el importe consignado. No determina aplicabilidad, intereses ni ajuste anual."
+    ],
+    [
+      "¿Cómo calcular cesantías con salario variable?",
+      "Use el promedio del último año de servicio o del tiempo servido si es menor; confirme ingresos computables y días de referencia. El módulo separado distingue el período del promedio y los días de causación."
     ]
   ],
   "CO04": [
@@ -131,6 +139,10 @@
     [
       "¿Se incluye el auxilio de transporte?",
       "El módulo admite un auxilio previamente confirmado cuando corresponda, pero no decide automáticamente su elegibilidad ni calcula salarios variables."
+    ],
+    [
+      "¿Cómo calcular prima con comisiones y salario variable?",
+      "Introduzca el total salarial computable y el auxilio aplicable del semestre confirmado. El módulo calcula el promedio mensual y prima proporcional sin clasificar automáticamente los conceptos."
     ]
   ],
   "CO05": [
@@ -155,6 +167,10 @@
     [
       "¿El resultado indica días hábiles de descanso?",
       "No. El resultado corresponde a una compensación monetaria; la duración del descanso se consulta en la calculadora de vacaciones existente."
+    ],
+    [
+      "¿Cómo se estima el salario variable durante vacaciones?",
+      "El artículo 192 prevé un promedio del año anterior. El módulo usa el total computable y días confirmados, excluyendo auxilio; no calcula compensación por terminación ni derecho a días hábiles."
     ]
   ],
   "CO07": [
