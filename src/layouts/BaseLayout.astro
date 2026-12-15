@@ -147,14 +147,14 @@ if (schemaType === "webapp") {
         </button>
         <nav id="primary-navigation" class="nav-links" aria-label="Navegación principal">
           <a href="/validar-nomina-excel/" aria-current={active("/validar-nomina-excel/")}>Comparar nóminas</a>
-          <details class="nav-group nav-countries" data-active={currentCountry ? "true" : undefined}>
+          <details name="primary-navigation-group" class="nav-group nav-countries" data-active={currentCountry ? "true" : undefined}>
             <summary>Países <span class="nav-chevron" aria-hidden="true"></span></summary>
             <div class="nav-panel">
               {orderedCountries.map(country => <a href={"/"+country.code+"/"} aria-current={active("/"+country.code+"/")}><span>{country.name}</span><span class="nav-country-code" aria-hidden="true">{country.code.toUpperCase()}</span></a>)}
               <a href="/#paises">Todos los países →</a>
             </div>
           </details>
-          <details class="nav-group nav-calculators" data-active={currentTool || currentPath === "/calculadoras/" ? "true" : undefined}>
+          <details name="primary-navigation-group" class="nav-group nav-calculators" data-active={currentTool || currentPath === "/calculadoras/" ? "true" : undefined}>
             <summary>Calculadoras <span class="nav-chevron" aria-hidden="true"></span></summary>
             <div class="nav-panel nav-tool-panel">
               <a class="nav-all-tools" href="/calculadoras/" aria-current={active("/calculadoras/")}>Ver todas las calculadoras →</a>
@@ -233,9 +233,7 @@ if (schemaType === "webapp") {
         setNavigation(false);
         header.dataset.enhanced = "true";
         toggle.addEventListener("click", () => setNavigation(toggle.getAttribute("aria-expanded") !== "true"));
-        groups.forEach(group => group.addEventListener("toggle", () => {
-          if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
-        }));
+
         navigation.addEventListener("click", event => {
           if (event.target instanceof Element && event.target.closest("a[href]")) setNavigation(false);
         });

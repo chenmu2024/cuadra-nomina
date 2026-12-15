@@ -62,7 +62,7 @@ try{
   assert(await country.locator('a[href="/co/"]').isVisible());
   await p.screenshot({path:out+"/countries-"+w+"x"+h+".png"});
   await calc.locator("summary").click();
-  await country.locator("summary").waitFor();
+  await country.locator(".nav-panel").waitFor({state:"hidden"});
   assert.equal(await country.getAttribute("open"),null);
   assert(await calc.locator('a[aria-current="page"]').isVisible());
   const panel=mobile?nav:calc.locator(".nav-panel");
@@ -77,7 +77,7 @@ try{
    await p.keyboard.press("Escape");
    assert(!(await nav.isVisible()));
    assert(await toggle.evaluate(e=>document.activeElement===e));
-   await toggle.click();await p.setViewportSize({width:1100,height:800});await p.setViewportSize({width:w,height:h});
+   await toggle.click();await p.setViewportSize({width:1100,height:800});await toggle.waitFor({state:"hidden"});await p.waitForFunction(()=>document.querySelector(".nav-toggle").getAttribute("aria-expanded")==="false");await p.setViewportSize({width:w,height:h});await toggle.waitFor({state:"visible"});
    assert(!(await nav.isVisible()),"stale menu after resize");
    await toggle.click();
   }
@@ -94,7 +94,7 @@ try{
  const p=await nojs.newPage();await p.goto(origin);
  assert(await p.locator("#primary-navigation").isVisible());
  await p.locator(".nav-countries summary").click();assert(await p.locator('.nav-countries a[href="/co/"]').isVisible());
- await p.locator(".nav-calculators summary").click();assert(await p.locator('.nav-calculators a[href="/mx/calculadora-nomina/"]').isVisible());
+ await p.locator(".nav-calculators summary").click();assert(await p.locator('.nav-calculators a[href="/mx/calculadora-nomina/"]').isVisible());assert.equal(await p.locator(".nav-countries").getAttribute("open"),null);
  await p.screenshot({path:out+"/no-js.png",fullPage:true});
  console.log("NO_JS_PASS");
  await nojs.close();
