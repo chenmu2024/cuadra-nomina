@@ -44,7 +44,7 @@ try{
    const confirm=page.getByRole("checkbox"),button=page.getByRole("button",{name:"Calcular prueba"});
    assert(await button.isDisabled());
    await confirm.check();await button.click();
-   const result=page.locator(".v3-panel").last();
+   const result=page.locator(".v3-workbench .v3-grid").first().locator(".v3-panel").last();
    await result.locator("dl").first().waitFor();
    assert((await result.innerText()).includes(amount),id+" incorrect result");
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+" viewport overflow");
@@ -57,7 +57,7 @@ try{
   await select.selectOption("MX01");
   await page.getByLabel("Base diaria confirmada",{exact:true}).fill("x");
   await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Calcular prueba"}).click();
-  await page.getByRole("alert").waitFor();assert.equal(await page.locator(".v3-panel").last().locator("dl").count(),0);
+  await page.getByRole("alert").waitFor();assert.equal(await page.locator(".v3-workbench .v3-grid").first().locator(".v3-panel").last().locator("dl").count(),0);
   activeTool="CO05";console.log("Testing",name,"CO05");
   await select.selectOption("CO05");
   const template=await download(page,page.getByRole("button",{name:"Descargar plantilla XLSX"}));
