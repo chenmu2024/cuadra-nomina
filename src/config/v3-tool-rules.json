@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "tools": [
+    {
+      "id": "MX01",
+      "country": "mx",
+      "slug": "calculadora-prima-vacacional",
+      "enabled": false,
+      "requiredBranches": [
+        "fixed",
+        "proportional",
+        "variable",
+        "tax"
+      ],
+      "rules": []
+    },
+    {
+      "id": "MX02",
+      "country": "mx",
+      "slug": "calculadora-aguinaldo",
+      "enabled": false,
+      "requiredBranches": [
+        "fixed",
+        "proportional",
+        "variable",
+        "tax"
+      ],
+      "rules": []
+    },
+    {
+      "id": "MX03",
+      "country": "mx",
+      "slug": "calculadora-nomina",
+      "enabled": false,
+      "requiredBranches": [
+        "gross-net",
+        "net-gross",
+        "isr",
+        "imss",
+        "subsidy"
+      ],
+      "rules": []
+    },
+    {
+      "id": "MX04",
+      "country": "mx",
+      "slug": "calculadora-horas-extras",
+      "enabled": false,
+      "requiredBranches": [
+        "ordinary",
+        "overtime",
+        "rest-day"
+      ],
+      "rules": []
+    },
+    {
+      "id": "MX05",
+      "country": "mx",
+      "slug": "calculadora-finiquito",
+      "enabled": false,
+      "requiredBranches": [
+        "benefits",
+        "termination",
+        "indemnity",
+        "tax"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO01",
+      "country": "co",
+      "slug": "calculadora-horas-extras",
+      "enabled": false,
+      "requiredBranches": [
+        "ordinary",
+        "overtime",
+        "rest-day"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO02",
+      "country": "co",
+      "slug": "calculadora-liquidacion-laboral",
+      "enabled": false,
+      "requiredBranches": [
+        "benefits",
+        "balances",
+        "indemnity"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO03",
+      "country": "co",
+      "slug": "calculadora-cesantias",
+      "enabled": false,
+      "requiredBranches": [
+        "principal",
+        "interest",
+        "deposit"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO04",
+      "country": "co",
+      "slug": "calculadora-prima-de-servicios",
+      "enabled": false,
+      "requiredBranches": [
+        "fixed",
+        "variable",
+        "proportional"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO05",
+      "country": "co",
+      "slug": "plantilla-nomina-excel",
+      "enabled": false,
+      "requiredBranches": [
+        "template",
+        "reconciliation"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO06",
+      "country": "co",
+      "slug": "liquidacion-de-vacaciones",
+      "enabled": false,
+      "requiredBranches": [
+        "enjoyment",
+        "compensation",
+        "variable"
+      ],
+      "rules": []
+    },
+    {
+      "id": "CO07",
+      "country": "co",
+      "slug": "calculadora-indemnizacion",
+      "enabled": false,
+      "requiredBranches": [
+        "indefinite",
+        "fixed",
+        "work-contract"
+      ],
+      "rules": []
+    }
+  ]
+}

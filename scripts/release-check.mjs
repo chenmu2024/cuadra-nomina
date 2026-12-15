@@ -1,5 +1,6 @@
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
+import { auditRegistry } from "../src/lib/v3-rule-registry.mjs";
 
 const root = process.cwd();
 const config = JSON.parse(await readFile(path.join(root, "src", "config", "release.json"), "utf8"));
@@ -75,6 +76,16 @@ if (commercial) {
 if (config.ruleSet?.status !== "approved" || typeof config.ruleSet?.id !== "string" || /DRAFT/i.test(config.ruleSet.id)) fail("La regla raíz debe tener una identificación aprobada sin DRAFT.");
 if (!(await exists("src/pages/[country]/calculadora-vacaciones.astro"))) fail("Falta la ruta ejecutable de calculadora de vacaciones por país.");
 
+// V3 tools require their own approval; do not inherit existing V1 flags.
+const v3 = JSON.parse(await readFile(path.join(root,"src/config/v3-tool-rules.json"),"utf8"));
+for (const error of auditRegistry(v3,new Date().toISOString().slice(0,10))) fail(error);
+for (const tool of v3.tools) {
+  const paths = [`src/pages/${tool.country}/${tool.slug}.astro`,`src/pages/${tool.country}/${tool.slug}/index.astro`,
+    `src/pages/[country]/${tool.slug}.astro`,`src/pages/[country]/${tool.slug}/index.astro`];
+  const actual = (await Promise.all(paths.map(exists))).some(Boolean);
+  if (!tool.enabled && actual) fail("Ruta V3 sin aprobación: " + tool.id);
+  if (tool.enabled && !actual) fail("Falta ruta V3 habilitada: " + tool.id);
+}
 if (failures.length > 0) {
   console.error("Publicación bloqueada. Revisión interna V1:");
   for (const failure of failures) console.error(`- ${failure}`);
