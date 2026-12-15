@@ -44,6 +44,18 @@ jobs:
         timeout-minutes: 10
         run: |
           V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/v3-browser-qa/node_modules/playwright-core" node scripts/verify-v3-browser.mjs
+      - name: Legacy XLSX safety and browser compatibility
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        timeout-minutes: 5
+        run: V3_PLAYWRIGHT_MODULE="$RUNNER_TEMP/v3-browser-qa/node_modules/playwright-core" node scripts/verify-legacy-xlsx.mjs
+      - name: Retain legacy XLSX evidence
+        if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-xlsx-evidence
+          path: qa-legacy-xlsx/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Retain V3 browser evidence
         if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
