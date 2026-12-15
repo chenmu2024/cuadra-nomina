@@ -1,0 +1,33 @@
+{
+  "revision": "fc8aeacc423039311b1991b8401202f1ce7a0fdb",
+  "files": {
+    "package-lock.json": "f7ba98cd9fec8a32914ba1e0a134a2e8418be200",
+    "src/config/release.json": "d2c106e016b700ba088acb52163f31bef76cd780",
+    "src/lib/factor.ts": "709d9d2e40321a63cc742c94823aca646abf2acf",
+    "src/lib/rules.ts": "371d958c27278688d75ad19114210b9ecfc33959",
+    "src/lib/v3-benefits.mjs": "e440a4be4b466936dbe0a2d873d2852ff5bdc152",
+    "src/lib/v3-co-candidate-rules.mjs": "19defe5bd05dc96caf6ca45d792c55edc278268c",
+    "src/lib/v3-money.mjs": "aa14761e8b56862999469fb377f481d47df3d57c",
+    "src/lib/v3-mx-fixed-benefits.mjs": "250d6604f8430463c2c4e9d2796d989829d845c3",
+    "src/lib/v3-overtime.mjs": "61f91f8cafee7d616e6e1c0386dfa9eb4d9fe10c",
+    "src/lib/v3-payroll-import.mjs": "31e22fb4eb89b58f2effa6430ed8ee595785a6dc",
+    "src/lib/v3-payroll-template.mjs": "30654519ba180a19597ac65aebf4b75c08ee4fa1",
+    "src/lib/v3-payroll.mjs": "57c89660ae8b42f5bc528e435bbd2af22327bda2",
+    "src/lib/v3-rule-registry.mjs": "1bcdb1de4945c315d778b4ff06a173a6603fe382",
+    "src/lib/v3-settlement.mjs": "b9b21028c8bcacfad3557f0d44846f87861d89a7",
+    "src/lib/v4-co-benefits.mjs": "3d8a6658a9a908d3a6855dd6518cd6f1ecbc0922",
+    "src/lib/v4-co-classified-shift.mjs": "a1edf627a692b199a15c0af7c6691222474a4705",
+    "src/lib/v4-hourly-base.mjs": "d812d60b468e79a289313a6221f25cd857684f93",
+    "src/lib/v4-mx-benefit-tax-dismissal.mjs": "d67b0ef8b3f54a90057371e7a339a1daa6673bb2",
+    "src/lib/v4-mx-imss.mjs": "531b2a7d74fbe370ea03192a34852246380918c2",
+    "src/lib/v4-mx-inverse-sbc.mjs": "79035e16c5e1b171c2903cc62cdffb6b6b09820f",
+    "src/lib/v4-mx-isr.mjs": "8b18ee6fcb40040e3b82c400e70c1fbb1d8ea866",
+    "src/lib/v4-mx-monthly-payroll.mjs": "9f2b7c4e5881e27df112e3eca64024b27b364c56",
+    "src/lib/v4-mx-weekly-overtime.mjs": "3f8089ac8728473026561278c68c5b1c259fb99e",
+    "src/lib/v4-termination.mjs": "d95079ba5737a4ba9a95d128b7d41a05b10f0954",
+    "src/lib/v5-co-deposit.mjs": "c86e61b745cbee9fd0034ea5491be707bac124f8",
+    "src/lib/v5-co-variable-benefit.mjs": "7a7e9aca3aa354430081df4bdf8fa6a04d3e20a7",
+    "src/lib/v5-mx-short-payroll.mjs": "fcfaca9326540bae96b6f842ee31a2f9003da8e5",
+    "src/lib/v5-payroll-xml.mjs": "164e7d98c8ea2fbd7151c8e35e17f63240a6bbc5"
+  }
+}

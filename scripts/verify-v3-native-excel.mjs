@@ -14,3 +14,7 @@ const report=new ExcelJS.Workbook();
 await report.xlsx.load(await createPayrollReportDraft([sample]));
 assert.equal(report.getWorksheet("Revisión").getCell("F2").value,"910.00");
 console.log("Native Node ExcelJS template/import/report checks passed.");
+
+import {verifyEngineSnapshot} from "./verify-v5-engine-snapshot.mjs";
+assert.deepEqual(await verifyEngineSnapshot(process.cwd()),[]);
+console.log("Candidate engine snapshot checked; not an approval.");

@@ -1,0 +1,133 @@
+{
+  "MX01-fixed": [
+    "MX01",
+    "fixed"
+  ],
+  "MX01-tax": [
+    "MX01",
+    "tax"
+  ],
+  "MX02-fixed": [
+    "MX02",
+    "fixed",
+    "proportional"
+  ],
+  "MX02-tax": [
+    "MX02",
+    "tax"
+  ],
+  "MX03-monthly": [
+    "MX03",
+    "gross-net",
+    "isr",
+    "imss",
+    "subsidy"
+  ],
+  "MX03-short": [
+    "MX03",
+    "gross-net",
+    "isr",
+    "imss",
+    "subsidy"
+  ],
+  "MX03-inverse": [
+    "MX03",
+    "net-gross",
+    "isr",
+    "imss",
+    "subsidy"
+  ],
+  "MX03-sbc": [
+    "MX03",
+    "imss"
+  ],
+  "MX04-week": [
+    "MX04",
+    "ordinary",
+    "overtime"
+  ],
+  "MX05-resignation": [
+    "MX05",
+    "benefits",
+    "termination"
+  ],
+  "MX05-dismissal": [
+    "MX05",
+    "indemnity"
+  ],
+  "CO01-shift": [
+    "CO01",
+    "ordinary",
+    "overtime",
+    "rest-day"
+  ],
+  "CO01-table": [
+    "CO01",
+    "ordinary",
+    "overtime",
+    "rest-day"
+  ],
+  "CO02-settlement": [
+    "CO02",
+    "benefits",
+    "balances",
+    "indemnity"
+  ],
+  "CO03-annual": [
+    "CO03",
+    "principal",
+    "interest"
+  ],
+  "CO03-deposit": [
+    "CO03",
+    "deposit"
+  ],
+  "CO03-variable": [
+    "CO03",
+    "principal",
+    "interest"
+  ],
+  "CO04-fixed": [
+    "CO04",
+    "fixed",
+    "proportional"
+  ],
+  "CO04-variable": [
+    "CO04",
+    "variable",
+    "proportional"
+  ],
+  "CO05-template": [
+    "CO05",
+    "template"
+  ],
+  "CO05-reconciliation": [
+    "CO05",
+    "reconciliation"
+  ],
+  "CO05-report": [
+    "CO05",
+    "reconciliation"
+  ],
+  "CO06-compensation": [
+    "CO06",
+    "compensation"
+  ],
+  "CO06-enjoyment": [
+    "CO06",
+    "enjoyment",
+    "variable"
+  ],
+  "CO07-indefinite": [
+    "CO07",
+    "indefinite"
+  ],
+  "CO07-fixed": [
+    "CO07",
+    "fixed"
+  ],
+  "CO07-work": [
+    "CO07",
+    "work-contract"
+  ]
+}

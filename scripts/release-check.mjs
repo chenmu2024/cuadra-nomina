@@ -1,6 +1,8 @@
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { auditRegistry } from "../src/lib/v3-rule-registry.mjs";
+import {auditOperationCoverage} from "../src/lib/v5-operation-gate.mjs";
+import {verifyEngineSnapshot} from "./verify-v5-engine-snapshot.mjs";
 
 const root = process.cwd();
 const config = JSON.parse(await readFile(path.join(root, "src", "config", "release.json"), "utf8"));
@@ -79,7 +81,10 @@ if (!(await exists("src/pages/[country]/calculadora-vacaciones.astro"))) fail("F
 
 // V3 tools require their own approval; do not inherit existing V1 flags.
 const v3 = JSON.parse(await readFile(path.join(root,"src/config/v3-tool-rules.json"),"utf8"));
-for (const error of auditRegistry(v3,new Date().toISOString().slice(0,10))) fail(error);
+const reviewDate=new Date().toISOString().slice(0,10);
+for (const error of auditRegistry(v3,reviewDate)) fail(error);
+for (const error of auditOperationCoverage(v3,reviewDate)) fail(error);
+if(v3Complete||v3.tools.some(t=>t.enabled))for(const error of await verifyEngineSnapshot(root))fail(error);
 for (const tool of v3.tools) {
   if(v3Complete && !tool.enabled) fail("Expansión V3 pendiente: " + tool.id + " no habilitada.");
   const paths = [`src/pages/${tool.country}/${tool.slug}.astro`,`src/pages/${tool.country}/${tool.slug}/index.astro`,
