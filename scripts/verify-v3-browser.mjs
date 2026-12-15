@@ -194,6 +194,26 @@ try{
    await page.screenshot({path:out+"/"+name+"-page-"+tool.id+".png",fullPage:true});
    results.push({viewport:name,tool:tool.id,individualPage:"passed",interaction:"passed",indexing:"blocked",overflow:"none"});
   }
+  for(const tool of manifest.tools){
+   activeTool="reviewed-"+tool.id;
+   await page.goto(origin+"/__v3-reviewed/"+tool.country+"/"+tool.slug+"/");
+   await page.locator('.v3-workbench[data-preview-ready="true"][data-reviewed-mode="true"]').waitFor({timeout:60000});
+   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
+   if(tool.id==="CO05"){
+    const panel=page.locator(".v3-workbench .v3-panel").first();
+    await panel.getByRole("checkbox").check();await panel.getByRole("button",{name:"Descargar plantilla XLSX"}).click();
+    await panel.getByRole("alert").waitFor();assert((await panel.innerText()).includes("No hay una operación revisada"));
+   }else{
+    const form=page.locator(".v3-workbench .v3-grid").first();
+    await form.getByRole("checkbox").check();await form.getByRole("button",{name:"Calcular",exact:true}).click();
+    await form.getByRole("alert").waitFor();assert.equal(await form.locator(".v4-primary-result").count(),0);
+    for(const panel of await page.locator(".v3-workbench .v3-panel").filter({has:page.getByRole("button",{name:"Calcular",exact:true})}).all()){
+     if(await panel.locator(".v3-fields").count()===0||await panel.locator('button[type="submit"]').count()>0)continue;
+     await panel.getByRole("checkbox").check();await panel.getByRole("button",{name:"Calcular",exact:true}).click();await panel.getByRole("alert").waitFor();assert.equal(await panel.locator("dl").count(),0);
+    }
+   }
+   results.push({viewport:name,tool:tool.id,reviewedMode:"blocked_without_approval"});
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({viewport:name,tool:"CO05",xlsx:"passed",csv:"passed",invalidFile:"passed",download:"passed",unexpectedNetworkRequests:network.length,pageErrors:errors.length});
   await context.close();

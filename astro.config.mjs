@@ -42,6 +42,7 @@ export default defineConfig({
           if (command === "dev") {
             injectRoute({ pattern: "/__v3-preview", entrypoint: new URL("./src/dev/V3Preview.astro", import.meta.url) });
             injectRoute({ pattern: "/__v3-preview/catalogo", entrypoint: new URL("./src/dev/V5Catalog.astro", import.meta.url) });
+            injectRoute({ pattern: "/__v3-reviewed/[country]/[slug]", entrypoint: new URL("./src/dev/V3ToolPage.astro", import.meta.url) });
             injectRoute({ pattern: "/__v3-preview/[country]/[slug]", entrypoint: new URL("./src/dev/V3ToolPage.astro", import.meta.url) });
           }
         },

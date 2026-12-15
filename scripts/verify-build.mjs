@@ -298,7 +298,7 @@ for (const tool of v3ReleaseManifest.tools) {
   if (!tool.enabled) {
     for (const relative of ["calculadoras/index.html",tool.country+"/index.html"]) {
       const html=await readFile(path.join(root,"dist",relative),"utf8");
-      if(html.includes('href="'+route+'"')||html.includes('href="/__v3-preview'))throw new Error("Navegación a ruta V3 no publicada: "+route);
+      if(html.includes('href="'+route+'"')||(html.includes('href="/__v3-preview')||html.includes('href="/__v3-reviewed')))throw new Error("Navegación a ruta V3 no publicada: "+route);
     }
   }
   if (tool.enabled) {
