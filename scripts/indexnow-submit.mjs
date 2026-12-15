@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import toolRegistry from "../src/config/v3-tool-rules.json" with { type: "json" };
 
 export const INDEXNOW_KEY = "48fc803035b248c698cc734d09501de6";
 export const SITE_ORIGIN = "https://cuadranomina.com";
@@ -44,6 +45,7 @@ export function routesForChangedFiles(files, allPublicRoutes) {
   };
   const addMany = (items) => items.forEach(add);
 
+  const publishedTools = toolRegistry.tools.filter(tool => tool.enabled).map(tool => `/${tool.country}/${tool.slug}/`).filter(route => allPublicRoutes.includes(route));
   for (const file of files) {
     const normalizedFile = file.replace(/\\/g, "/");
     if ([
@@ -72,6 +74,23 @@ export function routesForChangedFiles(files, allPublicRoutes) {
     }
     if (normalizedFile.startsWith("src/components/EditorialMeta.")) {
       addMany(mexicoRoutes.filter((route) => !route.endsWith(".json")));
+      continue;
+    }
+    // Static pages generated through injectRoute are not discoverable from src/pages.
+    // Notify only published tools, not preview URLs or disabled candidates.
+    if ([
+      "src/dev/V6ToolBody.astro", "src/dev/V6PublicToolPage.astro",
+      "src/dev/v4-page-content.json", "src/dev/v4-page-faq.json",
+      "docs/research/v3-seo-page-drafts.json", "src/dev/v3-preview-forms.mjs",
+      "src/dev/V3Preview.jsx", "src/dev/V3Payroll.jsx", "src/dev/V3Result.jsx",
+      "src/dev/v3-labels.mjs", "src/dev/v5-reviewed-form-bridge.mjs",
+    ].includes(normalizedFile)) {
+      addMany(publishedTools);
+      continue;
+    }
+    if (["src/config/v3-tool-rules.json", "src/lib/v5-tool-directory.mjs", "src/components/V5ToolDirectory.astro"].includes(normalizedFile)) {
+      addMany(publishedTools);
+      addMany(allPublicRoutes.filter(route => ["/", "/calculadoras/", ...countryCodes.map(code => `/${code}/`)].includes(route)));
       continue;
     }
     const route = directPageRoute(normalizedFile);

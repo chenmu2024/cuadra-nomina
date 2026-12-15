@@ -21,6 +21,13 @@ describe("IndexNow incremental", () => {
     expect(routesForChangedFiles(["src/layouts/BaseLayout.astro"], publicRoutes)).toEqual(["/", "/es/", "/mx/"]);
   });
 
+  it("notifica las herramientas dinámicas publicadas sin rutas candidatas", () => {
+    const routes = ["/", "/calculadoras/", "/mx/", "/co/", "/cuenta/", "/mx/calculadora-nomina/", "/co/plantilla-nomina-excel/"];
+    expect(routesForChangedFiles(["src/dev/v4-page-faq.json"], routes)).toEqual(["/co/plantilla-nomina-excel/", "/mx/calculadora-nomina/"]);
+    expect(routesForChangedFiles(["src/lib/v5-tool-directory.mjs"], routes)).toEqual(["/", "/calculadoras/", "/co/", "/co/plantilla-nomina-excel/", "/mx/", "/mx/calculadora-nomina/"]);
+    expect(routesForChangedFiles(["src/dev/V6ToolBody.astro"], ["/cuenta/"])).toEqual([]);
+  });
+
   it("construye el payload canónico con la clave pública", () => {
     const payload = buildIndexNowPayload(["/mx/"]);
     expect(payload.host).toBe("cuadranomina.com");
