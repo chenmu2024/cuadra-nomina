@@ -27,8 +27,7 @@ const schema=makeBreadcrumbSchema([{name:"Inicio",path:"/"},{name:"Calculadoras"
 <BaseLayout title={draft.title} description={draft.description} canonicalPath={path} htmlLang={locale} ogLocale={locale.replace("-","_")} noindex={true} disableAnalytics={true} schemaType="webapp" {schema} modifiedTime="2026-12-15">
 <div class="container v3-preview">
 <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/__v3-preview/">Banco de pruebas</a><span>/</span><a href="/__v3-preview/catalogo/">Catálogo de desarrollo</a><span>/</span><span>{country}</span></nav>
-<div class="v4-hero"><span class="v4-kicker">{country} · Borrador interno</span><h1>{draft.h1}</h1><p>{draft.description}</p><p class="updated">Contenido candidato · 15 de diciembre de 2026 · No publicado</p></div>
-{reviewed&&<p class="v3-warning">Ensayo de publicación: las reglas aún no aprobadas deben bloquear los resultados. Use exclusivamente datos ficticios.</p>}
+<div class="v4-hero"><span class="v4-kicker">{country} · Borrador interno</span><h1>{draft.h1}</h1><p>{draft.description}</p><p class="v6-date">Contenido candidato · 15 dic 2026</p></div>
 <V3Preview fixedId={tool.id} reviewed={reviewed} client:load/>
 <section class="v3-panel v4-editorial"><h2>{heading}</h2><p>{explanation}</p><h3>Ejemplo de cálculo</h3><p>{example}</p><h3>Alcance y limitaciones</h3><p>{limitation}</p>{source&&<p>Fuente de revisión: <a href={source} rel="external noreferrer">documento oficial</a>. Candidato sin aprobación de publicación.</p>}</section>
 <section class="v3-panel v4-editorial v4-faq"><h2>Preguntas frecuentes</h2>{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</section>

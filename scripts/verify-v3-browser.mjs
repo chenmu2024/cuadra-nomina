@@ -143,6 +143,26 @@ try{
    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://cuadranomina.com/__v3-preview/"+tool.country+"/"+tool.slug+"/");
    assert((await page.locator('script[type="application/ld+json"]').first().innerText()).includes('"@type":"WebApplication"'));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" individual page overflow");
+   // Capture the actual initial viewport, before clicks/scrolling.
+   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,behavior:"instant"});});
+   await page.waitForFunction(()=>window.scrollY===0);
+   const geometry=await page.evaluate(()=>{
+    const h=document.querySelector(".site-header"),main=document.querySelector(".v3-workbench");
+    const field=main.querySelector('input:not([type="checkbox"]),select,button');
+    const r=field.getBoundingClientRect(),hr=h.getBoundingClientRect();
+    return {firstControlTop:Math.round(r.top),firstControlBottom:Math.round(r.bottom),headerTop:Math.round(hr.top),headerBottom:Math.round(hr.bottom),viewportHeight:innerHeight};
+   });
+   assert(geometry.headerTop>=-1&&geometry.headerTop<=1,tool.id+" header position");
+   assert(geometry.firstControlTop>=geometry.headerBottom&&geometry.firstControlBottom<=height,tool.id+" first control below viewport: "+JSON.stringify(geometry));
+   await page.screenshot({path:out+"/"+name+"-first-"+tool.id+".png",fullPage:false});
+   if(tool.id!=="CO05"){
+    const scope=page.locator(".v6-scope details").first();
+    assert.equal(await scope.getAttribute("open"),null);
+    await scope.locator("summary").click();assert.notEqual(await scope.getAttribute("open"),null);
+    await scope.locator("summary").click();
+   }
+   results.push({viewport:name,tool:tool.id,firstViewport:geometry});
+
    assert((await page.locator(".v4-editorial a").count())>=2);
    assert((await page.locator(".v4-faq details").count())>=2);
    await page.locator(".v4-faq summary").first().click();assert(await page.locator(".v4-faq details").first().getAttribute("open")!==null);
@@ -191,6 +211,8 @@ try{
     await sbc.getByRole("checkbox").check();await sbc.getByRole("button",{name:"Calcular",exact:true}).click();await sbc.locator("dl").first().waitFor();assert((await sbc.innerText()).includes("524.65"));
    }
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" calculated page overflow");
+   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,behavior:"instant"});});
+   await page.waitForFunction(()=>window.scrollY===0);
    await page.screenshot({path:out+"/"+name+"-page-"+tool.id+".png",fullPage:true});
    results.push({viewport:name,tool:tool.id,individualPage:"passed",interaction:"passed",indexing:"blocked",overflow:"none"});
   }
