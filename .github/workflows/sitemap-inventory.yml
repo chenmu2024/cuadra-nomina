@@ -1,0 +1,33 @@
+name: Production sitemap inventory
+on:
+  push:
+    branches: ['qa/v69-live-readonly']
+    paths: ['.github/workflows/sitemap-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          node --input-type=module <<'JS'
+          const origin='https://cuadranomina.com';
+          const get=async(path)=>{
+            const r=await fetch(new URL(path,origin),{redirect:'manual',signal:AbortSignal.timeout(12000)});
+            const body=await r.text();
+            console.log('SITEMAP_HTTP',JSON.stringify({path,status:r.status,type:r.headers.get('content-type'),cache:r.headers.get('cf-cache-status'),age:r.headers.get('age'),location:r.headers.get('location')}));
+            return {r,body};
+          };
+          const locs=s=>[...s.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+          const {r,body}=await get('/sitemap-index.xml');
+          if(r.status!==200)throw Error('sitemap index unavailable');
+          const children=locs(body);
+          let urls=[];
+          for(const child of children){const u=new URL(child);if(u.origin!==origin)throw Error('foreign sitemap');const x=await get(child);if(x.r.status!==200)throw Error('child unavailable');urls.push(...locs(x.body));}
+          console.log('SITEMAP_COUNT',JSON.stringify({children,count:urls.length,unique:new Set(urls).size,urls}));
+          await get('/sitemap.xml');
+          const robots=await get('/robots.txt');
+          console.log('ROBOTS_SITEMAP',robots.body.split('\n').filter(l=>/^Sitemap:/i.test(l)));
+          if(urls.length!==36||new Set(urls).size!==36)throw Error('unexpected sitemap inventory');
+          JS
