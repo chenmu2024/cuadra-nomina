@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "preparedOn": "2026-12-15",
   "candidateCommit": "2362d4dc0e5acb3ce38d1e128a253840ab32507f",
-  "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+  "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
   "priorAcceptance": {
     "ciRun": 49495002367,
     "browserScenarios": 96,
@@ -895,5 +895,15 @@
       "src/lib/v5-tool-directory.mjs"
     ],
     "note": "Solo cambia la referencia de fecha de navegación histórica; fórmulas y motores de cálculo permanecen idénticos. Se conservan registros de revisión interna 2026. Nueva CI debe verificar reglas ejecutables y build."
+  },
+  "dependencyMaintenance": {
+    "date": "2026-12-15",
+    "previousEngineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+    "resolverRun": 49501861600,
+    "previousAcceptanceRun": 49500950828,
+    "changedFiles": [
+      "package-lock.json"
+    ],
+    "note": "Cambios de dependencias; fórmulas, datos y límites revisados no cambian. Nueva aceptación técnica pendiente, no certificación externa."
   }
 }

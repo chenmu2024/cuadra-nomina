@@ -35,7 +35,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX01-fixed"
             ]
@@ -63,7 +63,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX01-proportional"
             ]
@@ -91,7 +91,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX01-variable"
             ]
@@ -139,7 +139,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX01-tax"
             ]
@@ -177,7 +177,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX02-fixed"
             ]
@@ -209,7 +209,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX02-fixed",
               "MX02-variable"
@@ -238,7 +238,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX02-variable"
             ]
@@ -286,7 +286,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX02-tax"
             ]
@@ -349,7 +349,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX03-monthly",
               "MX03-short"
@@ -390,7 +390,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX03-inverse"
             ]
@@ -438,7 +438,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX03-monthly",
               "MX03-short",
@@ -496,7 +496,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX03-monthly",
               "MX03-short",
@@ -547,7 +547,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX03-monthly",
               "MX03-short",
@@ -586,7 +586,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX04-week"
             ]
@@ -610,7 +610,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX04-week"
             ]
@@ -642,7 +642,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX04-rest"
             ]
@@ -684,7 +684,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX05-resignation"
             ]
@@ -712,7 +712,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX05-resignation"
             ]
@@ -744,7 +744,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX05-dismissal"
             ]
@@ -784,7 +784,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "MX05-tax"
             ]
@@ -829,7 +829,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO01-shift",
               "CO01-table"
@@ -862,7 +862,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO01-shift",
               "CO01-table"
@@ -895,7 +895,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO01-shift",
               "CO01-table"
@@ -945,7 +945,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO02-settlement"
             ]
@@ -981,7 +981,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO02-settlement"
             ]
@@ -1017,7 +1017,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO02-settlement"
             ]
@@ -1062,7 +1062,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO03-annual",
               "CO03-variable"
@@ -1095,7 +1095,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO03-annual",
               "CO03-variable"
@@ -1124,7 +1124,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO03-deposit"
             ]
@@ -1165,7 +1165,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO04-fixed"
             ]
@@ -1193,7 +1193,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO04-variable"
             ]
@@ -1221,7 +1221,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO04-fixed",
               "CO04-variable"
@@ -1258,7 +1258,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO05-template"
             ]
@@ -1282,7 +1282,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO05-reconciliation",
               "CO05-report"
@@ -1324,7 +1324,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO06-enjoyment"
             ]
@@ -1352,7 +1352,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO06-compensation"
             ]
@@ -1380,7 +1380,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO06-enjoyment"
             ]
@@ -1425,7 +1425,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO07-indefinite"
             ]
@@ -1453,7 +1453,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO07-fixed"
             ]
@@ -1481,7 +1481,7 @@
           "goldenCasesPassed": true,
           "automatedTestsPassed": true,
           "parameters": {
-            "engineRevision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+            "engineRevision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
             "approvedOperations": [
               "CO07-work"
             ]

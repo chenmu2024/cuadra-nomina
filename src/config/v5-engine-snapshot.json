@@ -1,7 +1,7 @@
 {
-  "revision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
+  "revision": "V6.9-candidate-fdef68328f8803925119a15e22e99fe8abe06df3",
   "files": {
-    "package-lock.json": "f7ba98cd9fec8a32914ba1e0a134a2e8418be200",
+    "package-lock.json": "9d2e8138f88d58f4b836cca847169cd2294acac7",
     "src/config/release.json": "d2c106e016b700ba088acb52163f31bef76cd780",
     "src/config/v5-operations.json": "b1c03c2c3432dc92992015449a414a21a5d632a5",
     "src/lib/factor.ts": "709d9d2e40321a63cc742c94823aca646abf2acf",
