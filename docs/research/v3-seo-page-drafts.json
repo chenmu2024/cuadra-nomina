@@ -1,0 +1,151 @@
+{
+  "status": "draft_not_published",
+  "sourceDate": "2026-12-15",
+  "sourceRows": 324,
+  "pages": [
+    {
+      "id": "MX01",
+      "url": "/mx/calculadora-prima-vacacional/",
+      "title": "Calculadora de prima vacacional en México | CuadraNómina",
+      "h1": "Calculadora de prima vacacional en México",
+      "description": "Calcula la prima vacacional, separa el salario de vacaciones y revisa los pagos registrados según las bases aplicables.",
+      "sections": "Cálculo de prima; vacaciones y salario diario; porcentaje pactado; importe pendiente; parte exenta solo con regla fiscal validada.",
+      "limits": "No sustituye /mx/dias-de-vacaciones-mexico/ ni el factor de integración; no publicar exención sin ISR validado.",
+      "sourceRows": 11,
+      "sourceCandidateCount": 9,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "MX02",
+      "url": "/mx/calculadora-aguinaldo/",
+      "title": "Calculadora de aguinaldo en México | CuadraNómina",
+      "h1": "Calculadora de aguinaldo en México",
+      "description": "Consulta el aguinaldo anual o proporcional y revisa el importe pagado, con el período y la base salarial aplicables.",
+      "sections": "Aguinaldo anual y proporcional; fecha de ingreso; días elegibles; importe pendiente; retención y exención solo cuando estén verificadas.",
+      "limits": "No generar páginas por año ni prometer cálculo de ISR hasta aprobarlo.",
+      "sourceRows": 94,
+      "sourceCandidateCount": 43,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "MX03",
+      "url": "/mx/calculadora-nomina/",
+      "title": "Calculadora de nómina en México: sueldo bruto y neto | CuadraNómina",
+      "h1": "Calculadora de nómina en México: sueldo bruto y neto",
+      "description": "Calcula el sueldo bruto o neto y revisa el desglose de las retenciones y deducciones aplicables al período.",
+      "sections": "Bruto a neto y viceversa; ISR de nómina; IMSS; subsidio; conversión de salario diario y período.",
+      "limits": "Excluir consultas fiscales generales e inglés (tax calculator mexico); bruto y neto, calculadora de impuestos y calculadora ISR se limitan a intención salarial. Sin publicar tarifa ficticia.",
+      "sourceRows": 33,
+      "sourceCandidateCount": 18,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "MX04",
+      "url": "/mx/calculadora-horas-extras/",
+      "title": "Calculadora de horas extras en México | CuadraNómina",
+      "h1": "Calculadora de horas extras en México",
+      "description": "Revisa las horas extra por tramo, el importe correspondiente y los pagos registrados según la fecha de trabajo.",
+      "sections": "Pago de horas extra; tramos y multiplicadores; jornada; períodos semanales; reforma y límites; revisión de pagos.",
+      "limits": "Resolver fecha, jornada y descansos antes de indexar; tres consultas siguen en revisión de intención.",
+      "sourceRows": 5,
+      "sourceCandidateCount": 2,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "MX05",
+      "url": "/mx/calculadora-finiquito/",
+      "title": "Calculadora de finiquito y liquidación en México | CuadraNómina",
+      "h1": "Calculadora de finiquito y liquidación en México",
+      "description": "Revisa los conceptos pendientes al terminar la relación laboral y distingue finiquito e indemnización cuando corresponda.",
+      "sections": "Finiquito por renuncia; liquidación por terminación; adeudos, vacaciones, prima y aguinaldo; indemnización condicionada.",
+      "limits": "Evidencia de intención más débil: cuatro registros, uno histórico. No prometer cálculo automático de causa, impuestos o indemnización sin reglas.",
+      "sourceRows": 4,
+      "sourceCandidateCount": 3,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO01",
+      "url": "/co/calculadora-horas-extras/",
+      "title": "Calculadora de horas extras y recargos en Colombia | CuadraNómina",
+      "h1": "Calculadora de horas extras y recargos en Colombia",
+      "description": "Revisa las horas extra diurnas, nocturnas y recargos por descanso con el horario y el período de trabajo aplicables.",
+      "sections": "Horas extra diurnas y nocturnas; recargo nocturno, dominical y festivo; valor hora; jornada semanal; tabla de recargos por vigencia.",
+      "limits": "No generar páginas anuales. Distinguir horas ordinarias ya pagadas y trabajo en descanso; completar clasificación automática.",
+      "sourceRows": 100,
+      "sourceCandidateCount": 42,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO02",
+      "url": "/co/calculadora-liquidacion-laboral/",
+      "title": "Calculadora de liquidación laboral en Colombia | CuadraNómina",
+      "h1": "Calculadora de liquidación laboral en Colombia",
+      "description": "Revisa el saldo de prestaciones sociales y otros conceptos de liquidación laboral por período, con detalle de pagos.",
+      "sections": "Liquidación laboral; prestaciones sociales; prima, cesantías, intereses y vacaciones; saldo pagado; terminación de contrato.",
+      "limits": "No duplicar cálculos de páginas específicas; enlazar módulos y excluir sanción moratoria automática.",
+      "sourceRows": 15,
+      "sourceCandidateCount": 12,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO03",
+      "url": "/co/calculadora-cesantias/",
+      "title": "Calculadora de cesantías e intereses en Colombia | CuadraNómina",
+      "h1": "Calculadora de cesantías e intereses en Colombia",
+      "description": "Consulta el cálculo de cesantías e intereses y revisa los importes acreditados según el régimen y el período aplicables.",
+      "sections": "Cesantías; intereses; base y período; consignación anual o anticipada; intereses mensualizados si procede.",
+      "limits": "Separar consignación al fondo y pago directo; no convertir automáticamente 12% anual en 1% mensual sin condiciones.",
+      "sourceRows": 24,
+      "sourceCandidateCount": 18,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO04",
+      "url": "/co/calculadora-prima-de-servicios/",
+      "title": "Calculadora de prima de servicios en Colombia | CuadraNómina",
+      "h1": "Calculadora de prima de servicios en Colombia",
+      "description": "Calcula la prima de servicios semestral o proporcional y revisa los pagos registrados según la base aplicable.",
+      "sections": "Prima de mitad de año y diciembre; prima proporcional; fórmula; base y período; fechas de pago verificadas.",
+      "limits": "No presentar fechas o bases sin evidencia; distinguir prima salarial de prima de servicios.",
+      "sourceRows": 19,
+      "sourceCandidateCount": 10,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO05",
+      "url": "/co/plantilla-nomina-excel/",
+      "title": "Plantilla de nómina en Excel para Colombia | CuadraNómina",
+      "h1": "Plantilla de nómina en Excel para Colombia",
+      "description": "Descarga una plantilla de nómina y revisa localmente devengados, deducciones, pagos y diferencias de tus archivos compatibles.",
+      "sections": "Plantilla y formato de nómina Excel; descarga XLSX; ejemplo; importación; revisión y reporte; limitaciones de formato.",
+      "limits": "No anunciar cálculo automático de cotizaciones ni soporte universal XLSX. Diferenciar de /validar-nomina-excel/ (comparación de dos archivos).",
+      "sourceRows": 6,
+      "sourceCandidateCount": 6,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO06",
+      "url": "/co/liquidacion-de-vacaciones/",
+      "title": "Calculadora de liquidación de vacaciones en Colombia | CuadraNómina",
+      "h1": "Calculadora de liquidación de vacaciones en Colombia",
+      "description": "Revisa el importe de vacaciones o compensación y los pagos pendientes con la base y unidades aplicables.",
+      "sections": "Liquidación monetaria de vacaciones; fórmula y base; disfrute vs compensación; pago pendiente.",
+      "limits": "No sustituir /co/calculadora-vacaciones/ (duración anual). No confundir días hábiles de disfrute con unidades monetarias.",
+      "sourceRows": 4,
+      "sourceCandidateCount": 4,
+      "status": "draft_not_published"
+    },
+    {
+      "id": "CO07",
+      "url": "/co/calculadora-indemnizacion/",
+      "title": "Calculadora de indemnización por despido en Colombia | CuadraNómina",
+      "h1": "Calculadora de indemnización por despido en Colombia",
+      "description": "Consulta la indemnización estimada según el tipo de contrato y los supuestos de terminación previamente confirmados.",
+      "sections": "Despido sin justa causa; indefinido, fijo y obra o labor; antigüedad; umbral salarial; importe.",
+      "limits": "No determinar causa del despido ni estabilidad reforzada; excluir sanción moratoria y regímenes no verificados.",
+      "sourceRows": 9,
+      "sourceCandidateCount": 9,
+      "status": "draft_not_published"
+    }
+  ]
+}
