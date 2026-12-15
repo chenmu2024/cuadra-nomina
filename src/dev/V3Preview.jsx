@@ -1,0 +1,64 @@
+import React,{useState,useRef,useEffect} from "react";
+import {PREVIEW_FORMS,LABELS,sampleFor,exampleSettlement,computePreview} from "./v3-preview-forms.mjs";
+const label=k=>LABELS[k]??k;
+function Result({value}){
+ if(value===null||value===undefined)return null;
+ if(Array.isArray(value))return <div>{value.map((v,i)=><Result key={i} value={v}/>)}</div>;
+ if(typeof value==="object")return <dl className="v3-results">{Object.entries(value).filter(([k])=>k!=="status").map(([k,v])=><React.Fragment key={k}><dt>{label(k)}</dt><dd>{typeof v==="object"?<Result value={v}/>:typeof v==="boolean"?v?"Sí":"No":label(v)}</dd></React.Fragment>)}</dl>;
+ return <span>{String(value)}</span>;
+}
+function Payroll(){
+ const [file,setFile]=useState(null),[delimiter,setDelimiter]=useState(","),[busy,setBusy]=useState(false),[error,setError]=useState(""),[data,setData]=useState(null);
+ const worker=useRef(null),timer=useRef(null),picker=useRef(null);
+ function stop(){worker.current?.terminate();worker.current=null;clearTimeout(timer.current);}
+ useEffect(()=>()=>stop(),[]);
+ function cancel(){stop();setBusy(false);setError("");setData(null);setFile(null);if(picker.current)picker.current.value="";}
+ function start(action){
+  stop();setBusy(true);setError("");
+  if(action==="import")setData(null);
+  try{
+   const w=new Worker(new URL("./v3-payroll-preview.worker.mjs",import.meta.url),{type:"module"});worker.current=w;
+   function finish(){if(worker.current!==w)return false;stop();setBusy(false);return true;}
+   w.onerror=()=>{if(finish())setError("No se pudo iniciar el procesamiento local.");};
+   w.onmessage=({data:message})=>{
+    if(!finish())return;
+    if(message.kind==="error")setError(message.message);
+    if(message.kind==="import")setData(message);
+    if(message.kind==="download"){
+     const url=URL.createObjectURL(new Blob([message.bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+     const a=document.createElement("a");a.href=url;a.download=message.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+   };
+   timer.current=setTimeout(()=>{if(finish())setError("Tiempo de procesamiento agotado. Pruebe un archivo más pequeño.");},60000);
+   const format=file?.name.toLowerCase().endsWith(".xlsx")?"xlsx":file?.name.toLowerCase().endsWith(".csv")?"csv":"";
+   w.postMessage({action,file,format,delimiter,rows:action==="report"?data?.rows:undefined});
+  }catch{stop();setBusy(false);setError("El navegador no pudo iniciar el procesamiento local.");}
+ }
+ const review=data?.review;
+ return <section className="v3-panel"><h2>Archivo de nómina</h2><p>Utilice datos ficticios. Descargue nuestra plantilla, conserve el formato de texto y vuelva a importarla. No se calculan cotizaciones legales.</p>
+ <div className="v3-actions"><button type="button" disabled={busy} onClick={()=>start("template")}>Descargar plantilla XLSX</button><button type="button" onClick={cancel}>Limpiar / cancelar</button></div>
+ <label>Archivo XLSX o CSV<input ref={picker} type="file" accept=".xlsx,.csv" disabled={busy} onChange={e=>{setFile(e.target.files?.[0]??null);setData(null);setError("");}}/></label>
+ <label>Separador CSV<select value={delimiter} disabled={busy} onChange={e=>{setDelimiter(e.target.value);setData(null);}}><option value=",">Coma</option><option value=";">Punto y coma</option><option value={"\t"}>Tabulador</option></select></label>
+ <button type="button" disabled={!file||busy} onClick={()=>start("import")}>Importar y revisar</button>
+ {busy&&<p role="status">Procesando en el dispositivo…</p>}{error&&<p role="alert">{error}</p>}
+ {review?.status==="invalid_input"&&<div role="alert"><h3>Corrija los registros</h3><ul>{review.errors.slice(0,30).map((e,i)=><li key={i}>Fila {e.row}: {e.message}</li>)}</ul><p>{review.errors.length} incidencias.</p></div>}
+ {review?.status==="calculated"&&<div aria-live="polite"><h3>Resumen de revisión · COP</h3><Result value={review.totals}/><p>{review.rows.length} registros; vista de los primeros 30.</p><div className="v3-table"><table><thead><tr>{["ID","Neto esperado","Pago","Saldo","Excedente"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{review.rows.slice(0,30).map((r,i)=><tr key={i}>{[r.employeeId,r.expected,r.paid,r.balance,r.excess].map((x,j)=><td key={j}>{x}</td>)}</tr>)}</tbody></table></div><button type="button" disabled={busy||!review.rows.length} onClick={()=>start("report")}>Exportar revisión XLSX</button></div>}
+ </section>;
+}
+function Calculator({form}){
+ const [values,setValues]=useState(()=>sampleFor(form)),[rows,setRows]=useState(()=>form.settlement?exampleSettlement(form):[]),[confirmed,setConfirmed]=useState(false),[result,setResult]=useState(null);
+ const counter=useRef(2);
+ function change(key,value){setValues(v=>({...v,[key]:value}));setResult(null);setConfirmed(false);}
+ function updateRow(id,key,value){setRows(r=>r.map(x=>x.id===id?{...x,[key]:value}:x));setResult(null);setConfirmed(false);}
+ function reset(){setValues(sampleFor(form));setRows(form.settlement?exampleSettlement(form):[]);counter.current=2;setConfirmed(false);setResult(null);}
+ return <div className="v3-grid"><section className="v3-panel"><h2>Datos de prueba · {form.currency}</h2>{form.notice&&<p className="v3-warning">{form.notice}</p>}
+ <form onSubmit={e=>{e.preventDefault();setResult(computePreview(form,form.settlement?rows:values,confirmed));}}>
+ {form.settlement?<><p>Importes brutos previamente determinados por concepto y período.</p>{rows.map(r=><fieldset key={r.id}><legend>Registro {r.id}</legend><label>Concepto<select value={r.category} onChange={e=>updateRow(r.id,"category",e.target.value)}>{form.categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>{["from","to","accrued","paid"].map(k=><label key={k}>{label(k)}<input required type={["from","to"].includes(k)?"date":"text"} inputMode={["from","to"].includes(k)?undefined:"decimal"} value={r[k]} onChange={e=>updateRow(r.id,k,e.target.value)}/></label>)}<button type="button" disabled={rows.length===1} onClick={()=>{setRows(x=>x.filter(y=>y.id!==r.id));setConfirmed(false);setResult(null);}}>Quitar registro</button></fieldset>)}<button type="button" disabled={rows.length>=30} onClick={()=>{const id=String(counter.current++);setRows(x=>[...x,{...exampleSettlement(form)[0],id,accrued:"0"}]);setConfirmed(false);setResult(null);}}>Añadir concepto</button></>:<div className="v3-fields">{form.fields.map(f=><label key={f.key}>{f.label}{f.options?<select value={values[f.key]} onChange={e=>change(f.key,e.target.value)}>{f.options.map(v=><option key={v} value={v}>{label(v)}</option>)}</select>:<input required maxLength={32} inputMode="decimal" value={values[f.key]} onChange={e=>change(f.key,e.target.value)}/>}</label>)}</div>}
+ <label className="v3-check"><input type="checkbox" checked={confirmed} onChange={e=>{setConfirmed(e.target.checked);setResult(null);}}/>Confirmo que son datos ficticios y bases previamente determinadas.</label>
+ <div className="v3-actions"><button disabled={!confirmed} type="submit">Calcular prueba</button><button type="button" onClick={reset}>Restablecer ejemplo</button></div></form></section>
+ <section className="v3-panel" aria-live="polite"><h2>Resultado de prueba</h2>{!result?<p>Complete los datos y confirme el alcance para calcular.</p>:result.status==="calculated"?<><Result value={result.result}/>{result.multipleGrossValues&&<p>Existen varias soluciones posibles.</p>}</>:<p role="alert">No hay resultado válido. Revise los datos y el alcance.</p>}<p className="v3-warning">No constituye una liquidación legal ni una aprobación de reglas.</p></section></div>;
+}
+export default function V3Preview(){
+ const [id,setId]=useState("MX01"),form=PREVIEW_FORMS.find(f=>f.id===id);
+ return <div className="v3-workbench"><p className="v3-warning">Entorno interno de desarrollo. Use exclusivamente datos ficticios. Las doce herramientas siguen deshabilitadas en producción.</p><label>Herramienta<select value={id} onChange={e=>setId(e.target.value)}>{PREVIEW_FORMS.map(f=><option key={f.id} value={f.id}>{f.id.slice(0,2)} · {f.name}</option>)}</select></label><h2>{form.name}</h2>{form.file?<Payroll key={id}/>:<Calculator key={id} form={form}/>}</div>;
+}
