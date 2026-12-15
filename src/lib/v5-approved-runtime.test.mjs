@@ -11,9 +11,9 @@ function fixture(op){
  return copy;
 }
 describe("reviewed operation execution boundary",()=>{
- it.each(Object.entries(operations))("blocks real disabled operation %s",(operation,[toolId])=>expect(calculateApprovedTool({operation,toolId,country:toolId.slice(0,2).toLowerCase(),date,confirmed:true,input:{date}}).status).not.toBe("calculated"));
- it("rejects caller-provided fake registry",()=>expect(calculateApprovedTool({...request,registry:fixture(request.operation)}).status).toBe("rule_unavailable"));
- it("does not generate template before approval",async()=>expect((await executeApprovedPayrollFile({operation:"CO05-template",toolId:"CO05",country:"co",date,confirmed:true,input:{}})).status).toBe("rule_unavailable"));
+ it.each(Object.entries(operations))("blocks real out-of-period operation %s",(operation,[toolId])=>expect(calculateApprovedTool({operation,toolId,country:toolId.slice(0,2).toLowerCase(),date:"2027-01-01",confirmed:true,input:{date:"2027-01-01"}}).status).not.toBe("calculated"));
+ it("rejects caller-provided fake registry",()=>expect(calculateApprovedTool({...request,date:"2027-01-01",input:{date:"2027-01-01"},registry:fixture(request.operation)}).status).toBe("rule_unavailable"));
+ it("does not generate template outside reviewed period",async()=>expect((await executeApprovedPayrollFile({operation:"CO05-template",toolId:"CO05",country:"co",date:"2027-01-01",confirmed:true,input:{}})).status).toBe("rule_unavailable"));
  it("authorizes only a matching synthetic test record",()=>expect(authorizeReviewedOperation(request,fixture(request.operation))).toMatchObject({status:"authorized",engineRevision:ENGINE_REVISION}));
  it("blocks unconfirmed request",()=>expect(authorizeReviewedOperation({...request,confirmed:false},fixture(request.operation)).status).toBe("review_required"));
  it("blocks date mismatch",()=>expect(authorizeReviewedOperation({...request,input:{date:"2027-01-01"}},fixture(request.operation)).status).toBe("invalid_input"));

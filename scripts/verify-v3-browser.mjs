@@ -8,14 +8,15 @@ const {Workbook}=ExcelJS;
 import {TEMPLATE_HEADERS} from "../src/lib/v3-payroll-template.mjs";
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.V3_PLAYWRIGHT_MODULE||"playwright-core");
-const origin="http://127.0.0.1:4397",out="qa-v3-browser";
+const origin="http://127.0.0.1:4397",publicOrigin="http://127.0.0.1:4398",out="qa-v3-browser";
 await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,["node_modules/.bin/astro","dev","--host","127.0.0.1","--port","4397"],{stdio:"inherit"});
+const production=spawn(process.execPath,["node_modules/.bin/astro","preview","--host","127.0.0.1","--port","4398"],{stdio:"inherit"});
 const results=[];let browser,activePage,activeViewport,activeTool;
 const values=["0001","2026-12-01","2026-12-15","1000","40","40","10","0","900"];
 const expected={MX01:"1500.00",MX02:"7500.00",MX03:"13189.19",MX04:"800.00",MX05:"8561.64",CO01:"3500.00",CO02:"5088000.00",CO03:"1200000.00",CO04:"1200000.00",CO06:"1200000.00",CO07:"5000000.00"};
 async function ready(){
- for(let i=0;i<120;i++){try{const r=await fetch(origin+"/__v3-preview/");if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,500));}
+ for(let i=0;i<120;i++){try{const r=await fetch(origin+"/__v3-preview/");if(r.ok&&(await fetch(publicOrigin+"/")).ok)return;}catch{}await new Promise(r=>setTimeout(r,500));}
  throw Error("Astro preview not ready");
 }
 async function download(page,button){
@@ -30,7 +31,7 @@ try{
   activePage=page;activeViewport=name;activeTool="initial";
   page.on("pageerror",e=>{errors.push(e.message);console.error("Browser page error:",e.message);});
   page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text());});
-  context.on("request",r=>{if(!r.url().startsWith(origin+"/")&&!r.url().startsWith("blob:")||!["GET","HEAD"].includes(r.method()))network.push({url:r.url(),method:r.method()});});
+  context.on("request",r=>{if(!r.url().startsWith(origin+"/")&&!r.url().startsWith(publicOrigin+"/")&&!r.url().startsWith("blob:")||!["GET","HEAD"].includes(r.method()))network.push({url:r.url(),method:r.method()});});
   await page.goto(origin+"/__v3-preview/");
   await page.locator('.v3-workbench[data-preview-ready="true"]').waitFor({state:"visible",timeout:60000});
   const select=page.locator("#v3-tool-select");
@@ -217,24 +218,39 @@ try{
    results.push({viewport:name,tool:tool.id,individualPage:"passed",interaction:"passed",indexing:"blocked",overflow:"none"});
   }
   for(const tool of manifest.tools){
-   activeTool="reviewed-"+tool.id;
-   await page.goto(origin+"/__v3-reviewed/"+tool.country+"/"+tool.slug+"/");
+   activeTool="public-"+tool.id;
+   const route="/"+tool.country+"/"+tool.slug+"/";
+   const response=await page.goto(publicOrigin+route);
+   assert.equal(response.status(),200,tool.id+" built route");
    await page.locator('.v3-workbench[data-preview-ready="true"][data-reviewed-mode="true"]').waitFor({timeout:60000});
-   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
+   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://cuadranomina.com"+route);
+   assert(!(await page.locator('meta[name="robots"]').getAttribute("content")).includes("noindex"));
+   assert.equal(await page.locator("h1").count(),1);
+   assert.equal(await page.locator('a[href^="/__v3-"]').count(),0);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" public overflow");
+   await page.screenshot({path:out+"/"+name+"-public-first-"+tool.id+".png",fullPage:false});
    if(tool.id==="CO05"){
     const panel=page.locator(".v3-workbench .v3-panel").first();
-    await panel.getByRole("checkbox").check();await panel.getByRole("button",{name:"Descargar plantilla XLSX"}).click();
-    await panel.getByRole("alert").waitFor();assert((await panel.innerText()).includes("No hay una operación revisada"));
+    await panel.getByRole("checkbox").check();
+    const bytes=await download(page,panel.getByRole("button",{name:"Descargar plantilla XLSX"}));
+    const workbook=new Workbook();await workbook.xlsx.load(bytes);assert.equal(workbook.getWorksheet("Nómina").getCell("A1").value,"ID empleado");
+    await panel.locator("input[type=file]").setInputFiles({name:"synthetic.csv",mimeType:"text/csv",buffer:Buffer.from([TEMPLATE_HEADERS.join(","),values.join(",")].join("\n"))});
+    await panel.getByRole("button",{name:"Importar y revisar"}).click();
+    await panel.getByRole("heading",{name:"Resumen de revisión · COP"}).waitFor({timeout:90000});
+    assert((await panel.locator(".v3-table").innerText()).includes("910.00"));
+    const report=await download(page,panel.getByRole("button",{name:"Exportar revisión XLSX"}));const w2=new Workbook();await w2.xlsx.load(report);assert.equal(w2.getWorksheet("Revisión").getCell("F2").value,"910.00");
    }else{
     const form=page.locator(".v3-workbench .v3-grid").first();
     await form.getByRole("checkbox").check();await form.getByRole("button",{name:"Calcular",exact:true}).click();
-    await form.getByRole("alert").waitFor();assert.equal(await form.locator(".v4-primary-result").count(),0);
+    await form.locator(".v4-primary-result").waitFor();
+    assert((await form.locator(".v4-primary-result").innerText()).includes(expected[tool.id]),tool.id+" reviewed primary");
     for(const panel of await page.locator(".v3-workbench .v3-panel").filter({has:page.getByRole("button",{name:"Calcular",exact:true})}).all()){
      if(await panel.locator(".v3-fields").count()===0||await panel.locator('button[type="submit"]').count()>0)continue;
-     await panel.getByRole("checkbox").check();await panel.getByRole("button",{name:"Calcular",exact:true}).click();await panel.getByRole("alert").waitFor();assert.equal(await panel.locator("dl").count(),0);
+     await panel.getByRole("checkbox").check();await panel.getByRole("button",{name:"Calcular",exact:true}).click();
+     await panel.locator("dl").first().waitFor();assert.equal(await panel.getByRole("alert").count(),0);
     }
    }
-   results.push({viewport:name,tool:tool.id,reviewedMode:"blocked_without_approval"});
+   results.push({viewport:name,tool:tool.id,publicBuild:"passed",reviewedMode:"calculated",canonical:"passed",overflow:"none"});
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({viewport:name,tool:"CO05",xlsx:"passed",csv:"passed",invalidFile:"passed",download:"passed",unexpectedNetworkRequests:network.length,pageErrors:errors.length});
@@ -249,4 +265,4 @@ try{
  }
  await writeFile(out+"/results.json",JSON.stringify({status:"failed",viewport:activeViewport,tool:activeTool,error:String(e),results},null,2));throw e;
 }
-finally{await browser?.close();server.kill();}
+finally{await browser?.close();server.kill();production.kill();}

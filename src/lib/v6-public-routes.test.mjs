@@ -1,6 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {planPublicRoutes} from "../../scripts/v6-public-routes.mjs";
 import manifest from "../config/v3-tool-rules.json";
+import realMetadata from "../config/content-metadata.json";
 import packet from "../../docs/review/v5-operation-review.json";
 import operations from "../config/v5-operations.json";
 import {ENGINE_REVISION} from "./v5-operation-gate.mjs";
@@ -17,7 +18,8 @@ function fixture(){
  return {registry,metadata,packet:p,date};
 }
 describe("public route plan, synthetic fixtures only",()=>{
- it("does not generate production routes for actual disabled registry",()=>expect(planPublicRoutes({registry:manifest,metadata:{},packet,date})).toEqual([]));
+ it("does not generate production routes for disabled registry",()=>{const registry=structuredClone(manifest);registry.tools.forEach(t=>t.enabled=false);expect(planPublicRoutes({registry,metadata:{},packet,date})).toEqual([])});
+ it("generates twelve real reviewed routes",()=>expect(planPublicRoutes({registry:manifest,metadata:realMetadata,packet,date:manifest.releaseReferenceDate})).toHaveLength(12));
  it("generates twelve distinct routes only in a complete synthetic fixture",()=>{const r=planPublicRoutes(fixture());expect(r).toHaveLength(12);expect(new Set(r.map(x=>x.params.country+"/"+x.params.slug)).size).toBe(12)});
  it("accepts internal review without external certification in a synthetic fixture",()=>{const f=fixture();expect(f.packet.entries.every(e=>e.independentEvidence===null)).toBe(true);expect(planPublicRoutes(f)).toHaveLength(12)});
  it("blocks an unspecified review type",()=>{const f=fixture();f.packet.entries[0].reviewType=null;expect(()=>planPublicRoutes(f)).toThrow(/expediente de revisión/)});

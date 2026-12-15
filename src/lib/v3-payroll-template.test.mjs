@@ -18,7 +18,7 @@ describe("draft supplied-tax arithmetic",()=>{
  it("reports non-unique cent result",()=>expect(netToGrossDraft({...fixed,confirmedImss:"0",confirmedOtherDeductions:"0",confirmedSubsidy:"0",targetNet:"0.04"},table).multipleGrossValues).toBe(true));
  it("explicit period conversion",()=>expect(payPeriodConversionDraft({amount:"15000",fromUnits:"30",toUnits:"1"})).toBe("500.00"));
  it("rejects zero period",()=>expect(()=>payPeriodConversionDraft({amount:"15000",fromUnits:"0",toUnits:"1"})).toThrow());
- it("blocks actual unapproved payroll rules",()=>expect(calculatePayroll({toolId:"MX03",country:"mx",branch:"gross-net",date:"2026-12-15"}).status).toBe("rule_unavailable"));
+ it("blocks out-of-period payroll rules",()=>expect(calculatePayroll({toolId:"MX03",country:"mx",branch:"gross-net",date:"2027-01-01"}).status).toBe("rule_unavailable"));
 });
 describe("draft CO payroll template and reconciliation",()=>{
  it("preserves ID leading zeros",()=>expect(rowsFromLiteralCells([TEMPLATE_HEADERS,Object.values(row)])[0].employeeId).toBe("0001"));
@@ -39,5 +39,5 @@ describe("draft CO payroll template and reconciliation",()=>{
  it("exports and reads real workbook header",async()=>{const w=new Workbook();await w.xlsx.load(await createPayrollTemplateDraft());expect(w.getWorksheet("Nómina").getCell("A1").value).toBe("ID empleado");expect(w.getWorksheet("Instrucciones")).toBeDefined()});
  it("exports literal ID and exact amount",async()=>{const w=new Workbook();await w.xlsx.load(await createPayrollReportDraft([row]));expect(w.getWorksheet("Revisión").getCell("A2").value).toBe("0001");expect(w.getWorksheet("Revisión").getCell("F2").value).toBe("910.00")});
  it("rejects export of invalid batch",async()=>{await expect(createPayrollReportDraft([row,row])).rejects.toThrow()});
- it("blocks unapproved reconciliation route",()=>expect(calculateTemplateReconciliation({toolId:"CO05",country:"co",branch:"reconciliation",date:"2026-12-15",input:{rows:[row]}}).status).toBe("rule_unavailable"));
+ it("blocks out-of-period reconciliation route",()=>expect(calculateTemplateReconciliation({toolId:"CO05",country:"co",branch:"reconciliation",date:"2027-01-01",input:{rows:[row]}}).status).toBe("rule_unavailable"));
 });

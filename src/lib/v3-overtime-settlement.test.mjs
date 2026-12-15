@@ -18,8 +18,8 @@ describe("draft time and pay arithmetic",()=>{
  it("MX allocates weekly tiers",()=>expect(mxOvertimeTiersDraft(mx)).toMatchObject({firstTierHours:"1",extraTierHours:"2",accrued:"800.00",reviewLimit:false}));
  it("MX does not suppress pay beyond limit",()=>expect(mxOvertimeTiersDraft({...mx,extraHours:"8"})).toMatchObject({accrued:"2300.00",reviewLimit:true}));
  it("MX subtracts recorded payment",()=>expect(mxOvertimeTiersDraft({...mx,paid:"200"}).balance).toBe("600.00"));
- it("blocks actual draft MX",()=>expect(calculateOvertime({toolId:"MX04",country:"mx",branch:"overtime",date:"2026-12-15",input:mx}).status).toBe("rule_unavailable"));
- it("blocks actual draft CO",()=>expect(calculateOvertime({toolId:"CO01",country:"co",branch:"ordinary",date:"2026-12-15",input:segment}).status).toBe("rule_unavailable"));
+ it("blocks out-of-period MX",()=>expect(calculateOvertime({toolId:"MX04",country:"mx",branch:"overtime",date:"2027-01-01",input:mx}).status).toBe("rule_unavailable"));
+ it("blocks out-of-period CO",()=>expect(calculateOvertime({toolId:"CO01",country:"co",branch:"ordinary",date:"2027-01-01",input:segment}).status).toBe("rule_unavailable"));
 });
 describe("draft settlement arithmetic",()=>{
  it("reconciles one obligation",()=>expect(settlementDraft("mx",[row]).totals).toEqual({accrued:"1000.00",paid:"200.00",balance:"800.00",excess:"0.00"}));
@@ -36,5 +36,5 @@ describe("draft settlement arithmetic",()=>{
  it("fixed remaining days",()=>expect(indemnityDraft({contract:"fixed",dailyBase:"100000",confirmedRemainingDays:"25"}).gross).toBe("2500000.00"));
  it("work contract minimum supplied",()=>expect(indemnityDraft({contract:"work-contract",dailyBase:"100000",confirmedRemainingDays:"8",minimumDays:"15"}).indemnityDays).toBe("15"));
  it("does not invent remaining duration",()=>expect(()=>indemnityDraft({contract:"work-contract",dailyBase:"100000",minimumDays:"15"})).toThrow());
- it.each([["MX05","mx","termination",{}],["CO02","co","balances",{}],["CO07","co","fixed",{contract:"fixed"}]])("blocks unapproved %s",(toolId,country,branch,input)=>expect(calculateSettlement({toolId,country,branch,date:"2026-12-15",input}).status).toBe("rule_unavailable"));
+ it.each([["MX05","mx","termination",{}],["CO02","co","balances",{}],["CO07","co","fixed",{contract:"fixed"}]])("blocks out-of-period %s",(toolId,country,branch,input)=>expect(calculateSettlement({toolId,country,branch,date:"2027-01-01",input}).status).toBe("rule_unavailable"));
 });

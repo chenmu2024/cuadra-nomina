@@ -29,7 +29,7 @@ describe("V3 draft benefit arithmetic; no legal approval",()=>{
  it("rejects sub-cent payment record",()=>expect(()=>serviceBonusDraft({...co,paid:"1.001"})).toThrow());
 });
 describe("actual manifest publication gate",()=>{
- it.each([["MX01","mx","fixed"],["MX02","mx","proportional"],["CO03","co","principal"],["CO04","co","proportional"],["CO06","co","compensation"]])("blocks unapproved %s",(toolId,country,branch)=>expect(calculateBenefit({toolId,country,branch,date:"2026-12-15",input:{}})).toEqual({status:"rule_unavailable"}));
+ it.each([["MX01","mx","fixed"],["MX02","mx","proportional"],["CO03","co","principal"],["CO04","co","proportional"],["CO06","co","compensation"]])("blocks out-of-period %s",(toolId,country,branch)=>expect(calculateBenefit({toolId,country,branch,date:"2027-01-01",input:{}})).toEqual({status:"rule_unavailable"}));
  it("blocks cross-country use",()=>expect(calculateBenefit({toolId:"MX01",country:"co",branch:"fixed",date:"2026-12-15"}).status).toBe("review_required"));
  it("blocks unknown branch",()=>expect(calculateBenefit({toolId:"MX01",country:"mx",branch:"variable",date:"2026-12-15"}).status).toBe("review_required"));
  it("rejects invalid date",()=>expect(calculateBenefit({toolId:"CO04",country:"co",branch:"proportional",date:"2026-02-30"}).status).toBe("invalid_input"));

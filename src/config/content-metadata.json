@@ -1,28 +1,116 @@
 {
-  "/": { "contentUpdatedAt": "2026-09-23" },
-  "/calculadoras/": { "contentUpdatedAt": "2026-09-22" },
-  "/metodologia-editorial/": { "contentUpdatedAt": "2026-09-23" },
-  "/acerca-de/": { "contentUpdatedAt": "2026-09-22" },
-  "/precios/": { "contentUpdatedAt": "2026-09-21" },
-  "/privacidad/": { "contentUpdatedAt": "2026-09-21" },
-  "/terminos/": { "contentUpdatedAt": "2026-10-01" },
-  "/validar-nomina-excel/": { "contentUpdatedAt": "2026-10-03" },
-  "/mx/": { "contentUpdatedAt": "2026-09-23" },
-  "/es/": { "contentUpdatedAt": "2026-09-23" },
-  "/co/": { "contentUpdatedAt": "2026-09-23" },
-  "/ar/": { "contentUpdatedAt": "2026-09-23" },
-  "/pe/": { "contentUpdatedAt": "2026-09-23" },
-  "/cl/": { "contentUpdatedAt": "2026-09-23" },
-  "/mx/dias-de-vacaciones-mexico/": { "contentUpdatedAt": "2026-09-24" },
-  "/es/calculadora-vacaciones/": { "contentUpdatedAt": "2026-10-03" },
-  "/co/calculadora-vacaciones/": { "contentUpdatedAt": "2026-10-03" },
-  "/ar/calculadora-vacaciones/": { "contentUpdatedAt": "2026-10-03" },
-  "/pe/calculadora-vacaciones/": { "contentUpdatedAt": "2026-10-03" },
-  "/cl/calculadora-vacaciones/": { "contentUpdatedAt": "2026-10-03" },
-  "/mx/como-calcular-factor-de-integracion/": { "contentUpdatedAt": "2026-09-23" },
-  "/mx/errores-factor-integracion-imss/": { "contentUpdatedAt": "2026-09-23" },
-  "/mx/factor-de-integracion-imss/": { "contentUpdatedAt": "2026-12-01" },
-  "/mx/plantilla-factor-integracion-imss-excel/": { "contentUpdatedAt": "2026-09-24" },
-  "/mx/sbc-modificacion-aniversario/": { "contentUpdatedAt": "2026-09-23" },
-  "/mx/tabla-factor-de-integracion/": { "contentUpdatedAt": "2026-09-24" }
+  "/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/calculadoras/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/metodologia-editorial/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/acerca-de/": {
+    "contentUpdatedAt": "2026-09-22"
+  },
+  "/precios/": {
+    "contentUpdatedAt": "2026-09-21"
+  },
+  "/privacidad/": {
+    "contentUpdatedAt": "2026-09-21"
+  },
+  "/terminos/": {
+    "contentUpdatedAt": "2026-10-01"
+  },
+  "/validar-nomina-excel/": {
+    "contentUpdatedAt": "2026-10-03"
+  },
+  "/mx/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/es/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/co/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/ar/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/pe/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/cl/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/mx/dias-de-vacaciones-mexico/": {
+    "contentUpdatedAt": "2026-09-24"
+  },
+  "/es/calculadora-vacaciones/": {
+    "contentUpdatedAt": "2026-10-03"
+  },
+  "/co/calculadora-vacaciones/": {
+    "contentUpdatedAt": "2026-10-03"
+  },
+  "/ar/calculadora-vacaciones/": {
+    "contentUpdatedAt": "2026-10-03"
+  },
+  "/pe/calculadora-vacaciones/": {
+    "contentUpdatedAt": "2026-10-03"
+  },
+  "/cl/calculadora-vacaciones/": {
+    "contentUpdatedAt": "2026-10-03"
+  },
+  "/mx/como-calcular-factor-de-integracion/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/mx/errores-factor-integracion-imss/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/mx/factor-de-integracion-imss/": {
+    "contentUpdatedAt": "2026-12-01"
+  },
+  "/mx/plantilla-factor-integracion-imss-excel/": {
+    "contentUpdatedAt": "2026-09-24"
+  },
+  "/mx/sbc-modificacion-aniversario/": {
+    "contentUpdatedAt": "2026-09-23"
+  },
+  "/mx/tabla-factor-de-integracion/": {
+    "contentUpdatedAt": "2026-09-24"
+  },
+  "/mx/calculadora-prima-vacacional/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/mx/calculadora-aguinaldo/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/mx/calculadora-nomina/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/mx/calculadora-horas-extras/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/mx/calculadora-finiquito/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/calculadora-horas-extras/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/calculadora-liquidacion-laboral/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/calculadora-cesantias/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/calculadora-prima-de-servicios/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/plantilla-nomina-excel/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/liquidacion-de-vacaciones/": {
+    "contentUpdatedAt": "2026-12-15"
+  },
+  "/co/calculadora-indemnizacion/": {
+    "contentUpdatedAt": "2026-12-15"
+  }
 }

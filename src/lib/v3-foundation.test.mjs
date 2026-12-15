@@ -11,8 +11,8 @@ function fixture() {
  return m;
 }
 describe("V3 publication boundaries",()=>{
- it("registers all twelve disabled tools without modifying V1",()=>{expect(manifest.tools).toHaveLength(12); expect(manifest.tools.every(t=>!t.enabled)).toBe(true);expect(auditRegistry(manifest,date)).toEqual([])});
- it("blocks every draft tool",()=>{for(const t of manifest.tools)expect(selectRule(manifest,{toolId:t.id,country:t.country,branch:t.requiredBranches[0],date}).status).toBe("rule_unavailable")});
+ it("registers all twelve internally reviewed tools without modifying V1",()=>{expect(manifest.tools).toHaveLength(12); expect(manifest.tools.every(t=>t.enabled)).toBe(true);expect(auditRegistry(manifest,date)).toEqual([])});
+ it("blocks every tool outside 2026",()=>{for(const t of manifest.tools)expect(selectRule(manifest,{toolId:t.id,country:t.country,branch:t.requiredBranches[0],date:"2027-01-01"}).status).toBe("rule_unavailable")});
  it.each(["2026-02-29","2026-04-31","2026-1-01","",null])("rejects invalid date %s",d=>expect(validDate(d)).toBe(false));
  it("accepts actual leap day",()=>expect(validDate("2024-02-29")).toBe(true));
  it("selects synthetic scoped version only",()=>{const m=fixture();expect(selectRule(m,request).status).toBe("approved");expect(selectRule(m,{...request,country:"co"}).status).toBe("rule_unavailable");expect(selectRule(m,{...request,branch:"tax"}).status).toBe("rule_unavailable")});

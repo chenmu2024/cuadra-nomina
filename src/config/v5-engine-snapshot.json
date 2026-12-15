@@ -1,5 +1,5 @@
 {
-  "revision": "V6.3-candidate-ab5de1126e05631bce3569de2d961a0e9a9824db",
+  "revision": "V6.7-candidate-64533668e7ef7ec211d005036ba35b88ae4e46ac",
   "files": {
     "package-lock.json": "f7ba98cd9fec8a32914ba1e0a134a2e8418be200",
     "src/config/release.json": "d2c106e016b700ba088acb52163f31bef76cd780",
@@ -33,7 +33,7 @@
     "src/lib/v5-mx-short-payroll.mjs": "fcfaca9326540bae96b6f842ee31a2f9003da8e5",
     "src/lib/v5-operation-gate.mjs": "11996042fedc67cc1d206ec34ba9a861c90a094f",
     "src/lib/v5-payroll-xml.mjs": "164e7d98c8ea2fbd7151c8e35e17f63240a6bbc5",
-    "src/lib/v5-tool-directory.mjs": "59a51449dbc5fc1edd8d926615e89844bfbcbf17",
+    "src/lib/v5-tool-directory.mjs": "61cec5dbee35c39a9037cf5da45b5aca859cc495",
     "src/lib/v6-co-confirmed-days.mjs": "e9af75ea7e2246844e5b83d5724550d3308c5708"
   }
 }

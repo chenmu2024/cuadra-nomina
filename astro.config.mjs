@@ -43,7 +43,7 @@ export default defineConfig({
       name: "v3-internal-preview",
       hooks: {
         "astro:config:setup": async ({ command, injectRoute }) => {
-          const routes=planPublicRoutes({registry:v3Registry,metadata:contentMetadata,packet:reviewPacket,date:new Date().toISOString().slice(0,10)});
+          const routes=planPublicRoutes({registry:v3Registry,metadata:contentMetadata,packet:reviewPacket,date:v3Registry.releaseReferenceDate??new Date().toISOString().slice(0,10)});
           if(routes.length){
             const errors=await verifyEngineSnapshot(process.cwd());if(errors.length)throw Error(errors.join("\n"));
             injectRoute({pattern:"/[country]/[slug]",entrypoint:new URL("./src/dev/V6PublicToolPage.astro",import.meta.url)});

@@ -5,7 +5,7 @@ import packet from "../../docs/review/v5-operation-review.json";
 import {planPublicRoutes} from "../../scripts/v6-public-routes.mjs";
 import ToolPage from "./V6ToolBody.astro";
 export function getStaticPaths(){
- return planPublicRoutes({registry:manifest,metadata,packet,date:new Date().toISOString().slice(0,10)});
+ return planPublicRoutes({registry:manifest,metadata,packet,date:manifest.releaseReferenceDate??new Date().toISOString().slice(0,10)});
 }
 const {tool}=Astro.props;
 ---
