@@ -1,0 +1,27 @@
+---
+import "../styles/global.css";
+import "./v3-preview.css";
+import V3Preview from "./V3Preview.jsx";
+import manifest from "../config/v3-tool-rules.json";
+import drafts from "../../docs/research/v3-seo-page-drafts.json";
+import content from "./v4-page-content.json";
+export function getStaticPaths(){
+ return manifest.tools.map(tool=>({params:{country:tool.country,slug:tool.slug},props:{tool}}));
+}
+const {tool}=Astro.props;
+const draft=drafts.pages.find(p=>p.id===tool.id);
+const [heading,explanation,example,limitation,source]=content[tool.id as keyof typeof content];
+const related=manifest.tools.filter(t=>t.country===tool.country&&t.id!==tool.id);
+const country=tool.country==="mx"?"México":"Colombia";
+const route=(t:{country:string;slug:string})=>`/__v3-preview/${t.country}/${t.slug}/`;
+---
+<!doctype html><html lang={tool.country==="mx"?"es-MX":"es-CO"}>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex, nofollow"/><title>{draft?.title}</title><meta name="description" content={draft?.description}/></head>
+<body><header class="site-header"><div class="container nav"><a class="brand" href="/__v3-preview/">CuadraNómina · Desarrollo</a></div></header>
+<main id="contenido" class="container v3-preview">
+<nav aria-label="Ruta de navegación"><a href="/__v3-preview/">Banco de pruebas</a> / {country}</nav>
+<h1>{draft?.h1}</h1><p>{draft?.description}</p>
+<V3Preview fixedId={tool.id} client:load/>
+<section class="v3-panel v4-editorial"><h2>{heading}</h2><p>{explanation}</p><h3>Ejemplo de cálculo</h3><p>{example}</p><h3>Alcance y limitaciones</h3><p>{limitation}</p>{source&&<p>Fuente de revisión: <a href={source} rel="noopener noreferrer">documento oficial</a>. Candidato sin aprobación de publicación.</p>}</section>
+<section class="v3-panel v4-editorial"><h2>Herramientas relacionadas de {country}</h2><ul>{related.map(t=><li><a href={route(t)}>{drafts.pages.find(p=>p.id===t.id)?.h1}</a></li>)}</ul><p><a href="/validar-nomina-excel/">Comparar dos archivos de nómina</a> · {tool.country==="mx"?<a href="/mx/factor-de-integracion-imss/">Factor de integración IMSS</a>:<a href="/co/calculadora-vacaciones/">Días de vacaciones en Colombia</a>}</p></section>
+</main></body></html>

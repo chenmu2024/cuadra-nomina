@@ -1,3 +1,4 @@
+import manifest from "../src/config/v3-tool-rules.json" with {type:"json"};
 import assert from "node:assert/strict";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {createRequire} from "node:module";
@@ -79,6 +80,24 @@ try{
   await page.getByRole("button",{name:"Limpiar / cancelar"}).click();
   assert(await page.getByRole("button",{name:"Importar y revisar"}).isDisabled());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  for(const tool of manifest.tools){
+   const url=origin+"/__v3-preview/"+tool.country+"/"+tool.slug+"/";
+   await page.goto(url);
+   await page.locator('.v3-workbench[data-preview-ready="true"]').waitFor({state:"visible",timeout:60000});
+   assert.equal(await page.locator("h1").count(),1);
+   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
+   assert.equal(await page.locator("#v3-tool-select").count(),0);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tool.id+" individual page overflow");
+   assert((await page.locator(".v4-editorial a").count())>=2);
+   await page.screenshot({path:out+"/"+name+"-page-"+tool.id+".png",fullPage:true});
+   if(tool.id==="MX03"){
+    const extras=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Sueldo neto a bruto (deducciones fijas)"})});
+    await extras.getByRole("checkbox").check();await extras.getByRole("button",{name:"Calcular",exact:true}).click();await extras.locator("dl").first().waitFor();
+    const sbc=page.locator(".v3-panel").filter({has:page.getByRole("heading",{name:"Estimación de SBC con factor de integración"})});
+    await sbc.getByRole("checkbox").check();await sbc.getByRole("button",{name:"Calcular",exact:true}).click();await sbc.locator("dl").first().waitFor();assert((await sbc.innerText()).includes("524.65"));
+   }
+   results.push({viewport:name,tool:tool.id,individualPage:"passed",indexing:"blocked",overflow:"none"});
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({viewport:name,tool:"CO05",xlsx:"passed",csv:"passed",invalidFile:"passed",download:"passed",unexpectedNetworkRequests:network.length,pageErrors:errors.length});
   await context.close();

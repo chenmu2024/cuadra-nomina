@@ -1,5 +1,6 @@
 import React,{useState,useRef,useEffect} from "react";
 import {PREVIEW_FORMS,LABELS,sampleFor,exampleSettlement,computePreview} from "./v3-preview-forms.mjs";
+import {mxInverseMonthly2026Draft,mxFixedSbcEstimateDraft} from "../lib/v4-mx-inverse-sbc.mjs";
 const label=k=>LABELS[k]??k;
 function Result({value}){
  if(value===null||value===undefined)return null;
@@ -58,8 +59,18 @@ function Calculator({form}){
  <div className="v3-actions"><button disabled={!confirmed} type="submit">Calcular prueba</button><button type="button" onClick={reset}>Restablecer ejemplo</button></div></form></section>
  <section className="v3-panel" aria-live="polite"><h2>Resultado de prueba</h2>{!result?<p>Complete los datos y confirme el alcance para calcular.</p>:result.status==="calculated"?<><Result value={result.result}/>{result.multipleGrossValues&&<p>Existen varias soluciones posibles.</p>}</>:<p role="alert">No hay resultado válido. Revise los datos y el alcance.</p>}<p className="v3-warning">No constituye una liquidación legal ni una aprobación de reglas.</p></section></div>;
 }
-export default function V3Preview(){
- const [id,setId]=useState("MX01"),[ready,setReady]=useState(false),form=PREVIEW_FORMS.find(f=>f.id===id);
+export default function V3Preview({fixedId=null}){
+ const [id,setId]=useState(fixedId??"MX01"),[ready,setReady]=useState(false),form=PREVIEW_FORMS.find(f=>f.id===id);
  useEffect(()=>{setReady(true);},[]);
- return <div className="v3-workbench" data-preview-ready={ready?"true":"false"}><p className="v3-warning">Entorno interno de desarrollo. Use exclusivamente datos ficticios. Las doce herramientas siguen deshabilitadas en producción.</p><label htmlFor="v3-tool-select">Herramienta</label><select id="v3-tool-select" value={id} onChange={e=>setId(e.target.value)}>{PREVIEW_FORMS.map(f=><option key={f.id} value={f.id}>{f.id.slice(0,2)} · {f.name}</option>)}</select><h2>{form.name}</h2>{form.file?<Payroll key={id}/>:<Calculator key={id} form={form}/>}</div>;
+ return <div className="v3-workbench" data-preview-ready={ready?"true":"false"}><p className="v3-warning">Entorno interno de desarrollo. Use exclusivamente datos ficticios. Las doce herramientas siguen deshabilitadas en producción.</p>{!fixedId&&<><label htmlFor="v3-tool-select">Herramienta</label><select id="v3-tool-select" value={id} onChange={e=>setId(e.target.value)}>{PREVIEW_FORMS.map(f=><option key={f.id} value={f.id}>{f.id.slice(0,2)} · {f.name}</option>)}</select><h2>{form.name}</h2></>}{form.file?<Payroll key={id}/>:<Calculator key={id} form={form}/>}{id==="MX03"&&fixedId&&<PayrollExtras/>}</div>;
 }
+
+const extraForms=[
+ {name:"Sueldo neto a bruto (deducciones fijas)",run:mxInverseMonthly2026Draft,fields:[["date","Fecha","2026-12-15","date"],["targetNet","Neto objetivo","13189.19"],["confirmedImss","IMSS fijo confirmado","407.99"],["confirmedOtherDeductions","Otras deducciones fijas","0"]],defaults:{scope:"confirmed-fixed-deductions-all-taxable",subsidyStatus:"eligible"},notice:"Todo el sueldo es gravable; las deducciones permanecen fijas. No recalcula IMSS. Puede haber cero o varias soluciones."},
+ {name:"Estimación de SBC con factor de integración",run:mxFixedSbcEstimateDraft,fields:[["serviceYear","Año de servicio","1"],["dailySalary","Salario diario","500"],["contractualVacationDays","Vacaciones superiores (opcional)",""],["aguinaldoDays","Aguinaldo superior (opcional)",""],["vacationPremiumPct","Prima superior (opcional)",""]],defaults:{scope:"fixed-benefits-only"},notice:"Solo prestaciones fijas de la fórmula V1. Verifique el SBC real antes de usarlo en nómina."}
+];
+function ExtraForm({spec}){
+ const [values,setValues]=useState(()=>({...spec.defaults,...Object.fromEntries(spec.fields.map(([key,,v])=>[key,v]))})),[confirmed,setConfirmed]=useState(false),[out,setOut]=useState(null);
+ return <section className="v3-panel"><h2>{spec.name}</h2><p>{spec.notice}</p><form onSubmit={e=>{e.preventDefault();setOut(spec.run(values));}}><div className="v3-fields">{spec.fields.map(([key,title,v,type])=><label key={key}>{title}<input type={type??"text"} required={v!==""} value={values[key]} onChange={e=>{setValues(x=>({...x,[key]:e.target.value}));setOut(null);setConfirmed(false);}}/></label>)}</div><label className="v3-check"><input type="checkbox" checked={confirmed} onChange={e=>{setConfirmed(e.target.checked);setOut(null);}}/>Confirmo los supuestos de prueba.</label><button disabled={!confirmed}>Calcular</button></form>{out&&<div aria-live="polite">{out.status==="calculated"?<Result value={out.result}/>:<p role="alert">Revise datos y alcance.</p>}</div>}</section>;
+}
+function PayrollExtras(){return <div className="v3-grid">{extraForms.map(s=><ExtraForm key={s.name} spec={s}/>)}</div>;}
