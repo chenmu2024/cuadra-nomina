@@ -1,0 +1,28 @@
+import {describe,it,expect} from "vitest";
+import {mxVacationFixed2026Draft,mxAnnualBonusFixed2026Draft} from "./v3-mx-fixed-benefits.mjs";
+const vacation={startDate:"2025-12-01",anniversaryDate:"2026-12-01",dailyBase:"500",contractVacationDays:"",contractPremiumPercent:"",daysToPay:"",premiumPaid:"0"};
+const bonus={startDate:"2025-01-01",periodEnd:"2026-12-31",dailyBase:"500",contractBonusDays:"",confirmedExcludedDays:"0",paid:"0"};
+describe("MX 2026 gross fixed salary candidates",()=>{
+ it("automatically applies statutory first year and 25 percent",()=>expect(mxVacationFixed2026Draft(vacation).result).toMatchObject({completedYears:1,statutoryVacationDays:12,vacationPay:"6000.00",premium:{accrued:"1500.00"}}));
+ it.each([[2,14],[5,20],[6,22],[10,22],[11,24],[16,26]])("uses existing scale at completed year %s",(year,days)=>expect(mxVacationFixed2026Draft({...vacation,startDate:String(2026-year)+"-12-01"}).result.statutoryVacationDays).toBe(days));
+ it("allows a higher contractual entitlement",()=>expect(mxVacationFixed2026Draft({...vacation,contractVacationDays:"15",contractPremiumPercent:"40"}).result.premium.accrued).toBe("3000.00"));
+ it("calculates a selected part of the annual entitlement",()=>expect(mxVacationFixed2026Draft({...vacation,daysToPay:"6",premiumPaid:"100"}).result.premium.balance).toBe("650.00"));
+ it("blocks below-minimum contractual days",()=>expect(mxVacationFixed2026Draft({...vacation,contractVacationDays:"10"}).status).toBe("invalid_input"));
+ it("blocks below-minimum contractual premium",()=>expect(mxVacationFixed2026Draft({...vacation,contractPremiumPercent:"20"}).status).toBe("invalid_input"));
+ it("does not treat days above entitlement as valid",()=>expect(mxVacationFixed2026Draft({...vacation,daysToPay:"13"}).status).toBe("review_required"));
+ it("requires an exact completed anniversary",()=>expect(mxVacationFixed2026Draft({...vacation,anniversaryDate:"2026-11-30"}).status).toBe("review_required"));
+ it("flags leap-day anniversary",()=>expect(mxVacationFixed2026Draft({...vacation,startDate:"2024-02-29",anniversaryDate:"2026-02-28"}).status).toBe("review_required"));
+ it("blocks unreviewed future year",()=>expect(mxVacationFixed2026Draft({...vacation,anniversaryDate:"2027-12-01"}).status).toBe("rule_unavailable"));
+ it("computes full calendar-year statutory bonus",()=>expect(mxAnnualBonusFixed2026Draft(bonus).result).toMatchObject({eligibleDays:"365",annualBonusDays:"15",bonus:{accrued:"7500.00"}}));
+ it("clips prior service to January 1",()=>expect(mxAnnualBonusFixed2026Draft(bonus).result.periodFrom).toBe("2026-01-01"));
+ it("counts partial year inclusive",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,startDate:"2026-10-20"}).result).toMatchObject({eligibleDays:"73",bonus:{accrued:"1500.00"}}));
+ it("counts a one-day period",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,startDate:"2026-12-31"}).result.bonus.accrued).toBe("20.55"));
+ it("subtracts explicitly established noneligible days",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,confirmedExcludedDays:"73"}).result.bonus.accrued).toBe("6000.00"));
+ it("respects higher contract bonus days",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,contractBonusDays:"30",paid:"1000"}).result.bonus.balance).toBe("14000.00"));
+ it("blocks below-minimum contract bonus",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,contractBonusDays:"10"}).status).toBe("invalid_input"));
+ it("rejects excluded days beyond actual employment",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,startDate:"2026-12-31",confirmedExcludedDays:"2"}).status).toBe("invalid_input"));
+ it("rejects fractional excluded days",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,confirmedExcludedDays:"1.5"}).status).toBe("invalid_input"));
+ it("does not assume missing excluded days are zero",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,confirmedExcludedDays:""}).status).toBe("invalid_input"));
+ it("blocks future year",()=>expect(mxAnnualBonusFixed2026Draft({...bonus,periodEnd:"2027-12-31"}).status).toBe("rule_unavailable"));
+ it("blocks reversed or malformed dates",()=>{expect(mxAnnualBonusFixed2026Draft({...bonus,startDate:"2027-01-01"}).status).toBe("invalid_input");expect(mxAnnualBonusFixed2026Draft({...bonus,periodEnd:"2026-02-30"}).status).toBe("invalid_input");});
+});
