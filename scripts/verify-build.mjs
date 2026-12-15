@@ -145,9 +145,9 @@ for (const crawler of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", 
 if (!robots.includes("User-agent: GPTBot\nDisallow: /")) throw new Error("robots.txt no separa el rastreador de entrenamiento GPTBot.");
 
 const sitemap = await readFile(path.join(root, "dist", "sitemap-0.xml"), "utf8");
-if (sitemap.includes("/__v3-preview")) throw new Error("Vista interna V3 incluida en sitemap.");
+if (sitemap.includes("/__v3-preview") || sitemap.includes("/__v3-reviewed")) throw new Error("Vista interna V3 incluida en sitemap.");
 for await (const file of filesIn(path.join(root, "dist"))) {
-  if (path.relative(path.join(root,"dist"),file).split(path.sep).includes("__v3-preview")) throw new Error("Vista interna V3 incluida en producción.");
+  if (path.relative(path.join(root,"dist"),file).split(path.sep).some(part=>["__v3-preview","__v3-reviewed"].includes(part))) throw new Error("Vista interna V3 incluida en producción.");
 }
 if (sitemap.includes("/rules/mx/current.json") || sitemap.includes("/rules/mx/versions.json")) throw new Error("El sitemap XML no debe mezclar endpoints JSON con páginas indexables.");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc);
