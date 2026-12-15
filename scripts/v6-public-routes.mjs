@@ -9,10 +9,15 @@ export function planPublicRoutes({registry,metadata,packet,date}){
  const errors=[...auditRegistry(registry,date),...auditOperationCoverage(registry,date)];
  if(enabled.length!==12||registry.tools.length!==12)errors.push("La expansión debe publicarse como conjunto completo de doce herramientas.");
  if(packet?.engineRevision!==ENGINE_REVISION)errors.push("Expediente de revisión no corresponde al motor.");
- for(const [operation,[toolId]] of Object.entries(operations)){
+ for(const [operation,[toolId,...branches]] of Object.entries(operations)){
   const rows=packet?.entries?.filter(x=>x.operation===operation&&x.toolId===toolId)??[];
   const e=rows[0];
-  if(rows.length!==1||e.reviewStatus!=="approved"||typeof e.reviewer!=="string"||!e.reviewer.trim()||!validDate(e.reviewDate)||e.reviewDate>date||typeof e.independentEvidence!=="string"||!e.independentEvidence.trim()||!validDate(e.approvedEffectiveFrom)||!validDate(e.approvedEffectiveTo)||e.approvedEffectiveFrom>date||e.approvedEffectiveTo<date)errors.push("Falta expediente independiente vigente: "+operation);
+  if(rows.length!==1||e.reviewStatus!=="approved"||typeof e.reviewer!=="string"||!e.reviewer.trim()||!validDate(e.reviewDate)||e.reviewDate>date||typeof e.independentEvidence!=="string"||!e.independentEvidence.trim()||!validDate(e.approvedEffectiveFrom)||!validDate(e.approvedEffectiveTo)||e.approvedEffectiveFrom>date||e.approvedEffectiveTo<date){errors.push("Falta expediente independiente vigente: "+operation);continue;}
+  const tool=enabled.find(t=>t.id===toolId);
+  for(const rule of tool?.rules??[]){
+   if(rule.status!=="approved"||!branches.includes(rule.branch)||!rule.parameters?.approvedOperations?.includes(operation))continue;
+   if(rule.effectiveFrom<e.approvedEffectiveFrom||rule.effectiveTo>e.approvedEffectiveTo)errors.push("Vigencia de regla excede expediente independiente: "+operation+" / "+rule.branch);
+  }
  }
  for(const t of enabled){
   const url="/"+t.country+"/"+t.slug+"/",m=metadata[url];

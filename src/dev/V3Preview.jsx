@@ -24,7 +24,7 @@ function Payroll({reviewed=false}){
  const [referenceDate,setReferenceDate]=useState("2026-12-15"),[confirmed,setConfirmed]=useState(false);
  function stop(){worker.current?.terminate();worker.current=null;clearTimeout(timer.current);}
  useEffect(()=>()=>stop(),[]);
- function cancel(){stop();setBusy(false);setError("");setData(null);setFile(null);if(picker.current)picker.current.value="";}
+ function cancel(){stop();setBusy(false);setError("");setData(null);setFile(null);setConfirmed(false);if(picker.current)picker.current.value="";}
  function start(action){
   if(reviewed&&!confirmed){setError("Confirme el alcance y la fecha.");return;}
   stop();setBusy(true);setError("");
@@ -52,7 +52,7 @@ function Payroll({reviewed=false}){
  }
  const review=data?.review;
  return <section className="v3-panel"><h2>Archivo de nómina</h2><p className="v6-file-intro">Descargue la plantilla y revise sus importes localmente. No calcula cotizaciones legales.</p><details className="v6-file-rules"><summary>Formato admitido y privacidad</summary><p>{reviewed?"Use identificadores internos, sin datos personales innecesarios.":"Utilice datos ficticios."} Conserve el formato de texto. Se rechazan fórmulas, celdas combinadas, hojas ocultas, vínculos externos y estructuras ajenas a esta plantilla.</p></details>
- {reviewed&&<><label>Fecha de revisión<input type="date" value={referenceDate} disabled={busy} onChange={e=>{setReferenceDate(e.target.value);setConfirmed(false);setData(null);setError("");}}/></label><label className="v3-check"><input type="checkbox" checked={confirmed} onChange={e=>{setConfirmed(e.target.checked);setData(null);setError("");}}/>Confirmo el alcance de revisión.</label></>}
+ {reviewed&&<><label>Fecha de revisión<input type="date" value={referenceDate} disabled={busy} onChange={e=>{setReferenceDate(e.target.value);setConfirmed(false);setData(null);setError("");}}/></label><label className="v3-check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>{setConfirmed(e.target.checked);setData(null);setError("");}}/>Confirmo el alcance de revisión.</label></>}
  <div className="v3-actions"><button type="button" disabled={busy||reviewed&&!confirmed} onClick={()=>start("template")}>Descargar plantilla XLSX</button><button type="button" onClick={cancel}>Limpiar / cancelar</button></div>
  <label>Archivo XLSX o CSV<input ref={picker} type="file" accept=".xlsx,.csv" disabled={busy} onChange={e=>{setFile(e.target.files?.[0]??null);setData(null);setError("");}}/></label>
  <label>Separador CSV<select value={delimiter} disabled={busy} onChange={e=>{setDelimiter(e.target.value);setData(null);}}><option value=",">Coma</option><option value=";">Punto y coma</option><option value={"\t"}>Tabulador</option></select></label>
@@ -101,6 +101,7 @@ const extraForms=[
  {name:"Sueldo neto a bruto (deducciones fijas)",operation:"MX03-inverse",run:mxInverseMonthly2026Draft,fields:[["date","Fecha","2026-12-15","date"],["targetNet","Neto objetivo","13189.19"],["subsidyStatus","Elegibilidad del subsidio","eligible",["eligible","not-eligible","unknown"]],["confirmedImss","IMSS fijo confirmado","407.99"],["confirmedOtherDeductions","Otras deducciones fijas","0"]],defaults:{scope:"confirmed-fixed-deductions-all-taxable",subsidyStatus:"eligible"},notice:"Todo el sueldo es gravable; las deducciones permanecen fijas. No recalcula IMSS. Puede haber cero o varias soluciones."},
  {name:"Estimación de SBC con factor de integración",operation:"MX03-sbc",run:mxFixedSbcEstimateDraft,fields:[["date","Fecha de referencia","2026-12-15","date"],["serviceYear","Año de servicio","1"],["dailySalary","Salario diario","500"],["contractualVacationDays","Vacaciones superiores (opcional)",""],["aguinaldoDays","Aguinaldo superior (opcional)",""],["vacationPremiumPct","Prima superior (opcional)",""]],defaults:{scope:"fixed-benefits-only"},notice:"Solo prestaciones fijas de la fórmula V1. Verifique el SBC real antes de usarlo en nómina."}
 ];
+export function reviewedExtraSpecs(){return [...Object.values(remainingForms).flat(),benefitTaxForm("MX01"),benefitTaxForm("MX02"),dismissalForm,depositForm,hourlyForm,...["CO03","CO04","CO06"].map(variableForm),...extraForms.filter(s=>s.operation)];}
 function ExtraForm({spec,reviewed=false}){
  const fieldPrefix=useId();
  const [values,setValues]=useState(()=>({...spec.defaults,...Object.fromEntries(spec.fields.map(([key,,v])=>[key,v]))})),[confirmed,setConfirmed]=useState(false),[out,setOut]=useState(null);

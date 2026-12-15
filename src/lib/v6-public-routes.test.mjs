@@ -24,6 +24,8 @@ describe("public route plan, synthetic fixtures only",()=>{
  it("blocks missing independent evidence",()=>{const f=fixture();f.packet.entries[0].independentEvidence=null;expect(()=>planPublicRoutes(f)).toThrow(/expediente independiente/)});
  it("blocks stale engine evidence",()=>{const f=fixture();f.packet.engineRevision="old";expect(()=>planPublicRoutes(f)).toThrow(/no corresponde al motor/)});
  it("blocks expired evidence",()=>{const f=fixture();f.packet.entries[0].approvedEffectiveTo="2026-12-14";expect(()=>planPublicRoutes(f)).toThrow(/expediente independiente/)});
+ it("blocks a rule whose effective interval exceeds operation evidence",()=>{const f=fixture();f.packet.entries[0].approvedEffectiveFrom="2026-12-01";expect(()=>planPublicRoutes(f)).toThrow(/Vigencia de regla excede expediente independiente/)});
+ it("blocks future coverage beyond independent evidence",()=>{const f=fixture();f.packet.entries[0].approvedEffectiveTo="2026-12-20";expect(()=>planPublicRoutes(f)).toThrow(/Vigencia de regla excede expediente independiente/)});
  it("blocks missing editorial metadata",()=>{const f=fixture();delete f.metadata[Object.keys(f.metadata)[0]];expect(()=>planPublicRoutes(f)).toThrow(/metadata editorial final/)});
  it("blocks unapproved operation even with approved branch",()=>{const f=fixture();f.registry.tools[0].rules[0].parameters.approvedOperations=[];expect(()=>planPublicRoutes(f)).toThrow(/revisión de ejecución incompleta/)});
 });
